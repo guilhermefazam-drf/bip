@@ -30,4 +30,17 @@ import Testing
             IslandBarSummary.parts(claudeFraction: 1.3, prCount: 0, prAttention: .none, jira: nil, focusRemaining: nil, nowPlaying: nil)
                 == [.claude(percent: 100)])
     }
+    @Test func waitingSessionsComeBeforeFocusAndMusic() {
+        #expect(
+            IslandBarSummary.parts(
+                claudeFraction: nil, prCount: 0, prAttention: .none, jira: (1, 0), sessionsWaiting: 2, focusRemaining: nil, nowPlaying: "X")
+                == [.jira(tasks: 1, approvals: 0), .sessions(waiting: 2), .music(title: "X")])
+    }
+    @Test func noSessionWaitingLeavesTheBarAsItWas() {
+        #expect(
+            IslandBarSummary.parts(
+                claudeFraction: nil, prCount: 0, prAttention: .none, jira: nil, sessionsWaiting: 0, focusRemaining: nil, nowPlaying: nil
+            )
+            .isEmpty)
+    }
 }

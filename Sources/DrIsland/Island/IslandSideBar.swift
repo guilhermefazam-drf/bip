@@ -23,7 +23,8 @@ struct IslandSideBar: View {
     var body: some View {
         let outline = UnevenRoundedRectangle.island(at: leftEdge ? .left : .right, floating: lifted, radius: 12)
         let ring = SideBarRing(leftEdge: leftEdge, closed: lifted)
-        VStack(spacing: 10) {
+        // With everything on, six numbers and a two-line timer only fit closer together.
+        VStack(spacing: parts.count > 4 ? 6 : 10) {
             ForEach(Array(parts.enumerated()), id: \.offset) { _, part in view(for: part) }
         }
         .font(.system(size: 10, weight: .semibold, design: .rounded))
@@ -66,6 +67,10 @@ struct IslandSideBar: View {
         case .jira(let tasks, let approvals):
             cell("checklist", "\(tasks)", color: nil)
             if approvals > 0 { cell("checkmark.seal", "\(approvals)", color: nil) }
+        case .sessions(let waiting):
+            cell("hand.raised", "\(waiting)", color: Color(palette.accent))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(SessionText.waiting(waiting))
         case .focus(let remaining):
             cell("timer", IslandBar.clock(remaining), color: Color(palette.accent))
         case .music:

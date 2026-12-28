@@ -3,8 +3,8 @@ import Foundation
 /// How often the sessions are read. Unlike the other cards that start a process, also with the island closed: that is
 /// when a session that waits for the user goes unnoticed.
 public enum SessionsPolling {
-    /// Under the 10 s an alert may take, and about 1 % of a core.
-    static let closed: TimeInterval = 6
+    /// As far apart as the 10 s an alert may take allow: a reading costs 0,06 s of a core, and twice that on a busy Mac.
+    static let closed: TimeInterval = 9
     static let open: TimeInterval = 3
     static let longest: TimeInterval = 60
 

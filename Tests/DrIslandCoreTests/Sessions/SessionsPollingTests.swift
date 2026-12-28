@@ -12,11 +12,11 @@ import Testing
 
     @Test func fasterWhileItIsLookedAt() {
         #expect(SessionsPolling.interval(islandOpen: true, failures: 0) == 3)
-        #expect(SessionsPolling.interval(islandOpen: false, failures: 0) == 6)
+        #expect(SessionsPolling.interval(islandOpen: false, failures: 0) == 9)
     }
 
     @Test func failuresSpaceTheReadings() {
-        #expect((0...5).map { SessionsPolling.interval(islandOpen: false, failures: $0) } == [6, 12, 24, 48, 60, 60])
+        #expect((0...5).map { SessionsPolling.interval(islandOpen: false, failures: $0) } == [9, 18, 36, 60, 60, 60])
         #expect(SessionsPolling.interval(islandOpen: false, failures: 5000) == 60)
     }
 }

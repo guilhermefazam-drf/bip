@@ -148,6 +148,7 @@ Cada bloco está num card próprio e pode ser organizado em 1 a 3 colunas em **D
 - **Jira** — As minhas tasks e Aprovações; aparecem em abas quando ambas as listas estão ligadas e têm conteúdo. Com o card da sprint visível, mostra só as que estão fora da sprint (e não aparece se não houver nenhuma).
 - **Música** — Spotify, Música e o que toca no browser. Enquanto toca, a ilha fechada mostra um botão de pausa à esquerda do notch.
 - **Foco** — temporizador Pomodoro (também na barra de menu).
+- **Sessões** (desligado por omissão; liga em Definições → Cards) — o que cada sessão do Claude Code está a fazer. Avisa quando uma espera por ti ou acaba um trabalho longo; enquanto alguma espera, há um anel junto ao notch. Clica numa linha para ires à app onde corre.
 - **Gráfico de eventos do dia** (card «Hoje», desligado por omissão; liga em Definições → Cards) e **Resumo do dia**.
 - **Avisos:** estão no sino do cabeçalho, nos dois temas. O número conta os de hoje por ler, a lista fecha ao clicar fora dela, e fechá-la marca-os como lidos.
 - **Sprint** e **Backlog** — as tuas tasks da sprint ativa, as que esperam a tua aprovação e o que está planeado para a próxima sprint.

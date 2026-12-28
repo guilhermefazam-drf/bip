@@ -6,7 +6,7 @@ Levantamento factual, a partir do código, de todas as features e regras da app 
 
 ## Visão geral
 
-- App nativa macOS que reúne: Claude (uso e custo), PRs GitHub, tasks Jira, música, temporizador de foco, containers do Docker, apps que mais pesam no Mac e atalhos de apps.
+- App nativa macOS que reúne: Claude (uso e custo), PRs GitHub, tasks Jira, música, temporizador de foco, containers do Docker, apps que mais pesam no Mac, sessões do Claude Code e atalhos de apps.
 - Uma borda à volta do notch enche conforme se gasta a sessão de 5h do Claude; com o rato por cima, a ilha expande.
 - Ecrãs sem notch usam uma pílula (150pt) ao centro do topo. Em qualquer ecrã a ilha pode ser arrastada para outra borda (no notch, com ⌘; ver [Ilha arrastável](./draggable-island.md)).
 - Migração: na 1ª execução migra as definições do bundle antigo `com.fazam.token-island`. O arranque no login tem de ser religado.
@@ -37,6 +37,7 @@ Levantamento factual, a partir do código, de todas as features e regras da app 
 | Música | AppleScript e Now Playing (local) | ecrã desligado ou bloqueado; com a ilha fechada lê de 30 em 30 s |
 | Containers | `docker ps` (local), de 5 em 5 s | ilha fechada; card desligado ou oculto; ecrã desligado ou bloqueado |
 | Memória | processos do macOS (`libproc`, sem lançar nenhum), de 5 em 5 s | igual aos containers |
+| Sessões | `claude agents --json` (local), de 9 em 9 s, ou de 3 em 3 s com a ilha aberta | card desligado ou oculto; ecrã desligado ou bloqueado |
 | Gist / OneDrive | histórico de avisos e definições | cópia em «Só neste Mac»; ecrã desligado ou bloqueado |
 
 O Jira fica parado quando se juntam estas três condições (`JiraDemand`): os cards Jira, Sprint, Backlog e Git escondidos (ou Sprint e Backlog desligados nas Definições), o estilo Camadas e os avisos do Jira desligados. O card Git conta porque a barra de aprovação dos PRs usa a label `2nd_review` da task. Enquanto parado, guarda o que já leu e verifica a cada 15 s, sem rede, se algo passou a precisar dele; «Atualizar agora» faz sempre uma leitura.
@@ -56,5 +57,6 @@ O Jira fica parado quando se juntam estas três condições (`JiraDemand`): os c
 10. **Layout e aparência**, barra de menu, atalho global.
 11. **Containers** — os do Docker por projeto, com arrancar, parar e reiniciar.
 12. **Memória** — as apps que mais pesam no Mac, com pausar e fechar.
+13. **Sessões** — o que cada sessão do Claude Code está a fazer, com aviso quando uma espera por ti.
 
-Blocos disponíveis no layout: Claude, Pull requests, Sprint atual, Backlog, Jira, Foco, Histórico, Música, Avisos recentes, Resumo do dia, Gráfico de eventos do dia, Containers, Memória.
+Blocos disponíveis no layout: Claude, Pull requests, Sprint atual, Backlog, Jira, Foco, Histórico, Música, Avisos recentes, Resumo do dia, Gráfico de eventos do dia, Containers, Memória, Sessões.

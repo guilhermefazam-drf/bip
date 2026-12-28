@@ -15,6 +15,8 @@ final class SessionsStore {
 
     private(set) var status: Status = .loading
     private(set) var sessions = SessionTracker()
+    /// When the list was last read; nil before the first time.
+    @ObservationIgnored private(set) var readAt: Date?
 
     /// Sessions that now wait for the user, or that ended a long piece of work.
     @ObservationIgnored var onAlert: (([PRChange]) -> Void)?
@@ -50,9 +52,7 @@ final class SessionsStore {
     }
 
     /// Whether an alert that says so, held for a while, is still true.
-    func isWaiting(_ id: AgentSession.ID) -> Bool {
-        sessions.entries.contains { $0.id == id && $0.session.state == .waiting }
-    }
+    func isWaiting(_ id: AgentSession.ID) -> Bool { sessions.isWaiting(id) }
 
     /// Called by each island as it opens and closes.
     func setIslandOpen(_ open: Bool, id: ObjectIdentifier) {
@@ -105,6 +105,7 @@ final class SessionsStore {
             let found = try await SessionsClient(executable: executable).list()
             guard epoch == self.epoch else { return }
             failures = 0
+            readAt = .now
             var next = sessions
             let news = next.read(found, at: .now, afterPause: wasAway)
             wasAway = false

@@ -15,7 +15,9 @@ struct SessionsBlock: View {
             if let note = Self.note(store) { ListNote(text: note.text, action: note.action) }
             TimelineView(.animation(minimumInterval: 15, paused: contentHidden)) { context in
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(store.sessions.entries) { SessionRow(entry: $0, now: context.date) }
+                    ForEach(store.sessions.entries) { entry in
+                        SessionRow(entry: entry, now: context.date) { SessionOpener.open(entry.session, readAt: store.readAt) }
+                    }
                 }
             }
             .opacity(isStale ? 0.5 : 1)

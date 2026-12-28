@@ -36,6 +36,10 @@ struct IslandBar: View {
                 label("checklist", "\(tasks)", color: nil)
                 if approvals > 0 { label("checkmark.seal", "\(approvals)", color: nil) }
             }
+        case .sessions(let waiting):
+            label("hand.raised", "\(waiting)", color: Color(palette.accent))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(SessionText.waiting(waiting))
         case .focus(let remaining):
             label("timer", Self.clock(remaining), color: Color(palette.accent))
         case .music(let title):

@@ -38,6 +38,16 @@ public enum SessionText {
         return working > 0 ? "\(working) a trabalhar" : nil
     }
 
+    /// What a click on the row does.
+    public static func action(_ session: AgentSession) -> String {
+        session.attachID == nil ? "Clica para ires à app onde corre" : "Clica para copiar o comando que a abre no terminal"
+    }
+
+    /// The closed island's mark, for VoiceOver.
+    public static func waiting(_ count: Int) -> String {
+        count == 1 ? "1 sessão do Claude à tua espera" : "\(count) sessões do Claude à tua espera"
+    }
+
     /// The ones that did not fit.
     public static func hidden(_ count: Int) -> String? {
         count > 0 ? "+\(count) não \(count == 1 ? "listada" : "listadas")" : nil

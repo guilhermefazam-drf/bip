@@ -4,6 +4,7 @@
 
 ## Por lançar
 
+- Novo card [«Sessões»](./claude-sessions.md) (desligado por omissão; liga em Definições → Cards): o que cada sessão do Claude Code está a fazer. Avisa quando uma fica à tua espera ou acaba mais de 1 minuto de trabalho, mostra um anel junto ao notch enquanto alguma espera, e um clique leva à app onde ela corre.
 - Novo card [«Memória»](./memory.md) (desligado por omissão; liga em Definições → Cards): as apps que mais pesam no Mac, com a memória e o processador de cada uma, e botões para as pausar, retomar e fechar.
 - Novo card [«Containers»](./containers.md) (desligado por omissão; liga em Definições → Cards): os containers do Docker por projeto do Compose, com botões para arrancar, parar e reiniciar, e as portas a um clique do browser.
 - Com o OrbStack ou o Docker Desktop parado, o card tem um botão que o abre. A app a usar escolhe-se em Definições → Containers.

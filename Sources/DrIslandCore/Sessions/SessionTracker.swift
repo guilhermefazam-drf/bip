@@ -19,6 +19,9 @@ public struct SessionTracker: Equatable, Sendable {
     /// Whether there was a reading that worked.
     public var hasRead: Bool { records != nil }
 
+    /// Whether this session is still stopped on the user, also when it did not fit on the card.
+    public func isWaiting(_ id: AgentSession.ID) -> Bool { records?[id]?.session.state == .waiting }
+
     private struct Record: Equatable {
         var session: AgentSession
         /// When its state was first seen.

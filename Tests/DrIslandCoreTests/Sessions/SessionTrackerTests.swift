@@ -137,6 +137,16 @@ import Testing
         #expect(tracker.waitingCount == 7 && tracker.workingCount == 0)
     }
 
+    /// An alert held for a while asks again: also about a wait that did not fit on the card.
+    @Test func saysWhoStillWaitsBeyondTheCard() {
+        var tracker = SessionTracker()
+        #expect(!tracker.isWaiting("s1"))
+        _ = tracker.read((1...7).map { session("s\($0)", .waiting) }, at: start)
+        #expect((1...7).allSatisfy { tracker.isWaiting("s\($0)") })
+        _ = tracker.read([session("s1", .working)], at: at(6))
+        #expect(!tracker.isWaiting("s1") && !tracker.isWaiting("s2"))
+    }
+
     // MARK: Leaving
 
     @Test func aClosedSessionLeavesAtOnce() {
