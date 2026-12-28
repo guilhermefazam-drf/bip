@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+## v1.5.0 (28/dez/2026)
+
 - [Abrir a ilha](./layout-and-appearance.md): no notch, a ilha reage quando o rato chega e abre 0,1 s depois (ajustável), com toque no trackpad opcional. Os cards entram um a um, sem desfoque.
 - Corrigido: ao abrir, quando a mola passava do tamanho final, os cantos de baixo da ilha ficavam quadrados por um instante.
 - [Valor oficial do Claude como reserva](./claude-usage.md) (desligado por omissão; liga em Definições → Claude → Avançado): quando a leitura do uso falha, mostra o último valor que o Claude Code entregou à *status line*, antes de recorrer à estimativa.

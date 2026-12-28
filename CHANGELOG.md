@@ -4,14 +4,26 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.5.0] — 2026-12-28
+
 ### Adicionado
+- Card «Containers»: os containers do Docker por projeto do Compose, para arrancar, parar e reiniciar, com as portas a um clique do browser. Vem desligado; liga-se em Definições → Cards.
+- Card «Memória»: as apps que mais pesam no Mac, para as pausar, retomar e fechar. Vem desligado; liga-se em Definições → Cards.
 - A ilha fechada reage quando o rato chega ao notch e abre 0,1 s depois, para não abrir quando o rato só vai a passar. A espera ajusta-se em Aparência → Avançado, e há uma opção, desligada, para um toque no trackpad.
 - Os cards entram um a um quando a ilha abre, sem desfoque.
 - Valor oficial do Claude como reserva: quando a leitura do uso falha, a app pode mostrar o valor que o Claude Code entrega à *status line*. Vem desligado; liga-se em Definições → Claude → Avançado e altera a *status line* do Claude Code, com confirmação.
 - Aviso de versão nova: uma vez por dia a app pergunta ao GitHub se há uma mais recente e avisa uma vez. Não descarrega nem instala. Desliga-se em Definições → Acerca e diagnóstico.
 - Card «Sessões»: o que cada sessão do Claude Code está a fazer, com aviso quando uma espera por ti ou acaba um trabalho longo, e um anel junto ao notch enquanto houver alguma à espera. Vem desligado; liga-se em Definições → Cards.
 
+### Alterado
+- O resumo do dia mostra uma linha por PR ou task, com o estado mais recente, o dia e a hora, e conta desde a última vez que viste a ilha.
+
 ### Corrigido
+- O resumo do dia repetia o dia de trabalho anterior.
+- As tuas próprias ações no Jira deixaram de avisar como novidade.
+- A app podia fechar-se sozinha ao desenhar as linhas de PRs e tasks.
+- No card de PRs, as linhas com etiqueta e task do Jira podiam aparecer cortadas à direita.
+- A app podia deixar de abrir com o Mac depois de se abrir outra cópia dela.
 - Ao abrir, quando a mola passava do tamanho final, os cantos de baixo da ilha ficavam quadrados por um instante.
 
 ## [1.4.0] — 2026-12-24

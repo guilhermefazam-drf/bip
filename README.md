@@ -4,7 +4,7 @@ App nativa para macOS que transforma o notch do MacBook (ou uma pílula, em ecr�
 
 Feita para a equipa de desenvolvimento da Doutor Finanças. A documentação detalhada de cada funcionalidade, com imagens, está em [docs/features.md](docs/features.md).
 
-**Release atual: [1.4.0](https://github.com/guilhermefazam-drf/dr-island/releases/tag/v1.4.0)** (24 de dezembro de 2026) · [descarregar o DMG](https://github.com/guilhermefazam-drf/dr-island/releases/download/v1.4.0/DrIsland-1.4.0.dmg) · [o que mudou](CHANGELOG.md)
+**Release atual: [1.5.0](https://github.com/guilhermefazam-drf/dr-island/releases/tag/v1.5.0)** (28 de dezembro de 2026) · [descarregar o DMG](https://github.com/guilhermefazam-drf/dr-island/releases/download/v1.5.0/DrIsland-1.5.0.dmg) · [o que mudou](CHANGELOG.md)
 
 **Neste guia:** [Requisitos](#requisitos) · [Instalar](#instalar) · [Primeiros passos](#primeiros-passos) · [Funcionalidades](#funcionalidades) · [Configurar](#configurar) · [Usar a ilha](#usar-a-ilha) · [Problemas comuns](#problemas-comuns) · [Desenvolvimento](#desenvolvimento)
 
@@ -151,6 +151,8 @@ Cada bloco está num card próprio e pode ser organizado em 1 a 3 colunas em **D
 - **Música** — Spotify, Música e o que toca no browser. Enquanto toca, a ilha fechada mostra um botão de pausa à esquerda do notch.
 - **Foco** — temporizador Pomodoro (também na barra de menu).
 - **Sessões** (desligado por omissão; liga em Definições → Cards) — o que cada sessão do Claude Code está a fazer. Avisa quando uma espera por ti ou acaba um trabalho longo; enquanto alguma espera, há um anel junto ao notch. Clica numa linha para ires à app onde corre.
+- **Containers** (desligado por omissão; liga em Definições → Cards) — os containers do Docker por projeto do Compose, com botões para arrancar, parar e reiniciar. [Detalhes](docs/features/containers.md)
+- **Memória** (desligado por omissão; liga em Definições → Cards) — as apps que mais pesam no Mac, para pausar, retomar e fechar. [Detalhes](docs/features/memory.md)
 - **Gráfico de eventos do dia** (card «Hoje», desligado por omissão; liga em Definições → Cards) e **Resumo do dia**.
 - **Avisos:** estão no sino do cabeçalho, nos dois temas. O número conta os de hoje por ler, a lista fecha ao clicar fora dela, e fechá-la marca-os como lidos.
 - **Sprint** e **Backlog** — as tuas tasks da sprint ativa, as que esperam a tua aprovação e o que está planeado para a próxima sprint.
