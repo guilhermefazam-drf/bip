@@ -17,9 +17,15 @@ public enum StatusLineTap {
         return inner == silent ? .some(nil) : .some(inner)
     }
 
-    /// Whether a command can sit between the braces: an empty one or a trailing line continuation would break the shell.
+    /// Whether a command can sit between the braces: nothing to run (empty, or only comments) or a trailing line
+    /// continuation would break the shell. One that already mentions the capture script was edited around it by hand:
+    /// wrapping it again would nest the two.
     static func canWrap(_ command: String) -> Bool {
-        !command.allSatisfy(\.isWhitespace) && command.reversed().prefix { $0 == "\\" }.count % 2 == 0
+        let runs = command.split(whereSeparator: \.isNewline).contains {
+            let first = $0.drop(while: \.isWhitespace).first
+            return first != nil && first != "#"
+        }
+        return runs && command.reversed().prefix { $0 == "\\" }.count % 2 == 0 && !command.contains("DrIsland/usage-tap.sh")
     }
 
     public static let script = #"""
@@ -49,10 +55,14 @@ public enum StatusLineTap {
             for window in five_hour seven_day; do
                 used=$(sent "$window.used_percentage") && number "$used" || continue
                 resets=$(sent "$window.resets_at") && number "$resets" || resets=
-                # A lower value for the same window comes from an idle session with an old reading: keep what is there.
-                if [ -n "$resets" ] && [ "$(saved "$window.resets_at")" = "$resets" ]; then
-                    before=$(saved "$window.used_percentage") && number "$before" \
-                        && awk -v a="$used" -v b="$before" 'BEGIN { exit !(a + 0 < b + 0) }' && exit 0
+                # An earlier window, or a lower value for the same one, comes from an idle session with an old reading:
+                # keep what is there.
+                if [ -n "$resets" ] && last=$(saved "$window.resets_at") && number "$last"; then
+                    awk -v a="$resets" -v b="$last" 'BEGIN { exit !(a + 0 < b + 0) }' && exit 0
+                    if [ "$last" = "$resets" ]; then
+                        before=$(saved "$window.used_percentage") && number "$before" \
+                            && awk -v a="$used" -v b="$before" 'BEGIN { exit !(a + 0 < b + 0) }' && exit 0
+                    fi
                 fi
                 body="$body\"$window\":{\"used_percentage\":$used${resets:+,\"resets_at\":$resets}},"
             done

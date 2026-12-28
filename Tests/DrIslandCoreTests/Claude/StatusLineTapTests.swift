@@ -103,6 +103,20 @@ import Testing
     }
 
     /// An idle session sends an old, lower value for the same window.
+    @Test func anEarlierWindowDoesNotReplaceALaterOne() throws {
+        let before = #"{"five_hour":{"used_percentage":90,"resets_at":4000009000},"received_at":1}"#
+        let result = try run("cat", input: input, before: before)
+        #expect(result.saved?.session?.utilization == 90)
+        #expect(result.saved?.receivedAt == Date(timeIntervalSince1970: 1))
+    }
+
+    @Test(arguments: [
+        "# off for now", "  # a\n# b", "echo a; \"$HOME/Library/Application Support/DrIsland/usage-tap.sh\" | echo b",
+    ])
+    func somethingThatCannotBeWrappedIsSaid(_ command: String) {
+        #expect(!StatusLineTap.canWrap(command))
+    }
+
     @Test func aLowerValueForTheSameWindowIsIgnored() throws {
         let newer = #"{"five_hour":{"used_percentage":60,"resets_at":4000000000},"received_at":1}"#
         let kept = try run("cat", input: input, before: newer)

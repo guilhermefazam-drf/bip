@@ -36,6 +36,20 @@ import Testing
         #expect(!official(ago: -3600))
     }
 
+    @Test func notBelowTheLastReadingOfTheSameWindow() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let resets = now + 3600
+        func value(_ used: Double, lastResets: Date) -> UsageWindow? {
+            UsageFallback.official(
+                UsageWindow(utilization: used, resetsAt: resets), receivedAt: now, lastRead: now - 300,
+                lastValue: UsageWindow(utilization: 80, resetsAt: lastResets), now: now)
+        }
+        #expect(value(30, lastResets: resets) == nil)
+        #expect(value(30, lastResets: resets + 0.4) == nil)  // the API gives fractions of a second
+        #expect(value(80, lastResets: resets) != nil)
+        #expect(value(30, lastResets: resets - 18_000) != nil)  // a new window starts low
+    }
+
     @Test func theLabelSaysItsOriginAndAge() {
         #expect(UsageFallback.label(receivedAt: now.addingTimeInterval(-240), now: now) == "valor oficial · há 4 min")
     }

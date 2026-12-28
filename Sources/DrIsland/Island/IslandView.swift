@@ -685,14 +685,18 @@ struct IslandView: View {
             // steady pace would have used by now, not the plain percentage.
             let week = store.weeklyFraction.map { weekly in
                 let pace = WeeklyPace.fraction(weekly: weekly, resetsAt: store.weeklyResetsAt, now: now, workStartMinute: workStart)
+                // With the session official the tile already says so below.
+                let weekOnly = store.weeklySource.officialDate != nil && store.sessionSource.officialDate == nil
                 return KPITile.Aside(
-                    label: "Semana", value: "\(Int((weekly * 100).rounded()))%",
+                    label: weekOnly ? "Semana · oficial" : "Semana", value: "\(Int((weekly * 100).rounded()))%",
                     color: Brand.color(forFraction: pace, amber: amber, red: red, palette: p))
             }
-            let weekTip = store.weeklyResetsAt.map { "Semana reinicia em " + SprintInfo.remainingLabel($0.timeIntervalSince(now)) }
+            let weekReset = store.weeklyResetsAt.map { "Semana reinicia em " + SprintInfo.remainingLabel($0.timeIntervalSince(now)) }
+            let weekOrigin = store.weeklySource.officialDate.map { "Semana: " + UsageFallback.label(receivedAt: $0, now: now) }
+            let weekTip = [weekReset, weekOrigin].compactMap { $0 }.joined(separator: " · ")
             // An official value says where it comes from in place of the reset time, which moves to the tooltip.
             let official = store.sessionSource.officialDate.map { UsageFallback.label(receivedAt: $0, now: now) }
-            let tip = [statusMessage, official == nil ? nil : reset, showWeekly ? weekTip : nil].compactMap { $0 }
+            let tip = [statusMessage, official == nil ? nil : reset, showWeekly && !weekTip.isEmpty ? weekTip : nil].compactMap { $0 }
                 .joined(separator: " · ")
             return .init(
                 id: kpi.rawValue, title: "Claude", icon: "sparkle", source: .claude,

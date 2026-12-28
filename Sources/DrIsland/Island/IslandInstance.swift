@@ -544,7 +544,7 @@ final class IslandInstance {
                     self.hotRect.contains(NSEvent.mouseLocation)
                 else { return }
                 self.restingHover.reset()
-                self.setExpanded(true, reason: "hover")
+                self.openFromHover()
             }
         }
         hoverWork = work
@@ -573,7 +573,12 @@ final class IslandInstance {
                 && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             let work = DispatchWorkItem { [weak self] in
                 MainActor.assumeIsolated {
-                    guard let self, self.hotRect.contains(NSEvent.mouseLocation) else { return }
+                    guard let self else { return }
+                    // ⌘ pressed or the pointer gone without a movement to say so: nothing to open.
+                    guard !NSEvent.modifierFlags.contains(.command), self.hotRect.contains(NSEvent.mouseLocation) else {
+                        self.cancelHoverOpen()
+                        return
+                    }
                     self.openFromHover()
                 }
             }
