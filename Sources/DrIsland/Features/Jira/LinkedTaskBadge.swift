@@ -14,9 +14,11 @@ extension EnvironmentValues {
     }
 }
 
-/// The Jira task of a PR on its row: Jira's icon (the one on its card), the key and, when the task was read, its status. Clicking opens the task.
+/// The Jira task of a PR on its row: Jira's icon (the one on its card), the key and, when the task was read, its status
+/// (less of it in a narrow column, see `LinkedTaskDetail`). Clicking opens the task.
 struct LinkedTaskBadge: View {
     let link: LinkedTask
+    var detail: LinkedTaskDetail = .full
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
 
@@ -28,12 +30,14 @@ struct LinkedTaskBadge: View {
                 Image(systemName: IslandBlock.jira.icon)
                     .font(.system(size: CGFloat(metrics.metaSize), weight: .semibold))
                     .foregroundStyle(Color(palette.accent))
-                Text(link.key)
-                    .font(.system(size: CGFloat(metrics.metaSize), weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Color(palette.textSecondary))
-                    .lineLimit(1)
-                    .fixedSize()
-                if let task = link.task { TaskStatusBadge(task: task) }
+                if detail.showsKey {
+                    Text(link.key)
+                        .font(.system(size: CGFloat(metrics.metaSize), weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Color(palette.textSecondary))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                if detail.showsStatus, let task = link.task { TaskStatusBadge(task: task) }
             }
             .contentShape(Rectangle())
         }

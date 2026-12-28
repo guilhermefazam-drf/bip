@@ -46,6 +46,7 @@ import Testing
     @Test func processesAreLaunchedOnlyInKnownFiles() throws {
         let allowed: Set<String> = [
             "DrIslandCore/GitHub/GitHubClient.swift",  // GitHubClient.run, behind GitHubReadOnlyGuard
+            "DrIslandCore/Containers/ContainersClient.swift",  // docker, only with the arguments of a DockerCommand
             "DrIslandCore/Storage/Keychain.swift",  // /usr/bin/security
             "DrIsland/Features/Music/MusicStore.swift",  // /usr/bin/perl for Now Playing
             "DrIsland/System/ErrorLog.swift",  // /usr/bin/sample and the relaunch

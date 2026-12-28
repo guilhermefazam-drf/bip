@@ -91,6 +91,8 @@ enum SettingsKey {
     static let islandStyle = "islandStyle"  // IslandStyle.rawValue: "camadas" | "bento"
     static let densityHotKey = "densityHotKey"  // HotKeyOption.rawValue that toggles Normal / Compacto
     static let showFocus = "showFocus"  // focus timer block in the island
+    static let showContainers = "showContainers"  // Docker containers card in the island
+    static let containerRuntime = "containerRuntime"  // ContainerRuntimeChoice.rawValue: the app the card reads and opens
     static let focusMinutes = "focusMinutes"
     static let focusShortBreak = "focusShortBreak"
     static let focusLongBreak = "focusLongBreak"

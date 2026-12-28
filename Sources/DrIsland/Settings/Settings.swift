@@ -92,6 +92,8 @@ enum Settings {
             SettingsKey.islandStyle: IslandStyle.camadas.rawValue,
             SettingsKey.densityHotKey: HotKeyOption.off.rawValue,
             SettingsKey.showFocus: false,
+            SettingsKey.showContainers: false,
+            SettingsKey.containerRuntime: ContainerRuntimeChoice.automatic.rawValue,
             SettingsKey.focusMinutes: 25,
             SettingsKey.focusShortBreak: 5,
             SettingsKey.focusLongBreak: 15,
@@ -270,6 +272,16 @@ enum Settings {
             autoStart: d.bool(forKey: SettingsKey.focusAutoStart))
     }
     static var costEnabled: Bool { UserDefaults.standard.bool(forKey: SettingsKey.costEnabled) }
+    /// Whether the containers card is switched on and not hidden in the layout.
+    static var showsContainers: Bool {
+        let d = UserDefaults.standard
+        return ContainersPolling.isNeeded(
+            islandOpen: true, option: d.bool(forKey: SettingsKey.showContainers),
+            hidden: IslandLayoutConfig.decode(d.string(forKey: SettingsKey.islandLayout)).isHidden(.containers))
+    }
+    static var containerRuntime: ContainerRuntimeChoice {
+        ContainerRuntimeChoice(stored: UserDefaults.standard.string(forKey: SettingsKey.containerRuntime))
+    }
     static var showMusic: Bool { UserDefaults.standard.bool(forKey: SettingsKey.showMusic) }
     static var musicIndicator: Bool { UserDefaults.standard.bool(forKey: SettingsKey.musicIndicator) }
     static var showIsland: Bool { UserDefaults.standard.bool(forKey: SettingsKey.showIsland) }

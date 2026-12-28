@@ -3,7 +3,7 @@
 *[← Índice das funcionalidades](../features.md)*
 
 - Testes em `Tests/DrIslandCoreTests/<Domínio>/` (Swift Testing, uma suite por ficheiro, pastas a espelhar `Sources/DrIslandCore`).
-- `scripts/bundle.sh`: gera `DrIsland.app` (ad-hoc); `APP_OVERRIDE` muda o caminho do bundle.
+- `scripts/bundle.sh`: gera `DrIsland.app` (ad-hoc); `APP_OVERRIDE` muda o caminho do bundle e marca-o como cópia de teste (`DRTestCopy` no `Info.plist`), que não mexe no arranque no login.
 - `scripts/dev.sh`: cópia de desenvolvimento em `.build/DrIsland-dev.app` com `DR_ISLAND_DEMO=1` (ou `--real`), reconstruída e relançada quando muda um ficheiro em `Sources/` ou `Packaging/` (verifica a cada segundo, sem dependências).
 - `Sources/DrIsland/Island/IslandPreviews.swift` (só em debug e com `-DENABLE_PREVIEWS`, porque `#Preview` precisa do plugin do Xcode): previews da ilha aberta e fechada com `DemoData`.
 - `scripts/dmg.sh`: gera `release/<VERSION>/DrIsland-<VERSION>.dmg` (versão em `VERSION`); com `CODESIGN_IDENTITY` + `NOTARY_PROFILE` assina e notariza.

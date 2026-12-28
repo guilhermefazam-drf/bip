@@ -151,6 +151,34 @@ enum DemoData {
         ]
     }
 
+    /// `DR_ISLAND_CONTAINERS`, in the demo mode: the runtime stopped, or every state a row can be in. `real` reads this
+    /// Mac's Docker instead (and then the buttons are real too).
+    enum ContainersMode: String { case standard, stopped, busy, real }
+    static let containersMode =
+        ProcessInfo.processInfo.environment["DR_ISLAND_CONTAINERS"].flatMap(ContainersMode.init(rawValue:)) ?? .standard
+    static var expandedContainers: Set<String> { containersMode == .real ? [] : ["p:app-web"] }
+    static var confirmingContainers: String? { containersMode == .busy ? "p:app-web" : nil }
+
+    static var containers: [Container] {
+        func service(
+            _ id: String, _ project: String?, _ name: String, _ state: Container.State = .running, _ health: Container.Health = .none,
+            ports: [Int] = []
+        ) -> Container {
+            Container(
+                id: id, name: name, project: project, service: project == nil ? nil : name, state: state, health: health,
+                exitCode: state == .exited ? 0 : nil, ports: ports)
+        }
+        return [
+            service("a1", "app-web", "front", .running, .healthy, ports: [4200]),
+            service("a2", "app-web", "api", ports: [8080]),
+            service("a3", "app-web", "mysql", .running, .healthy, ports: [3306]),
+            service("b1", "propostas-pdf", "worker", .running, .starting),
+            service("b2", "propostas-pdf", "redis", ports: [6379]),
+            service("c1", "simuladores", "api", .exited),
+            service("c2", "simuladores", "postgres", .exited),
+        ]
+    }
+
     static func usageHistory(now: Date = Date()) -> [DayUsage] {
         let formatter = DateFormatter()
         formatter.calendar = Calendar.current

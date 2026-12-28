@@ -49,6 +49,7 @@ struct SettingsView: View {
         case .github: GitHubPage(store: prStore)
         case .jira: JiraPage(store: jiraStore)
         case .focus: FocusPage()
+        case .containers: ContainersPage()
         case .shortcuts: ShortcutsPage()
         case .alerts: AlertsPage()
         case .activity: ActivityPage()

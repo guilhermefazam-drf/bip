@@ -42,6 +42,9 @@ struct SegmentedTabs: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+        // Whole, whatever the header's title leaves: that one can be cut short.
+        .lineLimit(1)
+        .fixedSize()
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(palette.surfaceRaised)))
     }

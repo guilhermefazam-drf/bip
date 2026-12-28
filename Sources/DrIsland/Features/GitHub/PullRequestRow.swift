@@ -27,10 +27,22 @@ struct PullRequestRow: View {
         .contextMenu { menu }
     }
 
-    private var row: some View {
+    @ViewBuilder private var row: some View {
+        if let task {
+            // As much of the task as fits beside a few letters of the title; a row wider than its column would stretch
+            // the card past the column's edge, where it is cut.
+            ViewThatFits(in: .horizontal) {
+                ForEach(LinkedTaskDetail.steps(hasStatus: task.task != nil), id: \.self) { line(taskDetail: $0) }
+            }
+        } else {
+            line(taskDetail: .full)
+        }
+    }
+
+    private func line(taskDetail: LinkedTaskDetail) -> some View {
         ListRow(
-            key: "#\(pr.number)", title: task.map { LinkedTasks.title(pr.title, without: $0.key) } ?? pr.title, tint: tint,
-            mark: palette.mark(for: emphasis).map(Color.init)
+            key: "#\(pr.number)", title: task.map { LinkedTasks.title(pr.title, without: $0.key) } ?? pr.title,
+            titleIdealWidth: metrics.type(40), tint: tint, mark: palette.mark(for: emphasis).map(Color.init)
         ) {
             EmptyView()
         } afterKey: {
@@ -38,12 +50,16 @@ struct PullRequestRow: View {
             // One width on every row so the titles stay in line; empty on drafts.
             approvalSeals.frame(width: metrics.type(ApprovalSeals.width(sealCount)), alignment: .leading)
         } trailing: {
-            changesRequestedIcon
-            conflictsIcon
-            if let state = rowState { Pill(state.text, state.color) }
-            if pr.isDraft { Pill("draft", Color(palette.neutral)) }
-            if let task { LinkedTaskBadge(link: task) }
-            Avatar(name: pr.author, isMine: pr.isMine)
+            HStack(spacing: palette.quietChrome ? 6 : 8) {
+                changesRequestedIcon
+                conflictsIcon
+                if let state = rowState { Pill(state.text, state.color) }
+                if pr.isDraft { Pill("draft", Color(palette.neutral)) }
+                if let task { LinkedTaskBadge(link: task, detail: taskDetail) }
+                Avatar(name: pr.author, isMine: pr.isMine)
+            }
+            // Before the title, which gets what is left.
+            .layoutPriority(1)
         }
     }
 

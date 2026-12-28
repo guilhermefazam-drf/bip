@@ -34,6 +34,8 @@ O que está em cada página: [Páginas das Definições](layout-and-appearance.m
 | `showMusic` (desligado, o card da música sai da ilha) | ligado |
 | `musicIndicator` (onda e pausa com a ilha fechada, enquanto toca) | ligado |
 | `showFocus` | desligado |
+| `showContainers` | desligado |
+| `containerRuntime` (app dos containers; só neste Mac) | automático |
 | Foco / curta / longa / rondas | 25 / 5 / 15 / 4 |
 | `showTimeline` | desligado |
 | `briefingAuto` | ligado |

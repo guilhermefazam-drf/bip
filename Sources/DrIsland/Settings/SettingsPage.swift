@@ -1,7 +1,7 @@
 import Foundation
 
 enum SettingsPage: String, CaseIterable, Identifiable {
-    case general, cards, appearance, claude, github, jira, focus, shortcuts, alerts, activity, about
+    case general, cards, appearance, claude, github, jira, focus, containers, shortcuts, alerts, activity, about
 
     var id: String { rawValue }
     /// UserDefaults key that asks the next settings window to open on a given page.
@@ -25,7 +25,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         switch self {
         case .general, .cards, .appearance: return .island
         case .claude, .github, .jira: return .sources
-        case .focus, .shortcuts: return .tools
+        case .focus, .containers, .shortcuts: return .tools
         case .alerts, .activity: return .alerts
         case .about: return .about
         }
@@ -40,6 +40,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .github: return "GitHub"
         case .jira: return "Jira"
         case .focus: return "Foco"
+        case .containers: return "Containers"
         case .shortcuts: return "Apps no rodapé"
         case .alerts: return "Avisos"
         case .activity: return "Atividade"
@@ -56,6 +57,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .github: return "arrow.triangle.pull"
         case .jira: return "checklist"
         case .focus: return "timer"
+        case .containers: return "shippingbox"
         case .shortcuts: return "square.grid.2x2"
         case .alerts: return "bell.badge"
         case .activity: return "clock.arrow.circlepath"

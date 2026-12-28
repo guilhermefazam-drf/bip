@@ -18,6 +18,7 @@ Este índice organiza as regras de negócio, os comportamentos e as limitações
 | Jira: tasks, sprint, aprovações e backlog | [Jira](./features/jira.md) |
 | Música e controlos de reprodução | [Música](./features/music.md) |
 | Temporizador Pomodoro | [Temporizador de foco](./features/focus-timer.md) |
+| Containers do Docker por projeto, com arrancar, parar e reiniciar | [Containers](./features/containers.md) |
 | Atalhos de apps e pastas de projeto | [Atalhos de desenvolvimento](./features/shortcuts.md) |
 | Canais, regras, histórico e sincronização de avisos | [Avisos e alertas](./features/alerts.md) |
 | Briefing diário e atividade ao longo do dia | [Resumo do dia e gráfico de eventos](./features/daily-summary-and-timeline.md) |

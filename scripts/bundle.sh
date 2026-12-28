@@ -22,6 +22,8 @@ BIN="$(swift build -c "$CONFIG" --sdk "$SDK" --show-bin-path 2>/dev/null)/DrIsla
 [ -x "$BIN" ] || { echo "build failed: $BIN not found" >&2; exit 1; }
 
 APP="${APP_OVERRIDE:-DrIsland.app}"
+# A copy built elsewhere must not take the login item from the real app (same identifier; see LoginItemOwner).
+TEST_COPY="$([ -n "${APP_OVERRIDE:-}" ] && echo true || echo false)"
 VERSION="$(cat VERSION 2>/dev/null || echo 0.1.0)"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -47,6 +49,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
+  <key>DRTestCopy</key><$TEST_COPY/>
   <key>NSAppleEventsUsageDescription</key><string>O Dr Island lê e controla o que estás a ouvir no Spotify ou na Música.</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>

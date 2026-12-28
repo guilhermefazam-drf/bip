@@ -7,4 +7,5 @@
 - GitHub: sem tokens na app; usa o `gh` autenticado.
 - UserDefaults: preferências e estado (cache do uso, baselines de PRs/Jira, mutes, estado do foco, não vistos, `alertsReadAt` (quando os avisos foram lidos pela última vez, para o número do sino; só neste Mac, fora da cópia no gist), `briefingLastSeen`, `briefingEmptyRetry` e `usageWeeklyEarlyResetAt`, estes dois só neste Mac). As preferências têm cópia no gist (ver «Definições no gist»).
 - Transcripts do Claude Code: só leitura.
+- Containers: o `docker` só recebe quatro comandos (listar, arrancar, parar, reiniciar), com o id e o nome validados; ver [Containers](./containers.md).
 - Jira: só https.

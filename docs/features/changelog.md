@@ -4,6 +4,11 @@
 
 ## Por lançar
 
+- Novo card [«Containers»](./containers.md) (desligado por omissão; liga em Definições → Cards): os containers do Docker por projeto do Compose, com botões para arrancar, parar e reiniciar, e as portas a um clique do browser.
+- Com o OrbStack ou o Docker Desktop parado, o card tem um botão que o abre. A app a usar escolhe-se em Definições → Containers.
+- Corrigido: a app podia fechar-se sozinha ao desenhar as linhas de PRs e tasks, quando o macOS não devolvia a fonte usada para medir a coluna das chaves. A largura passa a ser calculada, sem pedir a fonte.
+- Corrigido: no card de PRs, as linhas com etiqueta e task do Jira passavam a largura da coluna e o card aparecia cortado à direita. Quando não há espaço, a linha deixa cair a chave e o estado da task, que ficam na dica.
+- Corrigido: a app podia deixar de abrir com o Mac depois de se abrir outra cópia dela (de teste ou a do DMG), porque o macOS passava o arranque para essa cópia.
 - Corrigido: o resumo do dia repetia o dia de trabalho anterior; agora conta desde a última vez que viste a ilha.
 - O resumo do dia mostra uma linha por PR ou task, com o estado mais recente, e diz o dia e a hora da mudança.
 - Corrigido: as tuas próprias ações no Jira (mudar o estado, pôr a task em teu nome ou como aprovador) avisavam como novidade. Num ticket com muitos comentários, um comentário teu também podia avisar.

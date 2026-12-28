@@ -9,6 +9,9 @@ struct ListRow<Leading: View, AfterKey: View, Trailing: View>: View {
     let title: String
     /// Between the key, what follows it and the title.
     var keySpacing: CGFloat = 6
+    /// The room a `ViewThatFits` around the row counts for the title, which otherwise asks for all of its text and never
+    /// fits. The title still takes what is left, and gives this room up too before a label is cut.
+    var titleIdealWidth: CGFloat?
     var tint: Color?
     /// A small dot before the row (the calm look's emphasis); in the calm look it replaces `tint`.
     var mark: Color?
@@ -25,15 +28,27 @@ struct ListRow<Leading: View, AfterKey: View, Trailing: View>: View {
             HStack(spacing: keySpacing) {
                 if let key { keyText(key) }
                 afterKey
-                Text(title)
-                    .font(.system(size: CGFloat(metrics.bodySize)))
-                    .foregroundStyle(Color(palette.textSecondary))
-                    .lineLimit(1).truncationMode(.tail)
+                if let titleIdealWidth {
+                    ViewThatFits(in: .horizontal) {
+                        titleText.frame(idealWidth: metrics.type(18), maxWidth: .infinity, alignment: .leading)
+                        Color.clear.frame(height: 1)  // no room for a letter and the dots: nothing, not half a letter
+                    }
+                    .frame(minWidth: 0, idealWidth: titleIdealWidth, maxWidth: .infinity, alignment: .leading)
+                } else {
+                    titleText
+                }
             }
             Spacer(minLength: 4)
             trailing
         }
         .modifier(ListRowFrame(tint: tint, mark: mark))
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(.system(size: CGFloat(metrics.bodySize)))
+            .foregroundStyle(Color(palette.textSecondary))
+            .lineLimit(1).truncationMode(.tail)
     }
 
     private func keyText(_ key: String) -> some View {
@@ -43,6 +58,8 @@ struct ListRow<Leading: View, AfterKey: View, Trailing: View>: View {
             .lineLimit(1)
             .fixedSize()
             // One width for every key in the card, so the titles start in the same column.
-            .frame(width: keyCharacters.map { max(ListKeyColumn.width(characters: $0, metrics: metrics), 1) }, alignment: .leading)
+            .frame(
+                width: keyCharacters.map { max(CGFloat(ListKeyColumn.width(characters: $0, size: metrics.metaSize)), 1) },
+                alignment: .leading)
     }
 }

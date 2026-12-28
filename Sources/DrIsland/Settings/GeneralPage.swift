@@ -1,5 +1,4 @@
 import DrIslandCore
-import ServiceManagement
 import SwiftUI
 
 struct GeneralPage: View {
@@ -11,14 +10,18 @@ struct GeneralPage: View {
     @AppStorage(SettingsKey.showOnAllScreens) private var showOnAllScreens = true
     @AppStorage(SettingsKey.targetScreen) private var targetScreen = "notch"
     @AppStorage(SettingsKey.menuBarText) private var menuBarText = false
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var launchAtLogin = LoginItem.isEnabled
     @State private var launchError: String?
 
     var body: some View {
         Form {
             Section {
-                ToggleRow("Abrir ao iniciar sessão no Mac", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
+                ToggleRow(
+                    "Abrir ao iniciar sessão no Mac",
+                    detail: LoginItem.isAvailable ? nil : "Indisponível nesta cópia: só na app instalada.", isOn: $launchAtLogin
+                )
+                .disabled(!LoginItem.isAvailable)
+                .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
                 if let launchError { Text(launchError).font(.caption).foregroundStyle(.red) }
                 ToggleRow("Mostrar a ilha", detail: "Desligada, a app fica só na barra de menu.", isOn: $showIsland)
                 ToggleRow("Abrir ao passar o rato no notch", isOn: $expandOnHover)
@@ -56,15 +59,13 @@ struct GeneralPage: View {
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
-        // Also called when a failed change puts the switch back: nothing to do then.
-        let status = SMAppService.mainApp.status
-        if enabled ? status == .enabled : (status == .notRegistered || status == .notFound) { return }
+        // Also called when a failed change puts the switch back: `setEnabled` has nothing to do then.
         do {
-            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            try LoginItem.setEnabled(enabled)
             launchError = nil
         } catch {
             launchError = "Não foi possível alterar: \(error.localizedDescription)"
-            launchAtLogin = SMAppService.mainApp.status == .enabled
+            launchAtLogin = LoginItem.isEnabled
         }
     }
 }

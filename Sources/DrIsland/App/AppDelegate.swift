@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let musicStore = MusicStore()
     private let costStore = CostStore()
     private let focusStore = FocusStore()
+    private let containersStore = ContainersStore()
     private let historySync = HistorySyncStore()
     private let activityMonitor = ActivityMonitor()
     private var island: IslandController?
@@ -30,11 +31,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // The island is a transparent, click-through panel, so macOS may treat the app as hidden and throttle its timers.
         nap = ProcessInfo.processInfo.beginActivity(
             options: .userInitiatedAllowingIdleSystemSleep, reason: "Atualizar uso do Claude, PRs e Jira")
+        LoginItem.reclaim()
         setupMainMenu()
         setupStatusItem()
         let island = IslandController(
             store: store, prStore: prStore, jiraStore: jiraStore, musicStore: musicStore, costStore: costStore, focusStore: focusStore,
-            managementStore: managementStore
+            managementStore: managementStore, containersStore: containersStore
         ) { [weak self] in self?.openSettings() }
         island.start()
         self.island = island
@@ -110,6 +112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             jiraStore.loadDemo()
             musicStore.loadDemo()
             costStore.loadDemo()
+            containersStore.loadDemo()
             focusStore.start()
             return
         }

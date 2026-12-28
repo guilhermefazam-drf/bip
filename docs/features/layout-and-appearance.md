@@ -6,7 +6,7 @@
 - 1–3 colunas simétricas em torno do notch (largura Normal 400 / 660 / 870 pt, Compacto 340 / 560 / 740 pt; ajuste extra por coluna −60…+120 pt). Predefinições: vertical (1 col), duas colunas, três colunas.
 - Cada bloco move-se de coluna ou posição e aparece exatamente 1×: repetido mantém o 1º; em falta vai para o fim da 1ª coluna; ao reduzir colunas, os blocos passam para a última mantida.
 - Blocos sem conteúdo, desligados ou ocultos não ocupam espaço. Altura = coluna mais alta.
-- Um só interruptor por card (`CardSwitch`, DrIslandCore), em Definições → Cards. Um card está ligado quando a sua opção (`showFocus`, `showSprint`, `jiraBacklogEnabled`, `showMusic`, `showTimeline`, `showHistory`; os outros cards não têm) está ligada e ele não está oculto no layout. Ligar resolve as duas coisas; desligar usa a opção do card, ou oculta-o se não tiver nenhuma. Se a fonte (GitHub ou Jira) estiver desligada, a linha diz «GitHub desligado · Ligar…».
+- Um só interruptor por card (`CardSwitch`, DrIslandCore), em Definições → Cards. Um card está ligado quando a sua opção (`showFocus`, `showSprint`, `jiraBacklogEnabled`, `showMusic`, `showTimeline`, `showHistory`, `showContainers`; os outros cards não têm) está ligada e ele não está oculto no layout. Ligar resolve as duas coisas; desligar usa a opção do card, ou oculta-o se não tiver nenhuma. Se a fonte (GitHub ou Jira) estiver desligada, a linha diz «GitHub desligado · Ligar…».
 - Ocultar no modo «Editar»: o olho de cada card tira-o das colunas sem mexer na opção (a fonte continua a ser lida) e volta a mostrá-lo, mesmo que tenha sido desligado nas Definições. O estado (`hidden` no `IslandLayoutConfig`, DrIslandCore) fica na preferência do layout (`islandLayout`) e por isso também no gist. Um bloco oculto mantém o seu lugar na coluna: ao voltar a mostrá-lo, aparece onde estava. Mudar o número de colunas, a largura, a ordem dos destaques ou usar «Arrumar» (a disposição de origem para o número de colunas atual) não volta a mostrar os ocultos. Um layout gravado antes disto abre com tudo visível; sem nada oculto, o valor gravado é igual ao de antes. Ocultar só afeta os cards das colunas: em Bento, os números do topo e a dock seguem as suas próprias opções. Por isso, em Bento, o interruptor do Claude (que não tem opção) fica inativo.
 - Mensagens de configuração e erro são clicáveis (`NoteAction`, texto em cor de destaque com ícone e dica): «gh não encontrado» e «Corre «gh auth login»» copiam o comando (`brew install gh` / `gh auth login`, mostra «Copiado»); outros erros do GitHub abrem Definições → GitHub; Jira por configurar, credenciais ou URL inválidos abrem Definições → Jira; erro HTTP do Jira abre o registo de erros; no Claude, «faz login no Claude Code» e «sessão expirada» abrem Definições → Claude.
 - Sem linha divisória entre colunas. A ilha ocupa no máximo 70% da altura do ecrã (`ColumnHeight`; as colunas ficam com o que sobra do cabeçalho, números e rodapé, nunca menos de 240 pt). Uma coluna mais alta faz scroll e desvanece no fundo (fade). Cada vez que a ilha abre, todas as colunas voltam ao topo (Camadas e Bento).
@@ -20,7 +20,7 @@
 ![Ilha com tamanho Compacto, em duas colunas](../images/island-compact.png)
 
 **Layout «Camadas»**
-- Cada bloco é um card com fundo, borda fina, brilho no topo e um cabeçalho com um quadrado colorido da fonte (Claude laranja, Git roxo, Jira/Sprint/Backlog/Histórico/Linha do tempo azul, Foco verde, Música rosa, Avisos/Resumo âmbar); no Neutro, só o ícone em cinzento.
+- Cada bloco é um card com fundo, borda fina, brilho no topo e um cabeçalho com um quadrado colorido da fonte (Claude laranja, Git roxo, Jira/Sprint/Backlog/Histórico/Linha do tempo/Containers azul, Foco verde, Música rosa, Avisos/Resumo âmbar); no Neutro, só o ícone em cinzento.
 - Cabeçalho da ilha na faixa do notch: com 2+ colunas em Normal, a saudação («Bom dia» 05–11h, «Boa tarde» 12–19h, «Boa noite» no resto) e a data.
 - **Linhas de PR e de task** (`ListRow`): tudo numa só linha, em Normal e em Compacto. Nos PRs: número, coelho, selos das aprovações, título, balão das alterações pedidas, triângulo dos conflitos, etiqueta, task do Jira com o estado, e dono (ver [Pull requests](./github-pull-requests.md)). Nas tasks: ícone, chave, story points, título, prioridade, aviso, PR ligado, estado e dono (ver [Jira](./jira.md)). O número ou a chave é o texto mais claro; o título vai em cinzento, fica com o espaço que sobra e está inteiro na dica. O estado da task é uma badge com as iniciais (`TaskStatusBadge`, com fundo também no Neutro). Os títulos começam na mesma coluna em todas as linhas do card (`listKeyCharacters`, `listBadgeWidth`, `listSealCount`). O dono aparece no fim, como avatar com as iniciais e uma cor estável por nome.
 - **Abas nos cards Git e Jira**: Git «Meus N» / «A rever N»; Jira «Tasks N» / «Aprovações N». O card da Sprint não tem abas: mostra «As minhas · N» e «Aprovações · N» uma por baixo da outra, com os totais reais. Só há abas quando a 2.ª lista está ligada e as duas têm conteúdo; senão o card mostra uma só lista. Ao abrir a ilha, muda para a outra aba se a atual não tiver itens e a outra tiver, ou se a outra tiver novidades por ver e a atual não tiver nenhuma (`TabChoice`, DrIslandCore). As novidades por aba seguem o canal «linha destacada» dos avisos.
@@ -93,7 +93,7 @@ Com «Reduzir movimento», o logo só aparece em fade. Quando e onde o splash to
 **Barra de menu**
 - Ícone gauge; texto opcional com a % da sessão (ou o tempo do foco).
 - Menu: 4 linhas de resumo (Sessão % · reinicia em; Semana %; PRs: N meus · N a rever; Jira: N tasks, N a aprovar), Atualizar agora (⌘R), Silenciar avisos (toggle), Acerca, Atividade…, Definições… (⌘,), Registo de erros…, Reiniciar, Sair (⌘Q).
-- `showIsland=false` → só barra de menu. Arrancar no login em Definições → Geral.
+- `showIsland=false` → só barra de menu. Arrancar no login em Definições → Geral (`LoginItem`). Todas as cópias da app têm o mesmo identificador e o macOS abre a última que consultou o registo; por isso as cópias de teste (`APP_OVERRIDE`), o DMG e as pastas temporárias não o consultam nem o mudam (`LoginItemOwner`, DrIslandCore) e mostram o interruptor desativado. Ao abrir, a app instalada volta a apontá-lo para si, sem o ligar se estiver desligado.
 
 **Páginas das Definições** (`SettingsPage`)
 
@@ -106,6 +106,7 @@ Com «Reduzir movimento», o logo só aparece em fade. Quando e onde o splash to
 | Fontes | GitHub | ligar, estado, PRs a rever, repositórios, máximo por lista |
 | Fontes | Jira | ligar, estado, conta, aprovações, máximo por lista, streams, linhas das tasks |
 | Ferramentas | Foco | durações e rondas |
+| Ferramentas | Containers | a app que o card lê e abre (OrbStack ou Docker Desktop) |
 | Ferramentas | Apps no rodapé | apps e a pasta de cada uma |
 | Avisos | Avisos | o que avisar, silenciados, como avisar, não incomodar, testes |
 | Avisos | Atividade | os avisos de um dia (gráfico e números) ou dos últimos 30 dias |

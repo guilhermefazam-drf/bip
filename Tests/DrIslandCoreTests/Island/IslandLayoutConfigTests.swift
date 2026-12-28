@@ -92,6 +92,13 @@ import Testing
         #expect(old.columns.flatMap { $0 }.count == IslandBlock.allCases.count)
     }
 
+    /// A layout saved before the card existed gets it at the end of the first column.
+    @Test func aLayoutFromBeforeTheContainersCardGainsIt() {
+        let old = IslandLayoutConfig.decode(#"{"columns":[["claude"],["jira"]]}"#)
+        #expect(old.column(of: .containers) == 0)
+        #expect(!old.isHidden(.containers))
+    }
+
     @Test func insertingWithinColumn() {
         let first: [IslandBlock] = [.claude, .pullRequests, .sprint]
         let l = IslandLayoutConfig(columns: [first, IslandBlock.allCases.filter { !first.contains($0) }])

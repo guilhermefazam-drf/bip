@@ -12,6 +12,7 @@ final class IslandInstance {
     private let costStore: CostStore
     private let focusStore: FocusStore
     private let managementStore: ManagementStore
+    private let containersStore: ContainersStore
     private let openSettings: () -> Void
     private let state = IslandState()
     private var panel: IslandPanel?
@@ -66,7 +67,7 @@ final class IslandInstance {
 
     init(
         store: UsageStore, prStore: PullRequestStore, jiraStore: JiraStore, musicStore: MusicStore, costStore: CostStore,
-        focusStore: FocusStore, managementStore: ManagementStore, openSettings: @escaping () -> Void
+        focusStore: FocusStore, managementStore: ManagementStore, containersStore: ContainersStore, openSettings: @escaping () -> Void
     ) {
         self.store = store
         self.prStore = prStore
@@ -75,6 +76,7 @@ final class IslandInstance {
         self.costStore = costStore
         self.focusStore = focusStore
         self.managementStore = managementStore
+        self.containersStore = containersStore
         self.openSettings = openSettings
         // The controls can come and go under a pointer that does not move: what takes clicks has to follow them.
         state.playingWidthChanged = { [weak self] in
@@ -143,8 +145,9 @@ final class IslandInstance {
         let view = IslandView(
             metrics: metrics, expandedSize: panelSize, state: state, store: store, prStore: prStore, jiraStore: jiraStore,
             musicStore: musicStore, costStore: costStore, focusStore: focusStore, managementStore: managementStore,
-            openSettings: openSettings, screenHeight: screen.frame.height, screenWidth: screen.frame.width,
-            placement: placement, barOffset: barCentreX - frame.midX, sideBarY: sideBarY)
+            containersStore: containersStore, openSettings: openSettings,
+            screenHeight: screen.frame.height, screenWidth: screen.frame.width, placement: placement,
+            barOffset: barCentreX - frame.midX, sideBarY: sideBarY)
         let edge = placement?.edge ?? .top
         let outer = Self.outset(frame, past: edge)
         let host = NSHostingView(rootView: view.padding(Self.side(of: edge), Self.bleed))
@@ -242,6 +245,7 @@ final class IslandInstance {
 
     func close() {
         musicStore.setIslandOpen(false, id: ObjectIdentifier(self))
+        containersStore.setIslandOpen(false, id: ObjectIdentifier(self))
         fullscreenTimer?.invalidate()
         fullscreenTimer = nil
         if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
@@ -730,6 +734,8 @@ final class IslandInstance {
         // back through `collapseIfHoverDisabled`, which would close it again, and again, until the app crashed.
         if !expanded { Briefing.markSeen() }
         musicStore.setIslandOpen(expanded, id: ObjectIdentifier(self))
+        containersStore.setIslandOpen(expanded, id: ObjectIdentifier(self))
+        if !expanded { state.confirmingContainers = nil }
         panel?.ignoresMouseEvents = !expanded
         if !expanded {
             // Let the closing animation finish before the lists fold back to their short form.
@@ -742,6 +748,7 @@ final class IslandInstance {
                     self.state.expandedSprintLists = []
                     self.state.showAllApprovals = false
                     self.state.expandedBacklog = []
+                    self.state.expandedContainers = []
                     self.state.page = .overview
                     self.state.pageProgress = 0
                 }
