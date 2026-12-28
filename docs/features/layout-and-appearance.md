@@ -62,9 +62,13 @@
 
 **Hover e atalho**
 - `expandOnHover` ligado; atraso ao fechar 0–1s (default 0,2).
+- **No notch**, quando o rato chega, a ilha fechada cresce 3 pt para cada lado e 3 pt para baixo (com a música à vista só para baixo, para os botões não se mexerem) e abre se o rato ficar (`openDelay`, 0,1 s por omissão, 0–0,5 s; `HoverIntent`). Se sair antes, volta ao normal. Com «Reduzir movimento», a mini ilha à vista ou em ecrã completo não cresce; a espera mantém-se. O atalho, o clique e o resumo do dia abrem sem espera.
+- Opção, desligada por omissão, para um toque no trackpad quando a ilha abre com o rato (`openHaptic`). A espera e o toque ficam em Aparência → Avançado e voltam à origem em «Repor a animação de origem».
 - Atalho global (Carbon hot key, sem Acessibilidade) abre/fecha no ecrã do rato. Opções: desligado, ⌃⌥I (default), ⌃⌥Espaço, ⌥⌘I.
 
 **Efeitos abrir/fechar**: Mola (default), Génio (lamp), Gota, Dissolver, Dobradiça, Fenda. Velocidade 0,5–3× (default 1,6), elasticidade 0–1 (default 0,55); botão de pré-visualização nas Definições.
+- O efeito muda a forma da ilha; o conteúdo entra igual em todos, sem desfoque: cada card aparece em cascata (`EntranceOrder`: por coluna, de cima para baixo, 0,03 s entre cards e 0,25 s no máximo, a 1×), com opacidade e um ligeiro crescimento a partir de cima. Ao fechar saem todos ao mesmo tempo. Com «Reduzir movimento», só opacidade e sem atraso.
+- Quando a mola passa do tamanho final, o fundo acompanha e os cantos continuam redondos (`Overshoot` limita o excesso à folga da janela).
 
 **Splash no arranque** (`SplashLogo`, inspirado no preloader da Doutor Finanças; ~3,2 s, dentro dos 3,5 s da mini ilha)
 1. O balão do logo aparece ao centro, passa um pouco do tamanho final e assenta.

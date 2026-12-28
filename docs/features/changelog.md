@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+- [Abrir a ilha](./layout-and-appearance.md): no notch, a ilha reage quando o rato chega e abre 0,1 s depois (ajustável), com toque no trackpad opcional. Os cards entram um a um, sem desfoque.
+- Corrigido: ao abrir, quando a mola passava do tamanho final, os cantos de baixo da ilha ficavam quadrados por um instante.
 - [Valor oficial do Claude como reserva](./claude-usage.md) (desligado por omissão; liga em Definições → Claude → Avançado): quando a leitura do uso falha, mostra o último valor que o Claude Code entregou à *status line*, antes de recorrer à estimativa.
 - [Aviso de versão nova](./updates.md): uma vez por dia a app pergunta ao GitHub se há uma versão mais recente, avisa uma vez e mostra-a no menu da barra e em Definições → Acerca. Não descarrega nem instala.
 - Novo card [«Sessões»](./claude-sessions.md) (desligado por omissão; liga em Definições → Cards): o que cada sessão do Claude Code está a fazer. Avisa quando uma fica à tua espera ou acaba mais de 1 minuto de trabalho, mostra um anel junto ao notch enquanto alguma espera, e um clique leva à app onde ela corre.

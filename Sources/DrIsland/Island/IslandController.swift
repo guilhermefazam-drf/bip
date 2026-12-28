@@ -45,6 +45,13 @@ final class IslandController {
 
     func start() {
         sync()
+        if ProcessInfo.processInfo.environment["DR_ISLAND_TRACE_FRAMES"] == "1" {
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(4))  // the launch work is not part of the measure
+                await self?.instances.values.max { $0.scale < $1.scale }?.traceOpenings()
+                NSApp.terminate(nil)
+            }
+        }
         if let path = ProcessInfo.processInfo.environment["DR_ISLAND_SNAPSHOT"] {
             DispatchQueue.main.asyncAfter(deadline: .now() + IslandOverrides.snapshotDelay) { [weak self] in
                 // The sharpest screen, so a render does not come out at 1x when an external monitor is picked.

@@ -29,6 +29,8 @@ enum SettingsKey {
     static let animSpeed = "animSpeed"  // 0.5…3, multiplies how fast the springs run
     static let animBounce = "animBounce"  // 0…1, how much the island overshoots
     static let animCollapseDelay = "animCollapseDelay"  // seconds the pointer may be away before it closes
+    static let openDelay = "openDelay"  // 0…0.5 s the pointer stays on the notch before it opens
+    static let openHaptic = "openHaptic"  // a tap on the trackpad as the pointer opens the island
     static let animEffect = "animEffect"  // IslandEffect.rawValue
     static let borderAnimation = "borderAnimation"  // while music plays, the border's colours flow and its halo breathes
     static let claudeUpdateAnimation = "claudeUpdateAnimation"  // the border sweeps on every fresh Claude reading

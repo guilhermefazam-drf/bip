@@ -25,7 +25,7 @@ public enum IslandEffect: String, CaseIterable, Sendable {
         case .spring: return "Cresce com elasticidade a partir do notch."
         case .genie: return "Funil como o efeito lamp do Mac: sai e é sugada pelo notch."
         case .drop: return "Estica na vertical como uma gota e só depois alarga."
-        case .dissolve: return "Muda de tamanho sem overshoot; o conteúdo surge do desfoque."
+        case .dissolve: return "Muda de tamanho suavemente, sem ressalto."
         case .hinge: return "Roda em 3D à volta da aresta de cima."
         case .slit: return "Abre primeiro em largura e depois em altura."
         }

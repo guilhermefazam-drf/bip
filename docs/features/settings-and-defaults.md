@@ -51,6 +51,7 @@ O que está em cada página: [Páginas das Definições](layout-and-appearance.m
 | `expandOnHover` | ligado |
 | Atraso ao fechar | 0,2s |
 | Efeito / velocidade / elasticidade | Mola / 1,6× / 0,55 |
+| Espera antes de abrir / toque no trackpad | 0,1 s / desligado |
 | Atalho global | ⌃⌥I |
 | Tema / Liquid Glass / tamanho / estilo | Clássico / desligado / Normal / Camadas |
 | Atalho para alternar o tamanho | desligado |

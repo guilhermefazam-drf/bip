@@ -17,6 +17,11 @@ import Testing
         #expect(IslandEffect(stored: "zoom") == .spring)
     }
 
+    /// The content never comes in blurred, so no description may say it does.
+    @Test func noDescriptionPromisesABlur() {
+        #expect(!IslandEffect.allCases.contains { $0.summary.localizedCaseInsensitiveContains("desfoque") })
+    }
+
     @Test func everyEffectRoundTripsAndHasText() {
         #expect(IslandEffect.allCases.count == 6)
         for effect in IslandEffect.allCases {
