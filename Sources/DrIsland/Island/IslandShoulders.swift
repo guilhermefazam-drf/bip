@@ -9,7 +9,10 @@ struct IslandShoulders: Shape {
     var notchWidth: CGFloat
     var funnel = false
     var collapsedRadius: CGFloat = 6
-    var expandedRadius: CGFloat = 12
+    var expandedRadius: CGFloat = IslandShoulders.reach
+
+    /// How far past each side the open island's shoulders go.
+    static let reach: CGFloat = 12
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(widthProgress, heightProgress) }

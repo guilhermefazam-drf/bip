@@ -38,6 +38,8 @@ enum Settings {
             SettingsKey.animSpeed: Settings.defaultAnimSpeed,
             SettingsKey.animBounce: Settings.defaultAnimBounce,
             SettingsKey.animCollapseDelay: Settings.defaultCollapseDelay,
+            SettingsKey.openDelay: Settings.defaultOpenDelay,
+            SettingsKey.openHaptic: false,
             SettingsKey.animEffect: IslandEffect.default.rawValue,
             SettingsKey.alertPulse: true,
             SettingsKey.claudeNewSessionNotice: true,
@@ -183,6 +185,9 @@ enum Settings {
     static var collapseDelay: TimeInterval {
         min(max(UserDefaults.standard.double(forKey: SettingsKey.animCollapseDelay), 0), 1)
     }
+    static let defaultOpenDelay = 0.1
+    static var openDelay: TimeInterval { min(max(UserDefaults.standard.double(forKey: SettingsKey.openDelay), 0), 0.5) }
+    static var openHaptic: Bool { UserDefaults.standard.bool(forKey: SettingsKey.openHaptic) }
     static let jiraTokenAccount = "jira-api-token"
     static var jiraEnabled: Bool { UserDefaults.standard.bool(forKey: SettingsKey.jiraEnabled) }
     /// The boards whose active sprints are shown; empty = the boards of the sprints the user has had tasks in.

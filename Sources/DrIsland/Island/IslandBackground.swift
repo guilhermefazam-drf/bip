@@ -10,21 +10,29 @@ struct IslandBackground: View {
     let collarHeight: CGFloat
     let reduceTransparency: Bool
     var glass = false
+    /// Painted this far past each side and below its frame, so a spring going past the open size still has a fill. The
+    /// island's shape clips it.
+    var bleed = CGSize.zero
 
     var body: some View {
-        if glass && !reduceTransparency && IslandGlass.isAvailable {
-            IslandGlass(collarHeight: collarHeight)
-        } else {
-            solid
+        Group {
+            if glass && !reduceTransparency && IslandGlass.isAvailable {
+                IslandGlass(collarHeight: collarHeight)
+            } else {
+                solid
+            }
         }
+        .padding(.horizontal, -bleed.width)
+        .padding(.bottom, -bleed.height)
     }
 
     private var solid: some View {
         ZStack(alignment: .top) {
+            Color(palette.base.last ?? palette.collar)
+            // The gradient keeps its proportions in the frame; below it the last colour goes on.
             if palette.base.count > 1 {
                 LinearGradient(colors: palette.base.map { Color($0) }, startPoint: .top, endPoint: .bottom)
-            } else {
-                Color(palette.base.last ?? palette.collar)
+                    .padding(.bottom, bleed.height)
             }
             if palette.collar != palette.base.first {
                 Color(palette.collar).frame(height: collarHeight)

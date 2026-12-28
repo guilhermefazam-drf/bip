@@ -13,6 +13,8 @@ struct AppearancePage: View {
     @AppStorage(SettingsKey.animBounce) private var animBounce = Settings.defaultAnimBounce
     @AppStorage(SettingsKey.animCollapseDelay) private var collapseDelay = Settings.defaultCollapseDelay
     @AppStorage(SettingsKey.animEffect) private var effectName = IslandEffect.default.rawValue
+    @AppStorage(SettingsKey.openDelay) private var openDelay = Settings.defaultOpenDelay
+    @AppStorage(SettingsKey.openHaptic) private var openHaptic = false
 
     private var detected: String {
         guard let screen = IslandController.targetScreen() else { return "Sem ecrã" }
@@ -43,20 +45,26 @@ struct AppearancePage: View {
                 }
                 Button("Ver o efeito na ilha") { NotificationCenter.default.post(name: .islandPreviewEffect, object: nil) }
             }
-            AdvancedSection(summary: "Velocidade da animação e medida do notch") {
+            AdvancedSection(summary: "Velocidade, esperas, toque no trackpad e medida do notch") {
                 SliderRow(
                     title: "Velocidade", value: "\(animSpeed.formatted(.number.precision(.fractionLength(1))))×", number: $animSpeed,
                     range: 0.5...3, step: 0.1)
                 SliderRow(
                     title: "Elasticidade", value: "\(Int((animBounce * 100).rounded()))%", number: $animBounce, range: 0...1, step: 0.05)
                 SliderRow(
+                    title: "Espera antes de abrir", value: "\(openDelay.formatted(.number.precision(.fractionLength(2)))) s",
+                    number: $openDelay, range: 0...0.5, step: 0.05)
+                SliderRow(
                     title: "Espera antes de fechar", value: "\(collapseDelay.formatted(.number.precision(.fractionLength(2)))) s",
                     number: $collapseDelay, range: 0...1, step: 0.05)
+                ToggleRow("Toque no trackpad ao abrir", detail: "Só quando a ilha abre com o rato.", isOn: $openHaptic)
                 Button("Repor a animação de origem") {
                     animSpeed = Settings.defaultAnimSpeed
                     animBounce = Settings.defaultAnimBounce
                     collapseDelay = Settings.defaultCollapseDelay
                     effectName = IslandEffect.default.rawValue
+                    openDelay = Settings.defaultOpenDelay
+                    openHaptic = false
                 }
                 LabeledContent("Notch detetado", value: detected)
                 SliderRow(

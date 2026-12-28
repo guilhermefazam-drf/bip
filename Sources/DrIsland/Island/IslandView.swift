@@ -27,6 +27,10 @@ struct IslandView: View {
     var sideBarY: CGFloat = 0
 
     @State private var showContent = false
+    /// The cards' own state: they stay in place while the content fades out, and go back once it cannot be seen.
+    @State private var cardsIn = false
+    /// What is waiting to show or reset the content; cancelled when the island turns around before it happens.
+    @State private var contentTask: Task<Void, Never>?
     /// The tooltip being shown (see `islandTip`).
     @State private var tips = IslandTipCenter()
     /// Decoded layout, alert history and shortcuts, reused until the stored JSON changes.
@@ -155,16 +159,23 @@ struct IslandView: View {
                         // Not while the black shape under them turns into another one: they would be squeezed with it.
                         Group {
                             ringHalo
+                                .scaleEffect(x: noticeScale.width, y: noticeScale.height, anchor: .top)
+                                .animation(noticeSpring, value: state.noticing)
                             playingWing
                         }
                         .opacity(state.arriving ? 0 : 1)
                         // Closed, it has nothing to click, and it would keep the pointer from the music button beside the notch.
                         island
+                            .scaleEffect(x: noticeScale.width, y: noticeScale.height, anchor: .top)
+                            .animation(noticeSpring, value: state.noticing)
                             .opacity(state.arriving ? 0 : 1)
                             .animation(nil, value: state.arriving)
                             .allowsHitTesting(state.expanded)
                             .offset(x: stripShift * min(max(widthProgress, 0), 1))
-                        ring.opacity(state.arriving ? 0 : 1)
+                        ring
+                            .scaleEffect(x: noticeScale.width, y: noticeScale.height, anchor: .top)
+                            .animation(noticeSpring, value: state.noticing)
+                            .opacity(state.arriving ? 0 : 1)
                         miniIsland
                             .opacity(state.arriving ? 0 : 1)
                             .animation(nil, value: state.arriving)
@@ -283,19 +294,28 @@ struct IslandView: View {
             let motion = motion(opening: expanded)
             withAnimation(motion.width) { widthProgress = expanded ? 1 : 0 }
             withAnimation(motion.height) { heightProgress = expanded ? 1 : 0 }
+            contentTask?.cancel()
             if expanded {
                 chooseTabsOnOpen()
                 // The content "arrives" slightly after the bubble starts growing, then settles with a spring.
-                Task {
+                contentTask = Task {
                     try? await Task.sleep(for: .seconds(motion.contentDelay))
-                    guard state.expanded else { return }
+                    guard !Task.isCancelled, state.expanded else { return }
                     withAnimation(
                         reduceMotion
                             ? .easeOut(duration: 0.2) : .spring(response: 0.46 / speed, dampingFraction: min(openDamping + 0.1, 0.95))
-                    ) { showContent = true }
+                    ) {
+                        showContent = true
+                        cardsIn = true
+                    }
                 }
             } else {
                 withAnimation(.easeIn(duration: 0.12 / speed)) { showContent = false }
+                contentTask = Task {
+                    try? await Task.sleep(for: .seconds(0.15 / speed))
+                    guard !Task.isCancelled else { return }
+                    cardsIn = false
+                }
                 // Closing after being opened means the user has seen what changed.
                 markAlertsRead()
             }
@@ -876,6 +896,10 @@ struct IslandView: View {
 
     @ViewBuilder private var stripRow: some View {
         let overflows = stripNaturalWidth > stripWidth
+        let columns = stripColumns
+        let leading = stripHasNumbers ? 1 : 0
+        let count = stripBlocks.count + leading
+        let starts = EntranceOrder.starts(columns: columns.map(\.count), leading: leading)
         let row = HStack(alignment: .top, spacing: columnGap) {
             if stripHasNumbers {
                 ScrollView(.vertical, showsIndicators: false) {
@@ -884,8 +908,11 @@ struct IslandView: View {
                 .defaultScrollAnchor(.top)
                 .frame(width: stripColumnWidth, height: min(stripNumbersHeight, maxColumnHeight), alignment: .top)
                 .columnFade(active: stripNumbersHeight > maxColumnHeight)
+                .modifier(entrance(0, of: count))
             }
-            ForEach(stripColumns, id: \.self) { cardColumn($0, width: stripColumnWidth) }
+            ForEach(Array(columns.enumerated()), id: \.element) { index, column in
+                cardColumn(column, width: stripColumnWidth, first: starts[index], of: count)
+            }
         }
         Group {
             if overflows {
@@ -1429,6 +1456,9 @@ struct IslandView: View {
         followsOutline(
             ZStack(alignment: .topTrailing) {
                 UnevenRoundedRectangle(bottomLeadingRadius: notchCornerRadius, bottomTrailingRadius: notchCornerRadius).fill(Color.black)
+                    // Down with the notch as the pointer arrives, so the two keep one bottom edge.
+                    .scaleEffect(x: 1, y: noticeScale.height, anchor: .top)
+                    .animation(noticeSpring, value: state.noticing)
                 PlayingWingView(store: musicStore, palette: notchPalette, notchHeight: metrics.height, reduceMotion: reduceMotion)
                     .frame(width: wing, alignment: .trailing)
                     .clipped()
@@ -1527,11 +1557,14 @@ struct IslandView: View {
             .frame(height: metrics.height)
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: CGFloat(islandMetrics.sectionSpacing)) {
-                    if stripHasNumbers { stripNumbers }
-                    ForEach(stripBlocks, id: \.self) { block in
+                    let leading = stripHasNumbers ? 1 : 0
+                    let count = stripBlocks.count + leading
+                    if stripHasNumbers { stripNumbers.modifier(entrance(0, of: count)) }
+                    ForEach(Array(stripBlocks.enumerated()), id: \.element) { index, block in
                         blockView(block)
                             .environment(\.listKeyCharacters, keyCharacters(for: block))
                             .environment(\.listBadgeWidth, badgeWidth(for: block))
+                            .modifier(entrance(leading + index, of: count))
                     }
                 }
                 .frame(width: stripColumnWidth, alignment: .topLeading)
@@ -1563,7 +1596,6 @@ struct IslandView: View {
         .environment(\.islandContentHidden, !showContent)
         // Comes out of the bar: from its edge, at its height.
         .scaleEffect(showContent || reduceMotion ? 1 : 0.82, anchor: UnitPoint(x: leftEdge ? 0 : 1, y: sideBarAnchor))
-        .blur(radius: showContent || reduceMotion ? 0 : 8)
         .opacity(showContent ? 1 : 0)
         .allowsHitTesting(showContent)
     }
@@ -1852,6 +1884,14 @@ struct IslandView: View {
 
     // MARK: Island body
 
+    /// The closed notch a few points wider and taller while the pointer is on it and the island has not opened yet. With
+    /// the music side out it only grows downwards: the buttons must not move under the pointer.
+    private var noticeScale: CGSize {
+        guard state.noticing else { return CGSize(width: 1, height: 1) }
+        return CGSize(width: wing > 0 ? 1 : 1 + 6 / metrics.width, height: 1 + 3 / metrics.height)
+    }
+    private var noticeSpring: Animation { .spring(response: 0.18, dampingFraction: 0.8) }
+
     // Speed and bounce come from Settings; the effect decides how width and height are staged.
     private var speed: Double { min(max(animSpeed, 0.5), 3) }
     private var openDamping: Double { 0.92 - 0.38 * min(max(animBounce, 0), 1) }
@@ -1905,21 +1945,16 @@ struct IslandView: View {
         reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.45 / speed, dampingFraction: min(openDamping + 0.1, 0.95))
     }
 
-    /// Scale and blur the details start from (and return to) while they fade in or out.
-    private var contentFrom: (x: CGFloat, y: CGFloat, blur: CGFloat) {
-        if reduceMotion { return (1, 1, 0) }
-        switch effect {
-        case .spring: return (0.84, 0.84, 8)
-        case .genie: return (0.5, 0.6, 6)
-        case .drop: return (0.9, 0.6, 4)
-        case .slit: return (1, 1, 0)
-        case .dissolve: return (1, 1, 14)
-        case .hinge: return (0.92, 0.92, 0)
-        }
+    /// The card at `index` of `count`, coming in one after the other (`EntranceOrder`).
+    private func entrance(_ index: Int, of count: Int) -> CardEntrance {
+        CardEntrance(
+            shown: cardsIn, delay: EntranceOrder.delay(index: index, count: count), speed: speed, reduceMotion: reduceMotion)
     }
 
     private var island: some View {
-        let from = contentFrom
+        // `DR_ISLAND_PROGRESS=1.08,1.1` holds the shape mid-spring, to see it in a render.
+        let widthProgress = IslandOverrides.progress?.width ?? widthProgress
+        let heightProgress = IslandOverrides.progress?.height ?? heightProgress
         let shape = IslandShape(
             widthProgress: widthProgress, heightProgress: heightProgress,
             notchWidth: metrics.width, notchHeight: metrics.height,
@@ -1929,12 +1964,13 @@ struct IslandView: View {
             .frame(width: layoutWidth, height: contentHeight)
             .animation(state.isSwiping ? nil : resizeAnimation, value: contentHeight)
             .animation(resizeAnimation, value: layoutWidth)
+            // Clipped by the shape further down: it may be bigger than this frame while the spring goes past.
             .background(alignment: .top) {
                 IslandBackground(
                     palette: islandPalette, collarHeight: metrics.height + 6,
-                    reduceTransparency: reduceTransparency, glass: glassOn
+                    reduceTransparency: reduceTransparency, glass: glassOn,
+                    bleed: CGSize(width: IslandLayout.overshootX, height: IslandLayout.overshootY)
                 )
-                .clipShape(shape)
             }
             .overlay(alignment: .topLeading) { watermark.islandUpright().opacity(showContent ? 1 : 0) }  // fixed: it stays on both pages
             .overlay(alignment: .topTrailing) {
@@ -1966,9 +2002,10 @@ struct IslandView: View {
                 }
                 .frame(width: layoutWidth, height: contentHeight, alignment: floats ? .bottom : .top)
                 .islandUpright()
-                .scaleEffect(x: showContent ? 1 : from.x, y: showContent ? 1 : from.y, anchor: .top)
-                .blur(radius: showContent ? 0 : from.blur)
                 .opacity(showContent ? 1 : 0)
+                // The cards come in one by one; all together they only leave. The short fade in is for turning around
+                // half way through closing.
+                .animation(showContent ? .easeOut(duration: 0.1) : .easeIn(duration: 0.12 / speed), value: showContent)
                 .allowsHitTesting(showContent)
             }
             // Under the list: a click anywhere else on the island (the bell included) only closes it.
@@ -2315,7 +2352,9 @@ struct IslandView: View {
                 LayoutEditor(
                     layout: layout, columnWidth: columnWidth, columnGap: columnGap,
                     state: tileState, highlights: editableKPIs, highlightEnabled: { available.contains($0) },
-                    isOff: { layout.isHidden($0) || cardOptions.value($0) == false }, toggleEye: toggleEye, save: saveLayout)
+                    isOff: { layout.isHidden($0) || cardOptions.value($0) == false }, toggleEye: toggleEye, save: saveLayout
+                )
+                .modifier(entrance(0, of: 1))
             } else {
                 overviewContent
             }
@@ -2335,7 +2374,7 @@ struct IslandView: View {
         if isStrip {
             stripRow
         } else {
-            if kpiRows > 0 { kpiGrid }
+            if kpiRows > 0 { kpiGrid.modifier(entrance(0, of: cardCount)) }
             columnsRow
         }
         if !floats { dockRow }
@@ -2351,26 +2390,36 @@ struct IslandView: View {
                 brandLogo.frame(maxWidth: .infinity, alignment: .trailing)
             }
             .frame(height: bottomRowHeight)
+            // The dock comes in with the last card.
+            .modifier(entrance(cardCount - 1, of: cardCount))
         }
     }
 
+    /// Everything that comes in on its own under the notch or in the strip: the numbers' grid and each card.
+    private var cardCount: Int { (kpiRows > 0 || (isStrip && stripHasNumbers) ? 1 : 0) + stripBlocks.count }
+
     /// The user's columns side by side, each scrolling on its own past the height cap.
     private var columnsRow: some View {
-        HStack(alignment: .top, spacing: columnGap) {
-            ForEach(Array(visibleColumns.enumerated()), id: \.offset) { _, column in cardColumn(column, width: columnWidth) }
+        let starts = EntranceOrder.starts(columns: visibleColumns.map(\.count), leading: kpiRows > 0 ? 1 : 0)
+        return HStack(alignment: .top, spacing: columnGap) {
+            ForEach(Array(visibleColumns.enumerated()), id: \.offset) { index, column in
+                cardColumn(column, width: columnWidth, first: starts[index], of: cardCount)
+            }
         }
         .frame(height: columnsHeight, alignment: .top)
     }
 
-    private func cardColumn(_ column: [IslandBlock], width: CGFloat) -> some View {
+    /// `first` is the entrance index of the column's top card, among `count`.
+    private func cardColumn(_ column: [IslandBlock], width: CGFloat, first: Int, of count: Int) -> some View {
         let natural = naturalHeight(of: column), overflows = natural > maxColumnHeight
         return ScrollViewReader { proxy in
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: CGFloat(islandMetrics.sectionSpacing)) {
-                    ForEach(column, id: \.self) { block in
+                    ForEach(Array(column.enumerated()), id: \.element) { index, block in
                         blockView(block)
                             .environment(\.listKeyCharacters, keyCharacters(for: block))
                             .environment(\.listBadgeWidth, badgeWidth(for: block))
+                            .modifier(entrance(first + index, of: count))
                     }
                 }
                 .frame(width: width, alignment: .topLeading)
@@ -2386,7 +2435,7 @@ struct IslandView: View {
                 if expanded { proxy.scrollTo(Self.columnTop, anchor: .top) }
             }
             // The scroll view clips at its frame: a few points of air above and below keep the cards' hairline
-            // borders (and the blur they come in with while the island opens) from being shaved off at the edge.
+            // borders from being shaved off at the edge.
             .frame(width: width, height: min(natural, maxColumnHeight) + 2 * Self.clipBleed, alignment: .top)
             .padding(.vertical, -Self.clipBleed)
             .columnFade(active: overflows)
@@ -2397,6 +2446,7 @@ struct IslandView: View {
     /// The second page: the manager's burndown, in the same side padding as the overview.
     private var managementPage: some View {
         ManagementPage(store: managementStore, columns: managementColumns, gridHeight: managementGridHeight)
+            .modifier(entrance(0, of: 1))
             .padding(.horizontal, sidePadding)
             .padding(.top, floats ? 10 : metrics.height + 6)
             .padding(.bottom, floats ? metrics.height + 6 : 10)

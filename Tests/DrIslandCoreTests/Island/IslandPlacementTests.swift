@@ -74,8 +74,8 @@ import Testing
         #expect(IslandPlacement.canDrag(inNotch: true, commandHeld: true))
         #expect(IslandPlacement.canDrag(inNotch: false, commandHeld: false))
     }
-    @Test func notchIslandOpensOnHoverAtOnce() {
-        #expect(IslandPlacement.hoverOpen(inNotch: true, commandHeld: false) == .now)
+    @Test func notchIslandOpensOnHoverAfterTheWait() {
+        #expect(IslandPlacement.hoverOpen(inNotch: true, commandHeld: false) == .afterDelay)
         #expect(IslandPlacement.hoverOpen(inNotch: true, commandHeld: true) == .never)  // ⌘ held: about to drag it out
         #expect(IslandPlacement.hoverOpen(inNotch: false, commandHeld: false) == .afterRest)
         #expect(IslandPlacement.hoverOpen(inNotch: false, commandHeld: true) == .afterRest)

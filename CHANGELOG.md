@@ -5,9 +5,14 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 ## [Por publicar]
 
 ### Adicionado
+- A ilha fechada reage quando o rato chega ao notch e abre 0,1 s depois, para não abrir quando o rato só vai a passar. A espera ajusta-se em Aparência → Avançado, e há uma opção, desligada, para um toque no trackpad.
+- Os cards entram um a um quando a ilha abre, sem desfoque.
 - Valor oficial do Claude como reserva: quando a leitura do uso falha, a app pode mostrar o valor que o Claude Code entrega à *status line*. Vem desligado; liga-se em Definições → Claude → Avançado e altera a *status line* do Claude Code, com confirmação.
 - Aviso de versão nova: uma vez por dia a app pergunta ao GitHub se há uma mais recente e avisa uma vez. Não descarrega nem instala. Desliga-se em Definições → Acerca e diagnóstico.
 - Card «Sessões»: o que cada sessão do Claude Code está a fazer, com aviso quando uma espera por ti ou acaba um trabalho longo, e um anel junto ao notch enquanto houver alguma à espera. Vem desligado; liga-se em Definições → Cards.
+
+### Corrigido
+- Ao abrir, quando a mola passava do tamanho final, os cantos de baixo da ilha ficavam quadrados por um instante.
 
 ## [1.4.0] — 2026-12-24
 

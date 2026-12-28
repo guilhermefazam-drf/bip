@@ -1,3 +1,4 @@
+import DrIslandCore
 import SwiftUI
 
 /// The island silhouette between the notch and the fully expanded size.
@@ -17,6 +18,10 @@ struct IslandShape: Shape {
     /// Rounds the edge next to the pill too: the bar floating at the bottom of the screen is not tucked under anything.
     var closedTop = false
 
+    /// The room the panel keeps for a spring going past the open size. Across, the shoulders take part of it.
+    static let widthRoom = 2 * (IslandLayout.overshootX - IslandShoulders.reach)
+    static let heightRoom = IslandLayout.overshootY
+
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(widthProgress, heightProgress) }
         set { widthProgress = newValue.first; heightProgress = newValue.second }
@@ -28,13 +33,13 @@ struct IslandShape: Shape {
             let u = min(max(wp, 0), 1)
             return notchWidth + (rect.width - notchWidth) * u * u * u
         }
-        return max(1, notchWidth + (rect.width - notchWidth) * wp)
+        return max(1, Overshoot.size(from: notchWidth, to: rect.width, progress: wp, limit: widthRoom))
     }
 
     func path(in rect: CGRect) -> Path {
         let hp = heightProgress, wp = widthProgress
-        let height = max(0, notchHeight + (rect.height - notchHeight) * hp)
-        let bottomWidth = max(1, notchWidth + (rect.width - notchWidth) * wp)
+        let height = max(0, Overshoot.size(from: notchHeight, to: rect.height, progress: hp, limit: Self.heightRoom))
+        let bottomWidth = max(1, Overshoot.size(from: notchWidth, to: rect.width, progress: wp, limit: Self.widthRoom))
         let radius = collapsedRadius + (expandedRadius - collapsedRadius) * min(max(hp, 0), 1)
         let cx = rect.midX
         let y0 = rect.minY

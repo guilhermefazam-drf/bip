@@ -46,6 +46,8 @@ final class IslandInstance {
     /// Away from the notch the island opens only once the pointer rests on it, so a drag does not open it halfway.
     private var hoverWork: DispatchWorkItem?
     private var restingHover = RestingHover(delay: IslandInstance.hoverDelay)
+    private var hoverIntent = HoverIntent()
+    private var openWork: DispatchWorkItem?
     private static let hoverDelay: TimeInterval = 0.4
     private var isDragging = false
     /// The last drag reading and when it came, for the liquid stretch (`LiquidDrag`).
@@ -299,6 +301,35 @@ final class IslandInstance {
         }
     }
 
+    /// Development aid (`DR_ISLAND_TRACE_FRAMES=1`): opens and closes the island over and over and writes to stderr the
+    /// frames missed and the processor time of each opening, to compare one version with another.
+    func traceOpenings(_ count: Int = 20) async {
+        guard let panel else { return }
+        let trace = FrameTrace()
+        var totals = (frames: 0, dropped: 0, processor: 0.0, longest: 0.0)
+        pinned = true  // the real pointer must not get in the way
+        for opening in 1...count {
+            let processor = FrameTrace.processorTime()
+            trace.start(window: panel)
+            setExpanded(true, reason: "medicao")
+            try? await Task.sleep(for: .seconds(1.2))
+            let intervals = trace.stop()
+            let used = FrameTrace.processorTime() - processor
+            let dropped = FrameTrace.dropped(in: intervals)
+            totals = (
+                totals.frames + intervals.count, totals.dropped + dropped, totals.processor + used,
+                max(totals.longest, intervals.max() ?? 0)
+            )
+            fputs("abertura \(opening): \(intervals.count) imagens, \(dropped) perdidas, \(Int(used * 1000)) ms\n", stderr)
+            setExpanded(false, reason: "medicao")
+            try? await Task.sleep(for: .seconds(0.8))
+        }
+        fputs(
+            "total: \(totals.frames) imagens, \(totals.dropped) perdidas, \(Int(totals.processor * 1000)) ms de processador, "
+                + "maior intervalo \(Int(totals.longest * 1000)) ms\n", stderr)
+        pinned = false
+    }
+
     func containsMouse(_ point: CGPoint) -> Bool { screenFrame.contains(point) }
 
     /// A scroll event over this island: a horizontal two-finger swipe turns the page. True when the event was consumed.
@@ -491,7 +522,7 @@ final class IslandInstance {
             }
         } else if hotRect.contains(point) {
             switch IslandPlacement.hoverOpen(inNotch: metrics.hasNotch, commandHeld: NSEvent.modifierFlags.contains(.command)) {
-            case .now: setExpanded(true, reason: "hover")
+            case .afterDelay: follow(hoverIntent.pointer(inside: true, delay: Settings.openDelay))
             case .afterRest: scheduleHoverOpen()
             case .never: cancelHoverOpen()
             }
@@ -524,6 +555,37 @@ final class IslandInstance {
         restingHover.reset()
         hoverWork?.cancel()
         hoverWork = nil
+        follow(hoverIntent.pointer(inside: false, delay: 0))
+    }
+
+    /// The notch: react to the pointer at once and open a moment later, if it is still there.
+    private func follow(_ step: HoverIntent.Step) {
+        switch step {
+        case .nothing: break
+        case .open: openFromHover()
+        case .forget:
+            openWork?.cancel()
+            openWork = nil
+            state.noticing = false
+        case .notice(let delay):
+            state.noticing =
+                state.peek.isEmpty && !state.fullscreen && !state.splashPending
+                && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            let work = DispatchWorkItem { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, self.hotRect.contains(NSEvent.mouseLocation) else { return }
+                    self.openFromHover()
+                }
+            }
+            openWork = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+        }
+    }
+
+    private func openFromHover() {
+        guard !state.expanded else { return }
+        setExpanded(true, reason: "hover")
+        if Settings.openHaptic { NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now) }
     }
 
     // MARK: Drag
@@ -737,6 +799,11 @@ final class IslandInstance {
             noticeWork?.cancel(); state.openNotice = []
         }
         cancelCollapse()
+        // Opened or closed by anything else (the shortcut, a click, the briefing), a pending hover starts over.
+        openWork?.cancel()
+        openWork = nil
+        hoverIntent = HoverIntent()
+        state.noticing = false
         if expanded { peekWork?.cancel(); state.peek = [] }
         state.expanded = expanded
         // Only now that the island counts as closed: this writes a preference, and every preference change comes straight
