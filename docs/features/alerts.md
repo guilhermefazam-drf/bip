@@ -50,7 +50,7 @@
 | Começou uma **nova sessão** do Claude | |
 
 **Origem do aviso**
-- Todas as mensagens começam pela origem, no formato `ORIGEM - texto`: `GIT - PR aprovado: #n`, `JIRA - Novo comentário em TEP-1`. Outras origens: `CLAUDE` (nova sessão), `REDE` (offline/online), `RESUMO` (briefing, só o título).
+- Todas as mensagens começam pela origem, no formato `ORIGEM - texto`: `GIT - PR aprovado: #n`, `JIRA - Novo comentário em TEP-1`. Outras origens: `CLAUDE` (nova sessão, sessões à espera ou terminadas), `REDE` (offline/online), `RESUMO` (briefing, só o título).
 - Vale para a notificação do macOS, a mini ilha (marca pequena com a origem antes do código), a lista do sino, o histórico (Definições → Atividade) e a linha do tempo.
 - As entradas antigas do histórico foram gravadas sem origem: ao mostrar, o app junta-a (`AlertEntry.displayMessage`); os dados guardados não mudaram.
 
@@ -59,7 +59,7 @@
 
 **O que avisar**
 - Avisam SEMPRE: PR meu aberto, review pedido (também pedido de novo), CI, aprovações (pessoas e CodeRabbit), comentários e pedidos de alterações do CodeRabbit, alterações pedidas, conflitos, novos commits e aprovação da equipa nos PRs que já reviste.
-- Configuráveis: comentários e menções (`alertComments`, ligado), merged (ligado), Jira (ligado), fechado/left (`alertOnClose`, desligado).
+- Configuráveis: comentários e menções (`alertComments`, ligado), merged (ligado), Jira (ligado), fechado/left (`alertOnClose`, desligado), [sessões do Claude Code](./claude-sessions.md) (`sessionAlerts`, ligado, só com o card «Sessões»).
 
 **Não incomodar** — silencia SOM e NOTIFICAÇÕES (não os canais visuais). Ativo por:
 - "silenciar agora" manual (também no menu da barra);
@@ -70,7 +70,7 @@
 
 **Histórico de avisos** (`AlertLog`)
 - 30 dias, máx. 300, mais recentes primeiro. O mesmo alerta (mesmo PR, tipo e texto) repetido nas últimas 12 h não duplica; outro estado ou outra pessoa a aprovar é um alerta novo. Comentários, CodeRabbit e novos commits só contam como repetidos durante 1 min, porque cada um é um acontecimento novo com o mesmo texto (`repeatWindow`).
-- Só PRs e Jira (offline/online, nova sessão e briefing nunca entram). Entradas de tipos antigos removidos são ignoradas ao ler.
+- Só PRs e Jira (offline/online, nova sessão, sessões do Claude Code e briefing nunca entram). Entradas de tipos antigos removidos são ignoradas ao ler.
 - Filtro por origem (Tudo / PRs / Jira); clicar abre o PR/task.
 - Acesso: menu da barra «Atividade…», Definições → Atividade (os últimos 30 dias ou um só dia, com o gráfico por hora e «Em números»), sino («Ver histórico»).
 

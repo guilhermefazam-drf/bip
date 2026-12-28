@@ -1,5 +1,6 @@
 import CoreGraphics
 import Darwin
+import Foundation
 
 /// Reads this user's processes straight from macOS (`libproc`): a few milliseconds and no process started. Those of the
 /// system or of other users cannot be read without an administrator's rights.
@@ -30,6 +31,22 @@ public struct ProcessSampler: Sendable {
     public static func isStopped(_ pid: pid_t) -> Bool { info(pid)?.pbi_status == UInt32(SSTOP) }
 
     public static func isRunning(_ process: ProcessIdentity) -> Bool { identity(process.pid) == process }
+
+    /// Nil for one that already exited. Unlike the rest, it also answers for other users' processes: Terminal runs its shells
+    /// under a `login` that belongs to the system.
+    public static func parent(of pid: pid_t) -> pid_t? {
+        var info = proc_bsdshortinfo()
+        let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size, info.pbsi_ppid > 0 else { return nil }
+        return pid_t(bitPattern: info.pbsi_ppid)
+    }
+
+    /// The app macOS answers to for this process (the one asked for its permissions), when it is not the process itself.
+    public static func responsible(for pid: pid_t) -> pid_t? { responsible(pid) }
+
+    public static func startDate(of pid: pid_t) -> Date? {
+        identity(pid).map { Date(timeIntervalSince1970: Double($0.startedAt) / 1_000_000) }
+    }
 
     static func identity(_ pid: pid_t) -> ProcessIdentity? { info(pid).map(identity) }
 

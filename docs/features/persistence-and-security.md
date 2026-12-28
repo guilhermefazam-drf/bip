@@ -9,4 +9,5 @@
 - Transcripts do Claude Code: só leitura.
 - Containers: o `docker` só recebe quatro comandos (listar, arrancar, parar, reiniciar), com o id e o nome validados; ver [Containers](./containers.md).
 - Memória: os sinais a outras apps saem só de `ProcessControl` (pausar, retomar e fechar; nunca forçar), que confirma o processo antes de cada um. `pausedProcesses` guarda o que está em pausa, só neste Mac; ver [Memória](./memory.md).
+- Sessões do Claude Code: a app só corre `claude agents --json --all`. O nome das sessões fica só em memória; ver [Sessões do Claude Code](./claude-sessions.md).
 - Jira: só https.

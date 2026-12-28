@@ -98,6 +98,7 @@ struct IslandView: View {
     @AppStorage(SettingsKey.claudeUpdateAnimation) private var updateAnimation = true
     @AppStorage(SettingsKey.claudeNewSessionAnimation) private var newSessionAnimation = true
     @AppStorage(SettingsKey.alertDot) private var alertDot = true
+    @AppStorage(SettingsKey.sessionAlerts) private var sessionAlerts = true
     @AppStorage(SettingsKey.alertRow) private var alertRow = true
     @AppStorage(SettingsKey.musicIndicator) private var musicIndicator = true
     @AppStorage(SettingsKey.borderAnimation) private var borderAnimation = true
@@ -173,6 +174,7 @@ struct IslandView: View {
                             islandBar
                             attentionDot
                             newsDot
+                            sessionDot
                             followsOutline(syncIndicator)
                         }
                         .opacity(state.arriving ? 0 : 1)
@@ -205,6 +207,7 @@ struct IslandView: View {
         .animation(.easeInOut(duration: 0.2), value: syncing)
         .onChange(of: playingWidth, initial: true) { _, width in state.playingWidth = width }
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: prStore.unseen.isEmpty)
+        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: sessionsWaiting == 0)
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: state.openNotice.isEmpty)
         .onChange(of: anyRefreshing) { _, refreshing in
             guard refreshing else { return }
@@ -1251,9 +1254,33 @@ struct IslandView: View {
         .accessibilityLabel(change.spoken)
     }
 
+    private var showsNewsDot: Bool {
+        alertDot && !state.expanded && !state.fullscreen && !state.splashPending && !prStore.unseen.isEmpty
+    }
+
+    /// Claude Code sessions stopped on the user, with their alerts on.
+    private var sessionsWaiting: Int {
+        sessionAlerts && cardOptions.sessions ? sessionsStore.sessions.waitingCount : 0
+    }
+
+    /// A ring, so it does not pass for one of the dots it follows. It stays for as long as a session waits, whether or not
+    /// the island is opened. Off-centre the bar has its own mark for it.
+    @ViewBuilder private var sessionDot: some View {
+        if sessionsWaiting > 0, placement == nil, !state.expanded, !state.fullscreen, !state.splashPending {
+            let before = (prStore.attention != .none ? 1 : 0) + (showsNewsDot ? 1 : 0)
+            Circle()
+                .strokeBorder(Color(notchPalette.accent), lineWidth: 2)
+                .frame(width: 8, height: 8)
+                .offset(x: metrics.width / 2 + CGFloat(thickness) + 9 + CGFloat(before) * 11, y: metrics.height / 2 - 4)
+                .transition(.scale.combined(with: .opacity))
+                .accessibilityElement()
+                .accessibilityLabel(SessionText.waiting(sessionsWaiting))
+        }
+    }
+
     /// Blue dot that stays until the island is opened and closed; sits next to the attention dot.
     @ViewBuilder private var newsDot: some View {
-        if alertDot, !state.expanded, !state.fullscreen, !state.splashPending, !prStore.unseen.isEmpty {
+        if showsNewsDot {
             Circle()
                 .fill(PRChange.Tone.info.color(in: notchPalette))
                 .frame(width: 7, height: 7)
@@ -1608,6 +1635,7 @@ struct IslandView: View {
             prCount: prStore.snapshot.authored.count + prStore.snapshot.reviewRequested.count,
             prAttention: prStore.attention,
             jira: jiraOn ? (jiraStore.tasks.count, jiraStore.approvals.count) : nil,
+            sessionsWaiting: sessionsWaiting,
             focusRemaining: focusStore.timer.isRunning ? focusStore.timer.remaining(now: now, focusStore.config) : nil,
             nowPlaying: track)
     }

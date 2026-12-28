@@ -4,6 +4,9 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+### Adicionado
+- Card «Sessões»: o que cada sessão do Claude Code está a fazer, com aviso quando uma espera por ti ou acaba um trabalho longo, e um anel junto ao notch enquanto houver alguma à espera. Vem desligado; liga-se em Definições → Cards.
+
 ## [1.4.0] — 2026-12-24
 
 ### Adicionado

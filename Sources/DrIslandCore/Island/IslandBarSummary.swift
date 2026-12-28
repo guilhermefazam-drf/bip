@@ -5,24 +5,27 @@ public enum IslandBarPart: Equatable, Sendable {
     case claude(percent: Int)
     case pullRequests(count: Int, attention: PullRequest.Attention)
     case jira(tasks: Int, approvals: Int)
+    case sessions(waiting: Int)
     case focus(remaining: TimeInterval)
     case music(title: String)
 }
 
-/// What the bar shows, in order: Claude · PRs · Jira · focus or music. Anything without data is left out.
+/// What the bar shows, in order: Claude · PRs · Jira · sessions · focus or music. Anything without data is left out.
 public enum IslandBarSummary {
     /// - Parameters:
     ///   - claudeFraction: the 5-hour session used, nil before the first reading.
     ///   - jira: nil while Jira is not set up.
+    ///   - sessionsWaiting: Claude Code sessions stopped on the user; zero when their alerts are off.
     ///   - focusRemaining: only while the focus timer runs; it then takes the music's place.
     public static func parts(
         claudeFraction: Double?, prCount: Int, prAttention: PullRequest.Attention,
-        jira: (tasks: Int, approvals: Int)?, focusRemaining: TimeInterval?, nowPlaying: String?
+        jira: (tasks: Int, approvals: Int)?, sessionsWaiting: Int = 0, focusRemaining: TimeInterval?, nowPlaying: String?
     ) -> [IslandBarPart] {
         var parts: [IslandBarPart] = []
         if let claudeFraction { parts.append(.claude(percent: Int((min(max(claudeFraction, 0), 1) * 100).rounded()))) }
         if prCount > 0 || prAttention != .none { parts.append(.pullRequests(count: prCount, attention: prAttention)) }
         if let jira, jira.tasks + jira.approvals > 0 { parts.append(.jira(tasks: jira.tasks, approvals: jira.approvals)) }
+        if sessionsWaiting > 0 { parts.append(.sessions(waiting: sessionsWaiting)) }
         if let focusRemaining {
             parts.append(.focus(remaining: focusRemaining))
         } else if let nowPlaying, !nowPlaying.isEmpty {

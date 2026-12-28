@@ -38,6 +38,7 @@ struct AboutPage: View {
             source(
                 "gauge.with.dots.needle.50percent", "Claude",
                 "Lê o uso na Anthropic com o login do Claude Code. O custo vem dos registos locais em ~/.claude/projects.")
+            source("terminal", "Sessões", "Pergunta ao Claude Code deste Mac o estado de cada sessão. Não lê as conversas.")
             source("arrow.triangle.pull", "GitHub", "Lê os PRs através do gh, com a tua sessão. A app não guarda nenhum token do GitHub.")
             source("checklist", "Jira", "Lê as tasks com o teu API token. Nunca cria, edita, transita nem comenta nada.")
             source("music.note", "Música", "O Spotify e a Música por AppleScript; o resto, pelo «Em reprodução» do macOS.")

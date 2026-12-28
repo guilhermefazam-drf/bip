@@ -36,12 +36,14 @@ O que está em cada página: [Páginas das Definições](layout-and-appearance.m
 | `showFocus` | desligado |
 | `showContainers` | desligado |
 | `showMemory` | desligado |
+| `showSessions` | desligado |
 | `containerRuntime` (app dos containers; só neste Mac) | automático |
 | Foco / curta / longa / rondas | 25 / 5 / 15 / 4 |
 | `showTimeline` | desligado |
 | `briefingAuto` | ligado |
 | `alertComments` / merged / `alertJira` | ligados |
 | `alertOnClose` | desligado |
+| `sessionAlerts` (avisos e anel das sessões do Claude Code) | ligado |
 | Horário silencioso | desligado, 22:00–08:00 |
 | Focus do macOS | ligado |
 | `expandOnHover` | ligado |
