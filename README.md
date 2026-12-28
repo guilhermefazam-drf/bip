@@ -50,6 +50,8 @@ Para **atualizar**, dentro da pasta `dr-island`:
 git pull && scripts/install.sh
 ```
 
+A app avisa quando sai uma versão nova (menu da barra e Definições → Acerca e diagnóstico), mas nunca se atualiza sozinha.
+
 Depois de instalar, podes ligar **Definições → Geral → Abrir no login**.
 
 ## Primeiros passos

@@ -15,6 +15,7 @@ import Testing
         (.jiraNew, .info), (.jiraStatus, .info), (.jiraComment, .info), (.jiraApprovers, .info), (.briefing, .info), (.splash, .info),
         (.approved, .success), (.reviewApproved, .success), (.ciPassed, .success), (.merged, .success), (.claudeSession, .success),
         (.online, .success), (.left, .neutral), (.sessionWaiting, .warning), (.sessionDone, .success), (.sessionFailed, .critical),
+        (.appUpdate, .info),
     ])
     func toneByKind(kind: PRChange.Kind, tone: PRChange.Tone) {
         #expect(change(kind).tone == tone)
@@ -29,7 +30,7 @@ import Testing
         (PRChange.Kind.jiraNew, "JIRA"), (.jiraStatus, "JIRA"), (.jiraComment, "JIRA"), (.jiraApprovers, "JIRA"),
         (.claudeSession, "CLAUDE"), (.offline, "REDE"), (.online, "REDE"), (.briefing, "RESUMO"), (.splash, "DR ISLAND"),
         (.sessionWaiting, "CLAUDE"), (.sessionDone, "CLAUDE"), (.sessionFailed, "CLAUDE"),
-        (.approved, "GIT"), (.ciFailed, "GIT"), (.mentioned, "GIT"),
+        (.appUpdate, "DR ISLAND"), (.approved, "GIT"), (.ciFailed, "GIT"), (.mentioned, "GIT"),
     ])
     func originByKind(kind: PRChange.Kind, origin: String) {
         #expect(kind.origin == origin)
@@ -65,6 +66,11 @@ import Testing
             ])
     }
 
+    @Test func aNewVersionSaysItsNumber() {
+        let update = PRChange(prID: "app-update", ref: "1.5.0", title: "Versão nova disponível", kind: .appUpdate)
+        #expect(update.message == "DR ISLAND - Dr Island 1.5.0 disponível")
+    }
+
     @Test func rowLabelsAreShortAndUnique() {
         let labelled = PRChange.Kind.allCasesForTests.filter { $0 != .jiraStatus }
         #expect(labelled.allSatisfy { !change($0).label.isEmpty })
@@ -86,5 +92,6 @@ extension PRChange.Kind {
         .reviewRequested, .prOpened, .ciStarted, .ciFailed, .ciPassed, .approved, .changesRequested, .conflicts, .left, .reviewApproved,
         .newComment, .mentioned, .merged, .codeRabbit, .newCommits, .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers,
         .claudeSession, .offline, .online, .briefing, .splash, .sessionWaiting, .sessionDone, .sessionFailed,
+        .appUpdate,
     ]
 }

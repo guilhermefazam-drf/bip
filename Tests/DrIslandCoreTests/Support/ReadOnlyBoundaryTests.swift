@@ -38,6 +38,7 @@ import Testing
             "DrIslandCore/Jira/Jira.swift",  // JiraClient.get, behind requireReadOnly
             "DrIslandCore/Claude/UsageClient.swift",  // GET of the Claude usage, not Jira or GitHub
             "DrIsland/Features/Music/MusicStore.swift",  // GET of the album artwork
+            "DrIslandCore/Updates/ReleaseClient.swift",  // one anonymous GET of the app's own latest release
         ]
         let pattern = #"\.(data|bytes|upload|download)\((for|from):|dataTask\(|uploadTask\(|downloadTask\(|webSocketTask\("#
         #expect(try files(matching: pattern).subtracting(allowed).isEmpty)
@@ -76,6 +77,12 @@ import Testing
                 "DrIsland/Features/Memory/MemoryStore.swift"
             ])
         #expect(try files(matching: "forceTerminate").isEmpty)
+    }
+
+    /// The app never downloads or installs a version of itself.
+    @Test func theUpdateCheckWritesNothingToDisk() throws {
+        let writing = try files(matching: #"\.write\(|FileManager|FileHandle|downloadTask|\.download\("#)
+        #expect(writing.filter { $0.contains("Updates") }.isEmpty)
     }
 
     @Test func onlyTheJiraClientTouchesItsSession() throws {
