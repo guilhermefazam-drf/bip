@@ -18,6 +18,14 @@
 - No 429 lê `Retry-After` (segundos ou data HTTP) ou headers `anthropic-ratelimit*reset`; só valores >0 e <24h; usa o máximo.
 - O limite do endpoint é por token. Quando o Claude Code renova o token (por exemplo ao abrir uma sessão), o antigo, que a app guarda em memória, pode ficar preso em 429. Por isso, um 429 com o token em cache relê o Keychain e, se o token mudou, repete logo o pedido com o novo (`UsageClient.fetch`). Enquanto está bloqueada após um 429, a app relê o Keychain a cada ciclo (≤60s) e, se o token mudou, levanta o bloqueio e volta a perguntar à API (`UsageClient.tokenChanged`), em vez de ficar na estimativa até reiniciar.
 
+**Valor oficial como reserva** (desligado por omissão; Definições → Claude → Avançado)
+- O Claude Code entrega à *status line* as percentagens da sessão de 5 h e da semana. Ao ligar, e depois de confirmar, a app antepõe um pequeno script de captura ao comando da *status line* em `~/.claude/settings.json` (`StatusLineInstaller`). O teu comando fica escrito por inteiro, recebe a mesma entrada e continua a funcionar mesmo que o Dr Island seja apagado. Sem *status line* anterior, o terminal não mostra nada de novo.
+- Antes de alterar, a app guarda uma cópia em `~/Library/Application Support/DrIsland/settings.json.backup` (só o utilizador a lê). Só muda o texto da *status line*; o resto do ficheiro fica igual. Com JSON inválido, sem permissão, com uma *status line* de formato desconhecido ou alterado a meio, não muda nada e diz porquê.
+- Desligar repõe o que estava. Se a *status line* tiver sido mudada entretanto, a app não lhe toca e diz onde está a cópia.
+- O script grava em `usage.json`, na mesma pasta, só as percentagens, as horas de reinício e a hora de receção. Várias sessões escrevem no mesmo ficheiro: na mesma janela, um valor mais baixo vem de uma sessão parada e é ignorado.
+- **Quando é usado** (`UsageFallback`, sessão e semana em separado): só se a leitura atual falhar, o valor tiver até 30 min, a janela ainda não tiver reiniciado e for mais recente do que a última leitura com sucesso. Caso contrário, tudo como antes (estimativa local na sessão, ou o último valor). O card e o bloco dizem «valor oficial · há N min», sem «≈». Não conta para o histórico, a previsão nem a calibração, e não gera avisos de nova sessão nem de semana redefinida.
+- Limites: só há dados com o Claude Code no terminal, em planos pagos e depois da primeira resposta de cada sessão. Uma *status line* definida no `.claude/settings.json` de um projeto sobrepõe-se nessa pasta. A opção vale só para este Mac e não vai na cópia das definições.
+
 **Cores**: níveis normal / aviso (âmbar) / crítico (vermelho).
 
 | Limiar | Default | Regra |

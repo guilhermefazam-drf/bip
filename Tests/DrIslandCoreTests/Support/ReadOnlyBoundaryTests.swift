@@ -85,6 +85,11 @@ import Testing
         #expect(writing.filter { $0.contains("Updates") }.isEmpty)
     }
 
+    /// Claude Code's settings are a file of another tool: one place knows where they are, and writes them.
+    @Test func onlyTheStatusLineInstallerKnowsClaudeCodesSettings() throws {
+        #expect(try files(matching: #""/?\.claude/settings"#) == ["DrIslandCore/Claude/StatusLineInstaller.swift"])
+    }
+
     @Test func onlyTheJiraClientTouchesItsSession() throws {
         #expect(
             try files(matching: #"session\.data\("#).subtracting(["DrIslandCore/Jira/Jira.swift", "DrIslandCore/Claude/UsageClient.swift"])

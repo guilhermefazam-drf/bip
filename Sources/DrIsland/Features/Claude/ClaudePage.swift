@@ -52,8 +52,9 @@ struct ClaudePage: View {
                 SectionNote("As cores valem para o medidor e para a borda do notch.")
             }
             CostSection(costStore: costStore)
-            AdvancedSection(summary: "Intervalo de leitura, estimativa local e preços") {
+            AdvancedSection(summary: "Intervalo de leitura, valor oficial, estimativa local e preços") {
                 SliderRow(title: "Ler a cada", value: "\(Int(refresh)) s", number: $refresh, range: 60...600, step: 30)
+                OfficialUsageSettings()
                 LocalEstimateSettings()
                 if costEnabled {
                     ForEach([ModelFamily.opus, .sonnet, .haiku], id: \.self) { ModelPriceRow(family: $0, pricesJSON: $pricesJSON) }

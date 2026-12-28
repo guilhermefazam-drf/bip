@@ -23,6 +23,7 @@ enum SettingsKey {
     static let githubRefreshSeconds = "githubRefreshSeconds"
     static let githubLimit = "githubLimit"  // PRs per search and per list, ListLimit
     static let claudeLocalFallback = "claudeLocalFallback"  // estimate from local logs while the API is rate-limited
+    static let claudeOfficialFallback = "claudeOfficialFallback"  // Claude Code's status line value while the API fails
     static let claudeManualLimit = "claudeManualLimit"  // tokens per 5h session; 0 = automatic
     static let usageCalibrationLimit = "usageCalibrationLimit"  // internal: tokens that equalled 100% in the last real reading
     static let animSpeed = "animSpeed"  // 0.5…3, multiplies how fast the springs run

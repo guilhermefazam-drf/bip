@@ -18,4 +18,5 @@
 > - Com a ilha fechada, uma mudança de faixa pode demorar até 30 s a aparecer (ao abrir a ilha lê logo).
 > - O render de teste da mini ilha (`DR_ISLAND_COLLAPSED=1 DR_ISLAND_PEEK=…`) sai vazio; já acontecia antes da v0.2.0 de 11/dez e a causa não foi encontrada. Os renders da ilha aberta e fechada funcionam.
 > - Ainda não vistos no uso real: a retenção dos avisos em ecrã inteiro, a mini ilha num só ecrã com monitor externo, as mensagens clicáveis com erros verdadeiros e os previews no Xcode (o alvo da app é um executável).
+> - O valor oficial do Claude só chega com o Claude Code no terminal e num plano pago; ainda não foi testado dentro do Claude Code.
 > - O card «Sessões» depende de `claude agents --json`: o estado chega com até 10 s de atraso, uma sessão parada aparece sempre como «terminou», e clicar traz a app para a frente, mas não o separador da sessão.

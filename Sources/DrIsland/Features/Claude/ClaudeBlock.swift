@@ -19,7 +19,8 @@ struct ClaudeBlock: View {
 
     /// Whether the "esgota às" chip is shown (it adds a row, so the island's height depends on it). Compacto leaves it out.
     static func showsForecast(_ store: UsageStore, enabled: Bool, metrics: IslandMetrics) -> Bool {
-        enabled && metrics.rowHasMeta && !store.isEstimate && store.sessionExhaustsAt != nil
+        // The forecast comes from real readings: it says nothing about a stand-in value.
+        enabled && metrics.rowHasMeta && store.sessionSource == .api && store.sessionExhaustsAt != nil
     }
 
     /// The card's height: header, the gauge (bar or ring), the forecast chip and the cost tiles.
@@ -185,7 +186,13 @@ struct ClaudeBlock: View {
 
     /// Nothing while the reading is good: the island's header already says «ao vivo».
     @ViewBuilder private var statusChip: some View {
-        if let (text, tint) = status { chip(text, tint) }
+        if !store.isRefreshing, let received = store.sessionSource.officialDate {
+            TimelineView(.animation(minimumInterval: 30, paused: contentHidden)) { context in
+                chip(UsageFallback.label(receivedAt: received, now: context.date), Color(palette.accent))
+            }
+        } else if let (text, tint) = status {
+            chip(text, tint)
+        }
     }
 
     @ViewBuilder private func chip(_ text: String, _ tint: Color) -> some View {
@@ -232,6 +239,13 @@ struct ClaudeBlock: View {
     /// «redefinida» when Anthropic restarted the week early today, and «promoção» when the usage response carries
     /// a filled-in promotion field.
     @ViewBuilder private var weeklyBadges: some View {
+        // With the session's value official too, the chip already says it.
+        if let received = store.weeklySource.officialDate, store.sessionSource.officialDate == nil {
+            TimelineView(.animation(minimumInterval: 30, paused: contentHidden)) { context in
+                badge(
+                    "oficial \(SourceFreshness.age(since: received, now: context.date))", color: palette.accent)
+            }
+        }
         if store.weeklyResetToday { badge("redefinida", color: palette.accent) }
         if !store.extras.promotions.isEmpty { badge("promoção", color: palette.amber) }
     }
