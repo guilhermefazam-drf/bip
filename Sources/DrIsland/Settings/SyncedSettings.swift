@@ -13,6 +13,7 @@ enum SyncedSettings {
         SettingsKey.alertHistory, SettingsKey.historySyncMode, SettingsKey.historyClearedAt,
         SettingsKey.historyGistID, SettingsKey.historyGistLogin,
         SettingsKey.settingsSyncEnabled, SettingsKey.settingsChangedAt, SettingsKey.settingsSyncedOnce,
+        SettingsKey.updateCheckedAt, SettingsKey.updateTriedAt, SettingsKey.updateLatestTag, SettingsKey.updateAnnouncedTag,
         SettingsKey.quietMuted, SettingsKey.briefingActive, SettingsKey.briefingSince,
         SettingsKey.briefingLastShown, SettingsKey.briefingLastSeen, SettingsKey.briefingEmptyRetry, SettingsKey.focusState, SettingsKey.usageHistory,
     ]

@@ -8,6 +8,7 @@ struct SettingsView: View {
     let jiraStore: JiraStore
     let costStore: CostStore
     let historySync: HistorySyncStore
+    let updates: UpdateStore
     @State private var page: SettingsPage = {
         let pending = UserDefaults.standard.string(forKey: SettingsPage.pendingKey).flatMap(SettingsPage.init(rawValue:))
         UserDefaults.standard.removeObject(forKey: SettingsPage.pendingKey)
@@ -53,7 +54,7 @@ struct SettingsView: View {
         case .shortcuts: ShortcutsPage()
         case .alerts: AlertsPage()
         case .activity: ActivityPage()
-        case .about: AboutPage()
+        case .about: AboutPage(updates: updates)
         }
     }
 }

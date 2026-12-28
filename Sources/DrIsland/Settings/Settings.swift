@@ -57,6 +57,7 @@ enum Settings {
             SettingsKey.alertPeekAllScreens: false,
             SettingsKey.alertJira: true,
             SettingsKey.sessionAlerts: true,
+            SettingsKey.updateCheckEnabled: true,
             SettingsKey.prMutes: "[]",
             SettingsKey.showForecast: true,
             SettingsKey.shortcuts: "[]",
@@ -283,6 +284,7 @@ enum Settings {
             islandOpen: true, option: d.bool(forKey: SettingsKey.showContainers),
             hidden: IslandLayoutConfig.decode(d.string(forKey: SettingsKey.islandLayout)).isHidden(.containers))
     }
+    static var updateCheckEnabled: Bool { UserDefaults.standard.bool(forKey: SettingsKey.updateCheckEnabled) }
     /// Whether the sessions of Claude Code are read: also with the island closed, but never without the card.
     static var readsSessions: Bool {
         let d = UserDefaults.standard

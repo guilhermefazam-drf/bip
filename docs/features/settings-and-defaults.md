@@ -44,6 +44,7 @@ O que está em cada página: [Páginas das Definições](layout-and-appearance.m
 | `alertComments` / merged / `alertJira` | ligados |
 | `alertOnClose` | desligado |
 | `sessionAlerts` (avisos e anel das sessões do Claude Code) | ligado |
+| `updateCheckEnabled` (verificar uma vez por dia se há versão nova) | ligado |
 | Horário silencioso | desligado, 22:00–08:00 |
 | Focus do macOS | ligado |
 | `expandOnHover` | ligado |

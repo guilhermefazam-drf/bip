@@ -69,6 +69,8 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         /// A Claude Code session waits for the user, or ended after working for a while. `ref` is its project and `title`
         /// its name, which may say what the user works on: never logged, never counted as unseen, never in `message`.
         case sessionWaiting, sessionDone, sessionFailed
+        /// A newer version of the app was published. `ref` is its number. Never logged, never counted as unseen.
+        case appUpdate
         /// The network dropped or came back. Mini island only, like `claudeSession`.
         case offline, online
         /// The morning briefing, announced in the mini island. Mini island only, like `claudeSession`.
@@ -83,7 +85,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
             case .claudeSession, .sessionWaiting, .sessionDone, .sessionFailed: return "CLAUDE"
             case .offline, .online: return "REDE"
             case .briefing: return "RESUMO"
-            case .splash: return "DR ISLAND"
+            case .splash, .appUpdate: return "DR ISLAND"
             default: return "GIT"
             }
         }
@@ -115,7 +117,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .approved, .reviewApproved, .ciPassed: return .success
         case .left: return .neutral
         case .merged, .claudeSession, .online, .sessionDone: return .success
-        case .briefing, .splash: return .info
+        case .briefing, .splash, .appUpdate: return .info
         case .newComment, .mentioned, .newCommits, .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers: return .info
         }
     }
@@ -138,6 +140,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .newCommits: return "novos commits"
         case .jiraApprovers: return "aprovadores"
         case .claudeSession: return "nova"
+        case .appUpdate: return "versão"
         case .sessionWaiting: return SessionText.state(.waiting)
         case .sessionDone: return SessionText.state(.done)
         case .sessionFailed: return SessionText.state(.failed)
@@ -184,6 +187,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .online: return "Ligação restabelecida"
         case .briefing: return title
         case .splash: return "Doutor Finanças"
+        case .appUpdate: return "Dr Island \(ref) disponível"
         case .jiraApprovers: return title.isEmpty ? "Aprovadores de \(ref) removidos" : "Aprovadores de \(ref): \(title)"
         }
     }

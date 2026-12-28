@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let memoryStore = MemoryStore()
     private let sessionsStore = SessionsStore()
     private let historySync = HistorySyncStore()
+    private let updateStore = UpdateStore()
     private let activityMonitor = ActivityMonitor()
     private var island: IslandController?
     private var statusItem: NSStatusItem?
@@ -71,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         sessionsStore.onAlert = { [weak self] changes in self?.prStore.announceEphemeral(changes) }
+        updateStore.onAlert = { [weak self] changes in self?.prStore.announceEphemeral(changes) }
         jiraStore.onAlert = { [weak self] changes in self?.prStore.register(changes) }
         jiraStore.onSecondReviewKeys = { [weak self] keys in self?.prStore.applySecondReviewKeys(keys) }
         hotKey.start()
@@ -120,6 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             memoryStore.loadDemo()
             sessionsStore.loadDemo()
             focusStore.start()
+            updateStore.start()  // only answers with `DR_ISLAND_FAKE_UPDATE`
             return
         }
         // Sources stop reading while the screens sleep or the session is locked (`ActivityGate`).
@@ -133,6 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         historySync.start()
         memoryStore.start()
         sessionsStore.start()
+        updateStore.start()
     }
 
     /// Nothing stays paused without the card that can resume it.
@@ -167,6 +171,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.image = NSImage(systemSymbolName: "gauge.with.dots.needle.50percent", accessibilityDescription: "Dr Island")
         let menu = NSMenu()
+        // Only while a newer version is waiting to be installed.
+        let update = menu.addItem(withTitle: "", action: #selector(openUpdatePage), keyEquivalent: "")
+        update.target = self
+        update.tag = Self.updateTag
+        update.isHidden = true
         // Summary lines (kept current in menuNeedsUpdate): the whole island, for people who run without it.
         for _ in 0..<4 {
             let line = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -261,10 +270,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private static let muteTag = 101
     private static let resetPlacementTag = 102
+    private static let updateTag = 103
 
     /// The checkmark follows the setting, which can also be changed from the settings window.
     func menuNeedsUpdate(_ menu: NSMenu) {
         refreshSummary()
+        let update = menu.item(withTag: Self.updateTag)
+        update?.isHidden = updateStore.pending == nil
+        update?.title = updateStore.pending.map { "Versão \($0.number) disponível…" } ?? ""
         menu.item(withTag: Self.muteTag)?.state = UserDefaults.standard.bool(forKey: SettingsKey.quietMuted) ? .on : .off
         menu.item(withTag: Self.resetPlacementTag)?.isHidden = !Settings.hasCustomPlacement
     }
@@ -276,6 +289,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.set(muted, forKey: SettingsKey.quietMuted)
         item.state = muted ? .on : .off
     }
+
+    @objc private func openUpdatePage() { updateStore.openPage() }
 
     @objc private func openHistory() { SettingsPage.openActivity(today: false) }
 
@@ -294,7 +309,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func refresh() { store.refreshNow(); prStore.refreshNow(); jiraStore.refreshNow() }
 
     private var settingsView: SettingsView {
-        SettingsView(store: store, prStore: prStore, jiraStore: jiraStore, costStore: costStore, historySync: historySync)
+        SettingsView(
+            store: store, prStore: prStore, jiraStore: jiraStore, costStore: costStore, historySync: historySync, updates: updateStore)
     }
 
     @objc func openSettings() {

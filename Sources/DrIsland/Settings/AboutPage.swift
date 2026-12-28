@@ -3,6 +3,7 @@ import SwiftUI
 /// What the app is, what it reads and where the data goes; and, on the other tab, the error log.
 struct AboutPage: View {
     enum Tab: String { case about, log }
+    let updates: UpdateStore
     @AppStorage(SettingsKey.aboutTab) private var tab = Tab.about
     private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
 
@@ -34,6 +35,7 @@ struct AboutPage: View {
                 }
             }
         }
+        UpdateSection(store: updates)
         Section("De onde vêm os dados") {
             source(
                 "gauge.with.dots.needle.50percent", "Claude",
@@ -46,7 +48,7 @@ struct AboutPage: View {
         Section("Privacidade") {
             bullet("Tudo corre no teu Mac. Não há servidor da app nem telemetria.")
             bullet(
-                "Só liga à Anthropic, ao GitHub, ao teu site do Jira e às capas do Spotify. A cópia de segurança, se a ligares, vai para o teu gist ou para o teu OneDrive."
+                "Só liga à Anthropic, ao GitHub, ao teu site do Jira e às capas do Spotify. Ao GitHub pergunta também, uma vez por dia, se há uma versão nova da app. A cópia de segurança, se a ligares, vai para o teu gist ou para o teu OneDrive."
             )
             bullet("O token do Jira fica no Keychain e nunca é copiado nem registado.")
         }

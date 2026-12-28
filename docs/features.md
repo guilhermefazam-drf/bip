@@ -21,6 +21,7 @@ Este índice organiza as regras de negócio, os comportamentos e as limitações
 | Containers do Docker por projeto, com arrancar, parar e reiniciar | [Containers](./features/containers.md) |
 | Apps que mais pesam no Mac, com pausar e fechar | [Memória](./features/memory.md) |
 | Sessões do Claude Code: o que cada uma está a fazer e quais esperam por ti | [Sessões do Claude Code](./features/claude-sessions.md) |
+| Aviso de versão nova da app, sem descarregar nem instalar | [Aviso de versão nova](./features/updates.md) |
 | Atalhos de apps e pastas de projeto | [Atalhos de desenvolvimento](./features/shortcuts.md) |
 | Canais, regras, histórico e sincronização de avisos | [Avisos e alertas](./features/alerts.md) |
 | Briefing diário e atividade ao longo do dia | [Resumo do dia e gráfico de eventos](./features/daily-summary-and-timeline.md) |
