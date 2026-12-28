@@ -46,6 +46,7 @@ enum SettingsKey {
     static let alertPeekFullscreen = "alertPeekFullscreen"  // the mini island also comes down over an app in full screen
     static let alertPeekAllScreens = "alertPeekAllScreens"  // the mini island comes down on every screen, not just the pointer's
     static let alertJira = "alertJira"  // Jira task changes
+    static let sessionAlerts = "sessionAlerts"  // Claude Code sessions that wait for the user or end (alerts and dot)
     static let prMutes = "prMutes"  // JSON list of PRMute
     static let alertOnClose = "alertOnClose"  // also report PRs that left the list (merged/closed)
     static let workStart = "workStart"  // minutes since midnight: start of the workday (8h + 1h lunch) that paces the weekly gauge
@@ -93,6 +94,7 @@ enum SettingsKey {
     static let showFocus = "showFocus"  // focus timer block in the island
     static let showContainers = "showContainers"  // Docker containers card in the island
     static let containerRuntime = "containerRuntime"  // ContainerRuntimeChoice.rawValue: the app the card reads and opens
+    static let showSessions = "showSessions"  // card with the Claude Code sessions of this Mac
     static let showMemory = "showMemory"  // card with the apps that take the most memory
     static let pausedProcesses = "pausedProcesses"  // JSON [ProcessIdentity] paused from that card, to resume after a crash
     static let focusMinutes = "focusMinutes"

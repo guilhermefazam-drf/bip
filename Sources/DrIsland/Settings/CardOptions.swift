@@ -12,6 +12,7 @@ struct CardOptions: DynamicProperty {
     @AppStorage(SettingsKey.showTimeline) var timeline = false
     @AppStorage(SettingsKey.showContainers) var containers = false
     @AppStorage(SettingsKey.showMemory) var memory = false
+    @AppStorage(SettingsKey.showSessions) var sessions = false
 
     func value(_ block: IslandBlock) -> Bool? {
         switch block {
@@ -23,6 +24,7 @@ struct CardOptions: DynamicProperty {
         case .timeline: timeline
         case .containers: containers
         case .memory: memory
+        case .sessions: sessions
         case .claude, .pullRequests, .jira, .alerts, .briefing: nil
         }
     }
@@ -37,6 +39,7 @@ struct CardOptions: DynamicProperty {
         case .timeline: timeline = on
         case .containers: containers = on
         case .memory: memory = on
+        case .sessions: sessions = on
         case .claude, .pullRequests, .jira, .alerts, .briefing: break
         }
     }

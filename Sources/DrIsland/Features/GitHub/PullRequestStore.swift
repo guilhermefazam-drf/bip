@@ -171,6 +171,9 @@ final class PullRequestStore {
         let kinds: [PRChange.Kind] = [
             .ciFailed, .changesRequested, .codeRabbit, .conflicts, .reviewApproved, .approved, .newComment, .newCommits, .reviewRequested,
         ]
+        if let forced, [.sessionWaiting, .sessionDone, .sessionFailed].contains(forced) {
+            return announce([PRChange(prID: "sample", ref: "app-web", title: "Sessão de exemplo", kind: forced)])
+        }
         let kind = forced ?? kinds[sampleIndex % kinds.count]
         if forced == nil { sampleIndex += 1 }
         // A review request is about someone else's PR, so it goes on the first one waiting for my review.
@@ -220,6 +223,12 @@ final class PullRequestStore {
     func showTransient(_ changes: [PRChange]) {
         lastChanges = changes
         NotificationCenter.default.post(name: .prChangesDetected, object: nil)
+    }
+
+    /// Every channel, like `register`, but nothing is written down: no history, no unseen dot.
+    func announceEphemeral(_ detected: [PRChange]) {
+        let changes = detected.filter { Settings.allows($0.kind) }
+        if !changes.isEmpty { announce(changes) }
     }
 
     private func announce(_ changes: [PRChange]) {

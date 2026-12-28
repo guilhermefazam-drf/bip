@@ -41,7 +41,7 @@ public struct IslandPalette: Equatable, Sendable {
     public func source(_ block: IslandBlock) -> ThemeColor {
         if quietChrome { return textSecondary }
         return switch block {
-        case .claude: orange
+        case .claude, .sessions: orange
         case .pullRequests: purple
         case .sprint, .jira, .backlog, .history, .timeline, .containers, .memory: accent
         case .focus: green

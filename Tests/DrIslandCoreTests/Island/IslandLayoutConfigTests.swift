@@ -44,7 +44,7 @@ import Testing
 
     @Test func shiftingInsideAColumn() {
         let up = IslandLayoutConfig.vertical.shifting(.jira, by: -1)
-        #expect(up.columns[0].prefix(6) == [.briefing, .claude, .pullRequests, .sprint, .jira, .backlog])
+        #expect(up.columns[0].prefix(7) == [.briefing, .claude, .sessions, .pullRequests, .sprint, .jira, .backlog])
         #expect(IslandLayoutConfig.vertical.shifting(.briefing, by: -1) == .vertical)  // already first
     }
 
@@ -93,7 +93,7 @@ import Testing
     }
 
     /// A layout saved before the card existed gets it at the end of the first column.
-    @Test(arguments: [IslandBlock.containers, .memory])
+    @Test(arguments: [IslandBlock.containers, .memory, .sessions])
     func aLayoutFromBeforeACardGainsIt(block: IslandBlock) {
         let old = IslandLayoutConfig.decode(#"{"columns":[["claude"],["jira"]]}"#)
         #expect(old.column(of: block) == 0)

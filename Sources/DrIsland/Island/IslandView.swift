@@ -14,6 +14,7 @@ struct IslandView: View {
     let managementStore: ManagementStore
     let containersStore: ContainersStore
     let memoryStore: MemoryStore
+    let sessionsStore: SessionsStore
     var openSettings: () -> Void
     /// Height of the screen this island is on: the columns never grow past half of it, they scroll instead.
     var screenHeight: CGFloat = 900
@@ -967,6 +968,7 @@ struct IslandView: View {
         case .timeline: return showTimeline
         case .containers: return cardOptions.containers  // stopped or empty, the card says so
         case .memory: return cardOptions.memory
+        case .sessions: return cardOptions.sessions
         }
     }
 
@@ -982,6 +984,7 @@ struct IslandView: View {
         case .music: return cardOptions.music
         case .containers: return cardOptions.containers
         case .memory: return cardOptions.memory
+        case .sessions: return cardOptions.sessions
         case .claude, .pullRequests, .briefing, .alerts: return true
         }
     }
@@ -1035,6 +1038,7 @@ struct IslandView: View {
         case .containers:
             return card(ContainersBlock.contentHeight(containersStore, expanded: state.expandedContainers, metrics: m))
         case .memory: return card(MemoryBlock.contentHeight(memoryStore, metrics: m))
+        case .sessions: return card(SessionsBlock.contentHeight(sessionsStore, metrics: m))
         }
     }
 
@@ -1237,6 +1241,7 @@ struct IslandView: View {
             Circle().fill(change.tone.color(in: notchPalette)).frame(width: 7, height: 7).frame(width: 14)
             Text(change.kind.origin).font(.system(size: 9, weight: .bold)).foregroundStyle(Color(notchPalette.textTertiary))
             Text(change.ref).font(.caption2.monospacedDigit()).foregroundStyle(Color(notchPalette.textSecondary))
+                .lineLimit(1).truncationMode(.middle).layoutPriority(1)
             Text(change.title).font(.caption).foregroundStyle(Color(notchPalette.text).opacity(0.9)).lineLimit(1).truncationMode(.tail)
             Spacer(minLength: 4)
             RowTag(change.label, change.tone.color(in: notchPalette))
@@ -1298,6 +1303,7 @@ struct IslandView: View {
             Text(change.kind.origin).font(.system(size: islandMetrics.type(9), weight: .bold)).foregroundStyle(
                 Color(islandPalette.textTertiary))
             Text(change.ref).font(islandMetrics.caption2.monospacedDigit()).foregroundStyle(Color(islandPalette.textSecondary))
+                .lineLimit(1).truncationMode(.middle).layoutPriority(1)
             Text(change.title).font(islandMetrics.caption).foregroundStyle(Color(islandPalette.text).opacity(0.9)).lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
@@ -2267,6 +2273,7 @@ struct IslandView: View {
         case .timeline: TimelineBlock(counts: todayCounts, showBriefing: { Briefing.activate() }, openDetails: { SettingsPage.openActivity(today: true) })
         case .containers: ContainersBlock(store: containersStore, state: state)
         case .memory: MemoryBlock(store: memoryStore, state: state)
+        case .sessions: SessionsBlock(store: sessionsStore)
         }
     }
 

@@ -13,6 +13,8 @@ struct CardsPage: View {
     @AppStorage(SettingsKey.showManagement) private var showManagement = true
     @AppStorage(SettingsKey.showOwner) private var showOwner = true
     @AppStorage(SettingsKey.showMusic) private var showMusic = true
+    @AppStorage(SettingsKey.sessionAlerts) private var sessionAlerts = true
+    @AppStorage(SettingsKey.alertBanner) private var alertBanner = false
     @AppStorage(SettingsKey.musicIndicator) private var musicIndicator = true
 
     init() {}
@@ -89,6 +91,11 @@ struct CardsPage: View {
                 } else {
                     Text(cards.isHeldOutside(block) ? "\(summary(block)) \(heldOutsideNote(block))" : summary(block))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    // The mini island is off by default, and this card is of most use with it.
+                    if block == .sessions, card.isOn, sessionAlerts, !alertBanner {
+                        Button("Avisar também na mini ilha") { alertBanner = true }.buttonStyle(.link).font(.caption)
+                            .help("Liga a mini ilha para todos os avisos.")
+                    }
                 }
             }
             Spacer(minLength: 8)
@@ -156,6 +163,7 @@ struct CardsPage: View {
         case .briefing: "O que mudou desde a última vez que viste a ilha. Só aparece quando há resumo."
         case .timeline: "Os eventos de hoje, hora a hora."
         case .containers: "Os containers do Docker por projeto, para arrancar, parar e reiniciar."
+        case .sessions: "As sessões do Claude Code neste Mac: a trabalhar, à tua espera e terminadas."
         case .memory: "As apps que mais pesam no Mac, para pausar ou fechar."
         case .alerts: "No sino do cabeçalho."
         }

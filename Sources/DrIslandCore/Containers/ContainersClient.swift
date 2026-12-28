@@ -72,89 +72,19 @@ public struct ContainersClient: Sendable {
 
     private func run(_ command: DockerCommand, timeout: TimeInterval) async throws -> Data {
         let arguments = (choice.context.map { ["--context", $0] } ?? []) + (try command.arguments())
-        return try await withCheckedThrowingContinuation { continuation in
-            // A thread of its own: the call blocks until Docker answers, and an action can take minutes.
-            Thread.detachNewThread {
-                continuation.resume(with: Result { try launch(arguments, timeout: timeout) })
-            }
-        }
-    }
-
-    private func launch(_ arguments: [String], timeout: TimeInterval) throws -> Data {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = arguments
-        process.environment = Self.environment()
         // Not in some project's folder, where Compose would pick up its file.
-        process.currentDirectoryURL = URL(fileURLWithPath: "/")
-        let out = Pipe(), err = Pipe()
-        process.standardOutput = out
-        process.standardError = err
-        process.standardInput = FileHandle.nullDevice
-        do { try process.run() } catch { throw ContainersError.notInstalled }
-
-        // Drained at the same time, so a long warning cannot fill its pipe and block the answer.
-        let warnings = Drain(err.fileHandleForReading)
-        let deadline = Deadline(process, after: timeout)
-        let answer = out.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        let expired = deadline.cancel()
-        let stderr = String(decoding: warnings.wait(), as: UTF8.self)
-        if expired { throw ContainersError.timedOut }
-        guard process.terminationStatus == 0 else { throw classify(stderr: stderr, status: process.terminationStatus) }
-        return answer
-    }
-}
-
-/// Reads a pipe to its end on a thread of its own.
-private final class Drain: @unchecked Sendable {
-    private var data = Data()
-    private let done = DispatchSemaphore(value: 0)
-
-    init(_ handle: FileHandle) {
-        Thread.detachNewThread { [self] in
-            data = handle.readDataToEndOfFile()
-            done.signal()
+        let runner = CommandRunner(executable: executable, environment: Self.environment(), directory: "/")
+        let answer: CommandRunner.Output
+        do {
+            answer = try await runner.run(arguments, timeout: timeout)
+        } catch CommandRunner.Failure.notLaunched {
+            throw ContainersError.notInstalled
+        } catch CommandRunner.Failure.timedOut {
+            throw ContainersError.timedOut
         }
-    }
-
-    func wait() -> Data {
-        done.wait()
-        return data
-    }
-}
-
-/// Ends a process that takes too long: politely, then for good.
-private final class Deadline: @unchecked Sendable {
-    private let lock = NSLock()
-    private var expired = false
-    private var finished = false
-
-    init(_ process: Process, after seconds: TimeInterval) {
-        let queue = DispatchQueue.global(qos: .utility)
-        queue.asyncAfter(deadline: .now() + seconds) { [self] in
-            guard expire() else { return }
-            process.terminate()
-            queue.asyncAfter(deadline: .now() + 2) { [self] in
-                if !isFinished { kill(process.processIdentifier, SIGKILL) }
-            }
+        guard answer.status == 0 else {
+            throw classify(stderr: String(decoding: answer.errorOutput, as: UTF8.self), status: answer.status)
         }
-    }
-
-    private var isFinished: Bool { lock.withLock { finished } }
-
-    private func expire() -> Bool {
-        lock.withLock {
-            if !finished { expired = true }
-            return expired
-        }
-    }
-
-    /// The process ended; true when it was this deadline that ended it.
-    func cancel() -> Bool {
-        lock.withLock {
-            finished = true
-            return expired
-        }
+        return answer.output
     }
 }

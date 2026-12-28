@@ -9,10 +9,15 @@ struct AlertEventsSections: View {
     @AppStorage(SettingsKey.alertCIStarted) private var ciStarted = false
     @AppStorage(SettingsKey.alertJira) private var jira = true
     @AppStorage(SettingsKey.claudeNewSessionNotice) private var newSession = true
+    @AppStorage(SettingsKey.sessionAlerts) private var sessions = true
+    private var cards = CardSwitches()
     @AppStorage(SettingsKey.briefingAuto) private var briefingAuto = true
     @AppStorage(SettingsKey.prMutes) private var mutesJSON = "[]"
 
+    init() {}
+
     var body: some View {
+        let hasSessions = cards.current(.sessions).isOn
         Section {
             LabeledContent {
                 Text("Sempre").foregroundStyle(.secondary)
@@ -26,6 +31,13 @@ struct AlertEventsSections: View {
             ToggleRow("PRs que saem da lista", detail: "Fechados sem merge, ou um review que deixa de ser pedido.", isOn: $onClose)
             ToggleRow("Mudanças no Jira", detail: "Tasks novas, estados, comentários e aprovadores.", isOn: $jira)
             ToggleRow("Sessão nova do Claude", isOn: $newSession)
+            ToggleRow(
+                "Sessões do Claude Code",
+                detail: hasSessions
+                    ? "Quando uma fica à tua espera, ou acaba mais de 1 minuto de trabalho." : "Liga primeiro o card «Sessões», em Cards.",
+                isOn: $sessions
+            )
+            .disabled(!hasSessions)
             ToggleRow("Resumo do dia", detail: "De manhã, o que mudou desde que viste a ilha.", isOn: $briefingAuto)
         } header: {
             Text("O que avisar")

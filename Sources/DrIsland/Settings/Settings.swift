@@ -56,6 +56,7 @@ enum Settings {
             SettingsKey.alertPeekFullscreen: false,
             SettingsKey.alertPeekAllScreens: false,
             SettingsKey.alertJira: true,
+            SettingsKey.sessionAlerts: true,
             SettingsKey.prMutes: "[]",
             SettingsKey.showForecast: true,
             SettingsKey.shortcuts: "[]",
@@ -94,6 +95,7 @@ enum Settings {
             SettingsKey.showFocus: false,
             SettingsKey.showContainers: false,
             SettingsKey.containerRuntime: ContainerRuntimeChoice.automatic.rawValue,
+            SettingsKey.showSessions: false,
             SettingsKey.showMemory: false,
             SettingsKey.focusMinutes: 25,
             SettingsKey.focusShortBreak: 5,
@@ -259,6 +261,7 @@ enum Settings {
         case .ciStarted: return d.bool(forKey: SettingsKey.alertCIStarted)
         case .newComment, .mentioned: return d.bool(forKey: SettingsKey.alertComments)
         case .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers: return d.bool(forKey: SettingsKey.alertJira)
+        case .sessionWaiting, .sessionDone, .sessionFailed: return d.bool(forKey: SettingsKey.sessionAlerts)
         default: return true
         }
     }
@@ -279,6 +282,15 @@ enum Settings {
         return ContainersPolling.isNeeded(
             islandOpen: true, option: d.bool(forKey: SettingsKey.showContainers),
             hidden: IslandLayoutConfig.decode(d.string(forKey: SettingsKey.islandLayout)).isHidden(.containers))
+    }
+    /// Whether the sessions of Claude Code are read: also with the island closed, but never without the card.
+    static var readsSessions: Bool {
+        let d = UserDefaults.standard
+        // The layout is only decoded with the card on: this runs on every change of a preference.
+        guard d.bool(forKey: SettingsKey.showSessions) else { return false }
+        return SessionsPolling.isNeeded(
+            option: true, hidden: IslandLayoutConfig.decode(d.string(forKey: SettingsKey.islandLayout)).isHidden(.sessions),
+            island: showIsland)
     }
     static var containerRuntime: ContainerRuntimeChoice {
         ContainerRuntimeChoice(stored: UserDefaults.standard.string(forKey: SettingsKey.containerRuntime))

@@ -14,7 +14,7 @@ import Testing
         (.reviewRequested, .info), (.ciStarted, .info), (.prOpened, .info), (.newComment, .info), (.mentioned, .info), (.newCommits, .info),
         (.jiraNew, .info), (.jiraStatus, .info), (.jiraComment, .info), (.jiraApprovers, .info), (.briefing, .info), (.splash, .info),
         (.approved, .success), (.reviewApproved, .success), (.ciPassed, .success), (.merged, .success), (.claudeSession, .success),
-        (.online, .success), (.left, .neutral),
+        (.online, .success), (.left, .neutral), (.sessionWaiting, .warning), (.sessionDone, .success), (.sessionFailed, .critical),
     ])
     func toneByKind(kind: PRChange.Kind, tone: PRChange.Tone) {
         #expect(change(kind).tone == tone)
@@ -28,6 +28,7 @@ import Testing
     @Test(arguments: [
         (PRChange.Kind.jiraNew, "JIRA"), (.jiraStatus, "JIRA"), (.jiraComment, "JIRA"), (.jiraApprovers, "JIRA"),
         (.claudeSession, "CLAUDE"), (.offline, "REDE"), (.online, "REDE"), (.briefing, "RESUMO"), (.splash, "DR ISLAND"),
+        (.sessionWaiting, "CLAUDE"), (.sessionDone, "CLAUDE"), (.sessionFailed, "CLAUDE"),
         (.approved, "GIT"), (.ciFailed, "GIT"), (.mentioned, "GIT"),
     ])
     func originByKind(kind: PRChange.Kind, origin: String) {
@@ -55,6 +56,15 @@ import Testing
         #expect(change(.briefing, title: "3 novidades").message == "RESUMO - 3 novidades")
     }
 
+    /// The message is what a macOS notification shows, on a screen others may see.
+    @Test func aSessionsMessageNeverHasItsName() {
+        let messages = [PRChange.Kind.sessionWaiting, .sessionDone, .sessionFailed].map { change($0, title: "Segredo").message }
+        #expect(
+            messages == [
+                "CLAUDE - Sessão à tua espera: acme#1", "CLAUDE - Sessão terminada: acme#1", "CLAUDE - Sessão falhou: acme#1",
+            ])
+    }
+
     @Test func rowLabelsAreShortAndUnique() {
         let labelled = PRChange.Kind.allCasesForTests.filter { $0 != .jiraStatus }
         #expect(labelled.allSatisfy { !change($0).label.isEmpty })
@@ -75,6 +85,6 @@ extension PRChange.Kind {
     fileprivate static let allCasesForTests: [PRChange.Kind] = [
         .reviewRequested, .prOpened, .ciStarted, .ciFailed, .ciPassed, .approved, .changesRequested, .conflicts, .left, .reviewApproved,
         .newComment, .mentioned, .merged, .codeRabbit, .newCommits, .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers,
-        .claudeSession, .offline, .online, .briefing, .splash,
+        .claudeSession, .offline, .online, .briefing, .splash, .sessionWaiting, .sessionDone, .sessionFailed,
     ]
 }

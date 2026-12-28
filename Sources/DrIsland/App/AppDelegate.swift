@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let focusStore = FocusStore()
     private let containersStore = ContainersStore()
     private let memoryStore = MemoryStore()
+    private let sessionsStore = SessionsStore()
     private let historySync = HistorySyncStore()
     private let activityMonitor = ActivityMonitor()
     private var island: IslandController?
@@ -37,7 +38,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         setupStatusItem()
         let island = IslandController(
             store: store, prStore: prStore, jiraStore: jiraStore, musicStore: musicStore, costStore: costStore, focusStore: focusStore,
-            managementStore: managementStore, containersStore: containersStore, memoryStore: memoryStore
+            managementStore: managementStore, containersStore: containersStore, memoryStore: memoryStore,
+            sessionsStore: sessionsStore
         ) { [weak self] in self?.openSettings() }
         island.start()
         self.island = island
@@ -68,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             }
         }
+        sessionsStore.onAlert = { [weak self] changes in self?.prStore.announceEphemeral(changes) }
         jiraStore.onAlert = { [weak self] changes in self?.prStore.register(changes) }
         jiraStore.onSecondReviewKeys = { [weak self] keys in self?.prStore.applySecondReviewKeys(keys) }
         hotKey.start()
@@ -115,6 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             costStore.loadDemo()
             containersStore.loadDemo()
             memoryStore.loadDemo()
+            sessionsStore.loadDemo()
             focusStore.start()
             return
         }
@@ -128,6 +132,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         focusStore.start()
         historySync.start()
         memoryStore.start()
+        sessionsStore.start()
     }
 
     /// Nothing stays paused without the card that can resume it.

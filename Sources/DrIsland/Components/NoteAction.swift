@@ -7,6 +7,7 @@ enum NoteAction: Equatable {
     case settings(SettingsPage)
     case errorLog
     case copy(String)
+    case link(URL)
 
     /// The tooltip, saying what the click will do.
     var hint: String {
@@ -14,6 +15,7 @@ enum NoteAction: Equatable {
         case .settings(let page): return "Abrir Definições → \(page.title)"
         case .errorLog: return "Abrir o registo de erros"
         case .copy(let command): return "Copiar «\(command)»"
+        case .link(let url): return "Abrir \(url.host() ?? url.absoluteString)"
         }
     }
 
@@ -24,6 +26,7 @@ enum NoteAction: Equatable {
         case .copy(let command):
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(command, forType: .string)
+        case .link(let url): NSWorkspace.shared.open(url)
         }
     }
 }

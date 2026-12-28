@@ -14,6 +14,7 @@ final class IslandInstance {
     private let managementStore: ManagementStore
     private let containersStore: ContainersStore
     private let memoryStore: MemoryStore
+    private let sessionsStore: SessionsStore
     private let openSettings: () -> Void
     private let state = IslandState()
     private var panel: IslandPanel?
@@ -69,6 +70,7 @@ final class IslandInstance {
     init(
         store: UsageStore, prStore: PullRequestStore, jiraStore: JiraStore, musicStore: MusicStore, costStore: CostStore,
         focusStore: FocusStore, managementStore: ManagementStore, containersStore: ContainersStore, memoryStore: MemoryStore,
+        sessionsStore: SessionsStore,
         openSettings: @escaping () -> Void
     ) {
         self.store = store
@@ -80,6 +82,7 @@ final class IslandInstance {
         self.managementStore = managementStore
         self.containersStore = containersStore
         self.memoryStore = memoryStore
+        self.sessionsStore = sessionsStore
         self.openSettings = openSettings
         // The controls can come and go under a pointer that does not move: what takes clicks has to follow them.
         state.playingWidthChanged = { [weak self] in
@@ -148,7 +151,7 @@ final class IslandInstance {
         let view = IslandView(
             metrics: metrics, expandedSize: panelSize, state: state, store: store, prStore: prStore, jiraStore: jiraStore,
             musicStore: musicStore, costStore: costStore, focusStore: focusStore, managementStore: managementStore,
-            containersStore: containersStore, memoryStore: memoryStore, openSettings: openSettings,
+            containersStore: containersStore, memoryStore: memoryStore, sessionsStore: sessionsStore, openSettings: openSettings,
             screenHeight: screen.frame.height, screenWidth: screen.frame.width, placement: placement,
             barOffset: barCentreX - frame.midX, sideBarY: sideBarY)
         let edge = placement?.edge ?? .top
@@ -250,6 +253,7 @@ final class IslandInstance {
         musicStore.setIslandOpen(false, id: ObjectIdentifier(self))
         containersStore.setIslandOpen(false, id: ObjectIdentifier(self))
         memoryStore.setIslandOpen(false, id: ObjectIdentifier(self))
+        sessionsStore.setIslandOpen(false, id: ObjectIdentifier(self))
         fullscreenTimer?.invalidate()
         fullscreenTimer = nil
         if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
@@ -416,7 +420,8 @@ final class IslandInstance {
     /// Shows the alerts held while the island was open, now that it has closed.
     private func showHeldPeek() {
         guard !heldPeek.isEmpty, !previewing, !state.expanded, !state.fullscreen || Settings.alertPeekFullscreen else { return }
-        let held = heldPeek
+        // A session answered meanwhile no longer waits.
+        let held = heldPeek.filter { $0.kind != .sessionWaiting || sessionsStore.isWaiting($0.prID) }
         heldPeek = []
         peek(held)
     }
@@ -740,6 +745,7 @@ final class IslandInstance {
         musicStore.setIslandOpen(expanded, id: ObjectIdentifier(self))
         containersStore.setIslandOpen(expanded, id: ObjectIdentifier(self))
         memoryStore.setIslandOpen(expanded, id: ObjectIdentifier(self))
+        sessionsStore.setIslandOpen(expanded, id: ObjectIdentifier(self))
         if !expanded { state.confirmingContainers = nil; state.confirmingMemory = nil }
         panel?.ignoresMouseEvents = !expanded
         if !expanded {

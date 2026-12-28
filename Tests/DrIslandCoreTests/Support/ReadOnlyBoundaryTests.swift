@@ -46,7 +46,7 @@ import Testing
     @Test func processesAreLaunchedOnlyInKnownFiles() throws {
         let allowed: Set<String> = [
             "DrIslandCore/GitHub/GitHubClient.swift",  // GitHubClient.run, behind GitHubReadOnlyGuard
-            "DrIslandCore/Containers/ContainersClient.swift",  // docker, only with the arguments of a DockerCommand
+            "DrIslandCore/Support/CommandRunner.swift",  // whatever its users below ask for
             "DrIslandCore/Storage/Keychain.swift",  // /usr/bin/security
             "DrIsland/Features/Music/MusicStore.swift",  // /usr/bin/perl for Now Playing
             "DrIsland/System/ErrorLog.swift",  // /usr/bin/sample and the relaunch
@@ -54,12 +54,21 @@ import Testing
         #expect(try files(matching: #"\bProcess\(|launchedProcess|\bNSTask\b|posix_spawn|(?<![.\w])system\("#).subtracting(allowed).isEmpty)
     }
 
+    /// The runner launches anything it is given, so who may use it is listed too.
+    @Test func commandsAreRunOnlyFromKnownFiles() throws {
+        let allowed: Set<String> = [
+            "DrIslandCore/Containers/ContainersClient.swift",  // docker, only with the arguments of a DockerCommand
+            "DrIslandCore/Sessions/SessionsClient.swift",  // claude, only to list its sessions
+        ]
+        #expect(try files(matching: #"\bCommandRunner\("#) == allowed)
+    }
+
     /// Pausing and closing other apps has one way in, which checks who it is about to signal and never forces.
     @Test func signalsAreSentOnlyFromKnownFiles() throws {
         let allowed: Set<String> = [
             "DrIslandCore/Memory/ProcessControl.swift",  // pause, resume and close, never SIGKILL
             "DrIslandCore/Memory/ProcessSignal.swift",  // the three it may send
-            "DrIslandCore/Containers/ContainersClient.swift",  // its own `docker` that did not answer in time
+            "DrIslandCore/Support/CommandRunner.swift",  // the tool it launched itself, when it does not answer in time
         ]
         #expect(try files(matching: #"\b(kill|killpg|pthread_kill)\(|\bSIG(STOP|KILL|TERM|CONT)\b"#).subtracting(allowed).isEmpty)
         #expect(

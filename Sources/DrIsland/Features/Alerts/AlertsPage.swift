@@ -60,7 +60,10 @@ struct AlertsPage: View {
                     Button("Review aprovado") {
                         NotificationCenter.default.post(name: .prAlertTest, object: PRChange.Kind.reviewApproved.rawValue)
                     }
-                    Button("Sessão nova do Claude") { NotificationCenter.default.post(name: .newSessionTest, object: nil) }
+                    Button("Sessão à espera") {
+                        NotificationCenter.default.post(name: .prAlertTest, object: PRChange.Kind.sessionWaiting.rawValue)
+                    }
+                    Button("Sessão nova") { NotificationCenter.default.post(name: .newSessionTest, object: nil) }
                     Spacer(minLength: 0)
                 }
             } header: {

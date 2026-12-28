@@ -179,6 +179,44 @@ enum DemoData {
         ]
     }
 
+    /// `DR_ISLAND_SESSIONS`, in the demo mode: more sessions than fit, none, Claude Code missing or too old, or a reading
+    /// that failed. `real` reads the ones of this Mac instead.
+    enum SessionsMode: String { case standard, busy, empty, missing, old, failed, real }
+    static let sessionsMode = ProcessInfo.processInfo.environment["DR_ISLAND_SESSIONS"].flatMap(SessionsMode.init(rawValue:)) ?? .standard
+
+    /// The readings that lead to what the card shows, so its times and order are the real rules'.
+    static var sessionReadings: [(sessions: [AgentSession], at: Date)] {
+        func session(
+            _ project: String, _ name: String, _ state: AgentSession.State, _ reason: AgentSession.Reason? = nil, minutesAgo: Double
+        ) -> (AgentSession, Double) {
+            let id = "\(project)/\(name)"
+            return (
+                AgentSession(
+                    id: id, project: project, name: name, state: state, reason: reason, startedAt: Date(), pid: 1, attachID: nil),
+                minutesAgo
+            )
+        }
+        var found = [
+            session("app-web", "Novo passo de rendimentos", .waiting, .permission, minutesAgo: 2),
+            session("api-core", "Corrigir arredondamento da TAEG", .working, minutesAgo: 6),
+            session("simuladores", "Testes de integração", .done, minutesAgo: 12),
+        ]
+        switch sessionsMode {
+        case .busy:
+            found += [
+                session("propostas-pdf", "Exportar propostas", .waiting, .input, minutesAgo: 0),
+                session("um-projeto-com-um-nome-comprido", "Rever tradução dos emails", .failed, minutesAgo: 50),
+                session("app-web", "Rever PR", .working, minutesAgo: 1), session("docs", "Guia de instalação", .done, minutesAgo: 30),
+            ]
+        case .empty: found = []
+        default: break
+        }
+        // One reading per change, the oldest first, after an empty one: each session appears in the state it has now.
+        let now = Date(), changes = Set(found.map(\.1)).sorted(by: >)
+        return [([], now.addingTimeInterval(-86_400))]
+            + changes.map { minutes in (found.filter { $0.1 >= minutes }.map(\.0), now.addingTimeInterval(-minutes * 60)) }
+    }
+
     /// `DR_ISLAND_MEMORY`, in the demo mode: every state a row can be in. `real` reads this Mac's processes instead (and
     /// then the buttons are real too).
     enum MemoryMode: String { case standard, busy, real }
