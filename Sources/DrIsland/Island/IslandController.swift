@@ -13,6 +13,7 @@ final class IslandController {
     private let focusStore: FocusStore
     private let managementStore: ManagementStore
     private let containersStore: ContainersStore
+    private let memoryStore: MemoryStore
     private let openSettings: () -> Void
     private var instances: [CGDirectDisplayID: IslandInstance] = [:]
     private var monitors: [Any] = []
@@ -24,7 +25,8 @@ final class IslandController {
 
     init(
         store: UsageStore, prStore: PullRequestStore, jiraStore: JiraStore, musicStore: MusicStore, costStore: CostStore,
-        focusStore: FocusStore, managementStore: ManagementStore, containersStore: ContainersStore, openSettings: @escaping () -> Void
+        focusStore: FocusStore, managementStore: ManagementStore, containersStore: ContainersStore, memoryStore: MemoryStore,
+        openSettings: @escaping () -> Void
     ) {
         self.store = store
         self.prStore = prStore
@@ -34,6 +36,7 @@ final class IslandController {
         self.focusStore = focusStore
         self.managementStore = managementStore
         self.containersStore = containersStore
+        self.memoryStore = memoryStore
         self.openSettings = openSettings
     }
 
@@ -241,7 +244,8 @@ final class IslandController {
                 instances[id]
                 ?? IslandInstance(
                     store: store, prStore: prStore, jiraStore: jiraStore, musicStore: musicStore, costStore: costStore,
-                    focusStore: focusStore, managementStore: managementStore, containersStore: containersStore, openSettings: openSettings)
+                    focusStore: focusStore, managementStore: managementStore, containersStore: containersStore,
+                    memoryStore: memoryStore, openSettings: openSettings)
             instances[id] = instance
             let placement = Self.placement(for: screen)
             instance.update(screen: screen, metrics: Self.currentMetrics(for: screen, placement: placement), placement: placement)

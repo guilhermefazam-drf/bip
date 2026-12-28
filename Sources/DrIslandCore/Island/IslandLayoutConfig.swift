@@ -3,7 +3,7 @@ import Foundation
 /// The pieces of the expanded island that can be placed in a column. (The shortcuts dock is not one: it always sits
 /// centred under the columns.)
 public enum IslandBlock: String, CaseIterable, Codable, Sendable {
-    case claude, pullRequests, sprint, backlog, jira, focus, history, music, alerts, briefing, timeline, containers
+    case claude, pullRequests, sprint, backlog, jira, focus, history, music, alerts, briefing, timeline, containers, memory
 
     /// The card's name, the same one its header shows in the island.
     public var title: String {
@@ -20,6 +20,7 @@ public enum IslandBlock: String, CaseIterable, Codable, Sendable {
         case .briefing: return "Resumo do dia"
         case .timeline: return "Hoje"
         case .containers: return "Containers"
+        case .memory: return "Memória"
         }
     }
 
@@ -37,6 +38,7 @@ public enum IslandBlock: String, CaseIterable, Codable, Sendable {
         case .briefing: return "sunrise"
         case .timeline: return "clock.arrow.circlepath"
         case .containers: return "shippingbox"
+        case .memory: return "memorychip"
         }
     }
 }
@@ -104,13 +106,15 @@ public struct IslandLayoutConfig: Codable, Equatable, Sendable {
     }
 
     public static let vertical = IslandLayoutConfig(columns: [
-        [.briefing, .claude, .pullRequests, .sprint, .backlog, .jira, .focus, .containers, .history, .music, .timeline, .alerts]
+        [.briefing, .claude, .pullRequests, .sprint, .backlog, .jira, .focus, .containers, .memory, .history, .music, .timeline, .alerts]
     ])
     public static let twoColumns = IslandLayoutConfig(columns: [
-        [.briefing, .claude, .focus, .music, .history, .alerts], [.pullRequests, .sprint, .backlog, .jira, .containers, .timeline],
+        [.briefing, .claude, .focus, .music, .history, .alerts],
+        [.pullRequests, .sprint, .backlog, .jira, .containers, .memory, .timeline],
     ])
     public static let threeColumns = IslandLayoutConfig(columns: [
-        [.briefing, .claude, .focus, .history], [.pullRequests, .sprint, .backlog, .jira], [.music, .containers, .timeline, .alerts],
+        [.briefing, .claude, .focus, .history], [.pullRequests, .sprint, .backlog, .jira],
+        [.music, .containers, .memory, .timeline, .alerts],
     ])
 
     /// The recommended arrangement for a number of columns.

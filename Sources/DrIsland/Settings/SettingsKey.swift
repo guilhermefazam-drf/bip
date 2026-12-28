@@ -93,6 +93,8 @@ enum SettingsKey {
     static let showFocus = "showFocus"  // focus timer block in the island
     static let showContainers = "showContainers"  // Docker containers card in the island
     static let containerRuntime = "containerRuntime"  // ContainerRuntimeChoice.rawValue: the app the card reads and opens
+    static let showMemory = "showMemory"  // card with the apps that take the most memory
+    static let pausedProcesses = "pausedProcesses"  // JSON [ProcessIdentity] paused from that card, to resume after a crash
     static let focusMinutes = "focusMinutes"
     static let focusShortBreak = "focusShortBreak"
     static let focusLongBreak = "focusLongBreak"

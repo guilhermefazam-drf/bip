@@ -2,7 +2,7 @@ import DrIslandCore
 import SwiftUI
 
 /// A row's small icon button: quiet until the pointer is over it, so a list of them does not compete with the names.
-struct ContainerButton: View {
+struct RowIconButton: View {
     let symbol: String
     let help: String
     let action: () -> Void

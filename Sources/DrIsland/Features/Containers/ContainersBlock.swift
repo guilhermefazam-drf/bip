@@ -15,7 +15,7 @@ struct ContainersBlock: View {
                         Text(store.runningCount == 1 ? "1 ativo" : "\(store.runningCount) ativos")
                     }
                     if store.status == .ready, store.runtimeApp != nil {
-                        ContainerButton(symbol: "arrow.up.forward.app", help: "Abrir \(store.runtime.title)") { store.openRuntime() }
+                        RowIconButton(symbol: "arrow.up.forward.app", help: "Abrir \(store.runtime.title)") { store.openRuntime() }
                     }
                 }
             }

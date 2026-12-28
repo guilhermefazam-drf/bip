@@ -43,7 +43,7 @@ public struct IslandPalette: Equatable, Sendable {
         return switch block {
         case .claude: orange
         case .pullRequests: purple
-        case .sprint, .jira, .backlog, .history, .timeline, .containers: accent
+        case .sprint, .jira, .backlog, .history, .timeline, .containers, .memory: accent
         case .focus: green
         case .music: pink
         case .alerts, .briefing: amber

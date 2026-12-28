@@ -94,6 +94,7 @@ enum Settings {
             SettingsKey.showFocus: false,
             SettingsKey.showContainers: false,
             SettingsKey.containerRuntime: ContainerRuntimeChoice.automatic.rawValue,
+            SettingsKey.showMemory: false,
             SettingsKey.focusMinutes: 25,
             SettingsKey.focusShortBreak: 5,
             SettingsKey.focusLongBreak: 15,
@@ -281,6 +282,20 @@ enum Settings {
     }
     static var containerRuntime: ContainerRuntimeChoice {
         ContainerRuntimeChoice(stored: UserDefaults.standard.string(forKey: SettingsKey.containerRuntime))
+    }
+    /// Whether the memory card is out of reach: switched off, hidden in the layout, or no island at all.
+    static var memoryMustResume: Bool {
+        let d = UserDefaults.standard
+        return MemoryPolling.mustResume(
+            option: d.bool(forKey: SettingsKey.showMemory),
+            hidden: IslandLayoutConfig.decode(d.string(forKey: SettingsKey.islandLayout)).isHidden(.memory), island: showIsland)
+    }
+    static var pausedProcesses: [ProcessIdentity] {
+        get {
+            UserDefaults.standard.data(forKey: SettingsKey.pausedProcesses)
+                .flatMap { try? JSONDecoder().decode([ProcessIdentity].self, from: $0) } ?? []
+        }
+        set { UserDefaults.standard.set(newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue), forKey: SettingsKey.pausedProcesses) }
     }
     static var showMusic: Bool { UserDefaults.standard.bool(forKey: SettingsKey.showMusic) }
     static var musicIndicator: Bool { UserDefaults.standard.bool(forKey: SettingsKey.musicIndicator) }

@@ -4,6 +4,7 @@
 
 ## Por lançar
 
+- Novo card [«Memória»](./memory.md) (desligado por omissão; liga em Definições → Cards): as apps que mais pesam no Mac, com a memória e o processador de cada uma, e botões para as pausar, retomar e fechar.
 - Novo card [«Containers»](./containers.md) (desligado por omissão; liga em Definições → Cards): os containers do Docker por projeto do Compose, com botões para arrancar, parar e reiniciar, e as portas a um clique do browser.
 - Com o OrbStack ou o Docker Desktop parado, o card tem um botão que o abre. A app a usar escolhe-se em Definições → Containers.
 - Corrigido: a app podia fechar-se sozinha ao desenhar as linhas de PRs e tasks, quando o macOS não devolvia a fonte usada para medir a coluna das chaves. A largura passa a ser calculada, sem pedir a fonte.

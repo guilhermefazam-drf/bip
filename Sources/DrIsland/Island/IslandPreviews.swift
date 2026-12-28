@@ -15,11 +15,13 @@ private struct IslandPreview: View {
     @MainActor private final class Stores {
         let usage = UsageStore(), prs = PullRequestStore(), jira = JiraStore(), music = MusicStore()
         let cost = CostStore(), focus = FocusStore(), management = ManagementStore(), containers = ContainersStore()
+        let memory = MemoryStore()
 
         init() {
             Settings.registerDefaults()
             DemoData.applySettings()
             usage.loadDemo(); prs.loadDemo(); jira.loadDemo(); music.loadDemo(); cost.loadDemo(); containers.loadDemo()
+            memory.loadDemo()
         }
     }
 
@@ -30,7 +32,7 @@ private struct IslandPreview: View {
             metrics: metrics, expandedSize: IslandLayout.panelSize(metrics, screenWidth: 1440), state: state, store: stores.usage,
             prStore: stores.prs, jiraStore: stores.jira, musicStore: stores.music, costStore: stores.cost,
             focusStore: stores.focus, managementStore: stores.management, containersStore: stores.containers,
-            openSettings: {}, screenHeight: 1117
+            memoryStore: stores.memory, openSettings: {}, screenHeight: 1117
         )
         .frame(
             width: IslandLayout.panelSize(metrics, screenWidth: 1440).width,

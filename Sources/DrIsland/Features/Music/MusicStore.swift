@@ -103,7 +103,7 @@ final class MusicStore {
     private func poll() async {
         guard Settings.showMusic else { nowPlaying = nil; return }
         if needsAccessibility, MediaKeys.isAllowed { needsAccessibility = false }
-        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        let running = Self.answeringApps()
         var candidates: [NowPlaying] = []
         for player in MusicPlayer.scriptable where running.contains(player.bundleID) {
             if let candidate = NowPlaying.parse(await Self.run(player.infoScript), player: player) { candidates.append(candidate) }
@@ -120,6 +120,16 @@ final class MusicStore {
             }
         if !unchanged { nowPlaying = found }
         await loadArtwork(found)
+    }
+
+    /// The apps a script may ask. One that is paused (the memory card can do that) would never answer, and every other
+    /// script would wait behind it.
+    private static func answeringApps() -> Set<String> {
+        let scriptable = Set(MusicPlayer.scriptable.map(\.bundleID))
+        return Set(
+            NSWorkspace.shared.runningApplications.compactMap { app in
+                app.bundleIdentifier.flatMap { scriptable.contains($0) && !ProcessSampler.isStopped(app.processIdentifier) ? $0 : nil }
+            })
     }
 
     private func loadArtwork(_ track: NowPlaying?) async {
@@ -231,6 +241,7 @@ final class MusicStore {
             return
         }
         Task {
+            guard Self.answeringApps().contains(player.bundleID) else { return await poll() }
             let outcome = await Self.runChecked(player.commandScript(command.script))
             // -1743: the user has not allowed (or has denied) controlling this app; macOS does not prompt twice, so open Settings.
             if outcome.errorNumber == -1743 {

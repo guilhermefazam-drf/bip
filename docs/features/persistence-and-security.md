@@ -8,4 +8,5 @@
 - UserDefaults: preferências e estado (cache do uso, baselines de PRs/Jira, mutes, estado do foco, não vistos, `alertsReadAt` (quando os avisos foram lidos pela última vez, para o número do sino; só neste Mac, fora da cópia no gist), `briefingLastSeen`, `briefingEmptyRetry` e `usageWeeklyEarlyResetAt`, estes dois só neste Mac). As preferências têm cópia no gist (ver «Definições no gist»).
 - Transcripts do Claude Code: só leitura.
 - Containers: o `docker` só recebe quatro comandos (listar, arrancar, parar, reiniciar), com o id e o nome validados; ver [Containers](./containers.md).
+- Memória: os sinais a outras apps saem só de `ProcessControl` (pausar, retomar e fechar; nunca forçar), que confirma o processo antes de cada um. `pausedProcesses` guarda o que está em pausa, só neste Mac; ver [Memória](./memory.md).
 - Jira: só https.

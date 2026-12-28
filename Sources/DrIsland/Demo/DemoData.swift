@@ -179,6 +179,37 @@ enum DemoData {
         ]
     }
 
+    /// `DR_ISLAND_MEMORY`, in the demo mode: every state a row can be in. `real` reads this Mac's processes instead (and
+    /// then the buttons are real too).
+    enum MemoryMode: String { case standard, busy, real }
+    static let memoryMode = ProcessInfo.processInfo.environment["DR_ISLAND_MEMORY"].flatMap(MemoryMode.init(rawValue:)) ?? .standard
+    static var confirmingMemory: MemoryConfirmation? { memoryMode == .busy ? MemoryConfirmation(app: "node", action: .close) : nil }
+    static var memoryPressure: MemoryPressure {
+        memoryMode == .busy ? MemoryPressure(level: 4, free: 6) : MemoryPressure(level: 1, free: 73)
+    }
+
+    static var memoryApps: [MemoryApp] {
+        func app(
+            _ name: String, _ megabytes: UInt64, cpu: Double, processes: Int, loose: Bool = false, paused: Int = 0,
+            protection: MemoryApp.Protection = .none
+        ) -> MemoryApp {
+            MemoryApp(
+                id: loose ? name : "/Applications/\(name).app", name: name, bundlePath: loose ? nil : "/Applications/\(name).app",
+                processes: (0..<processes).map { ProcessIdentity(pid: Int32($0), startedAt: 0) }, footprint: megabytes << 20, cpu: cpu,
+                pausedCount: paused, protection: protection)
+        }
+        let standard = [
+            app("OrbStack", 4106, cpu: 277, processes: 5), app("Google Chrome", 1840, cpu: 0, processes: 14, paused: 14),
+            app("Claude", 1338, cpu: 17, processes: 11), app("node", 763, cpu: 64, processes: 13, loose: true),
+            app("Slack", 512, cpu: 2, processes: 6),
+        ]
+        guard memoryMode == .busy else { return standard }
+        return standard + [
+            app("php", 340, cpu: 0, processes: 3, loose: true, paused: 1), app("Finder", 180, cpu: 1, processes: 1, protection: .all),
+            app("logioptionsplus_agent", 95, cpu: 1, processes: 1, protection: .pause),
+        ]
+    }
+
     static func usageHistory(now: Date = Date()) -> [DayUsage] {
         let formatter = DateFormatter()
         formatter.calendar = Calendar.current

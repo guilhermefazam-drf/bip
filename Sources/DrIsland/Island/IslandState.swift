@@ -38,6 +38,8 @@ final class IslandState {
     var expandedContainers: Set<String> = DemoData.isOn ? DemoData.expandedContainers : []
     /// The project (`ContainerProject.id`) whose «Parar» waits for a second click.
     var confirmingContainers: String? = DemoData.isOn ? DemoData.confirmingContainers : nil
+    /// The memory card's button that waits for a second click.
+    var confirmingMemory: MemoryConfirmation? = DemoData.isOn ? DemoData.confirmingMemory : nil
     /// The settings preview is driving the island, so closing it must not count as "the user saw the alerts".
     @ObservationIgnored var isPreview = false
     /// What the mini island shows while it is up; empty = hidden.

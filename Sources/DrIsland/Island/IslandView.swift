@@ -13,6 +13,7 @@ struct IslandView: View {
     let focusStore: FocusStore
     let managementStore: ManagementStore
     let containersStore: ContainersStore
+    let memoryStore: MemoryStore
     var openSettings: () -> Void
     /// Height of the screen this island is on: the columns never grow past half of it, they scroll instead.
     var screenHeight: CGFloat = 900
@@ -965,6 +966,7 @@ struct IslandView: View {
         case .briefing: return briefingActive
         case .timeline: return showTimeline
         case .containers: return cardOptions.containers  // stopped or empty, the card says so
+        case .memory: return cardOptions.memory
         }
     }
 
@@ -979,6 +981,7 @@ struct IslandView: View {
         case .timeline: return showTimeline
         case .music: return cardOptions.music
         case .containers: return cardOptions.containers
+        case .memory: return cardOptions.memory
         case .claude, .pullRequests, .briefing, .alerts: return true
         }
     }
@@ -1031,6 +1034,7 @@ struct IslandView: View {
         case .timeline: return card(TimelineBlock.contentHeight(m))
         case .containers:
             return card(ContainersBlock.contentHeight(containersStore, expanded: state.expandedContainers, metrics: m))
+        case .memory: return card(MemoryBlock.contentHeight(memoryStore, metrics: m))
         }
     }
 
@@ -2262,6 +2266,7 @@ struct IslandView: View {
             BriefingBlock(entries: briefingEntries, since: Date(timeIntervalSince1970: briefingSince), dismiss: { Briefing.dismiss() })
         case .timeline: TimelineBlock(counts: todayCounts, showBriefing: { Briefing.activate() }, openDetails: { SettingsPage.openActivity(today: true) })
         case .containers: ContainersBlock(store: containersStore, state: state)
+        case .memory: MemoryBlock(store: memoryStore, state: state)
         }
     }
 

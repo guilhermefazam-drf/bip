@@ -19,6 +19,7 @@ Este índice organiza as regras de negócio, os comportamentos e as limitações
 | Música e controlos de reprodução | [Música](./features/music.md) |
 | Temporizador Pomodoro | [Temporizador de foco](./features/focus-timer.md) |
 | Containers do Docker por projeto, com arrancar, parar e reiniciar | [Containers](./features/containers.md) |
+| Apps que mais pesam no Mac, com pausar e fechar | [Memória](./features/memory.md) |
 | Atalhos de apps e pastas de projeto | [Atalhos de desenvolvimento](./features/shortcuts.md) |
 | Canais, regras, histórico e sincronização de avisos | [Avisos e alertas](./features/alerts.md) |
 | Briefing diário e atividade ao longo do dia | [Resumo do dia e gráfico de eventos](./features/daily-summary-and-timeline.md) |

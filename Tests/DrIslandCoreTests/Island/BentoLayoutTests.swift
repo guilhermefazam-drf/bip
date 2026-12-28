@@ -38,15 +38,15 @@ import Testing
     }
 
     @Test func listsKeepTheUsersColumnsMinusBlocksShownElsewhere() {
-        // twoColumns: [briefing, claude, focus, music, history, alerts] | [pullRequests, sprint, backlog, jira, containers, timeline]
+        // twoColumns: [briefing, claude, focus, music, history, alerts] | [pullRequests, sprint, backlog, jira, containers, memory, timeline]
         #expect(
             BentoLayout.listColumns(.twoColumns) == [
-                [.briefing, .history], [.pullRequests, .sprint, .backlog, .jira, .containers, .timeline],
+                [.briefing, .history], [.pullRequests, .sprint, .backlog, .jira, .containers, .memory, .timeline],
             ])
         // With three columns the alerts are a column card again, in the column the user put them.
         #expect(
             BentoLayout.listColumns(.threeColumns) == [
-                [.briefing, .history], [.pullRequests, .sprint, .backlog, .jira], [.containers, .timeline, .alerts],
+                [.briefing, .history], [.pullRequests, .sprint, .backlog, .jira], [.containers, .memory, .timeline, .alerts],
             ])
     }
 

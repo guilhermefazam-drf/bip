@@ -27,32 +27,19 @@ struct ContainerControls: View {
                     .font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.red))
                     .lineLimit(1).truncationMode(.tail)
                     .islandTip(error, reads: .nothing)
-                ContainerButton(symbol: "xmark", help: "Fechar o erro") { store.dismissError(target) }
+                RowIconButton(symbol: "xmark", help: "Fechar o erro") { store.dismissError(target) }
             }
         } else if isConfirming {
-            HStack(spacing: 2) {
-                Button {
-                    isConfirming = false
-                    store.perform(.stop, on: target)
-                } label: {
-                    Text("Parar \(stopsMany)?")
-                        .font(.system(size: CGFloat(metrics.metaSize), weight: .semibold))
-                        .foregroundStyle(Color(palette.red))
-                        .padding(.horizontal, 8)
-                        .frame(height: metrics.room(18))
-                        .background(Capsule().fill(Color(palette.red).opacity(0.18)))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .pointingHandCursor()
-                .accessibilityLabel("Confirmar: parar \(stopsMany) containers de \(name)")
-                ContainerButton(symbol: "xmark", help: "Cancelar") { isConfirming = false }
+            ConfirmPill(question: "Parar \(stopsMany)?", spoken: "parar \(stopsMany) containers de \(name)") {
+                isConfirming = false
+                store.perform(.stop, on: target)
+            } cancel: {
+                isConfirming = false
             }
-            .fixedSize()
         } else {
             HStack(spacing: 0) {
                 ForEach(actions, id: \.self) { action in
-                    ContainerButton(symbol: symbol(action), help: "\(action.title) \(name)") {
+                    RowIconButton(symbol: symbol(action), help: "\(action.title) \(name)") {
                         if action == .stop, stopsMany > 1 { isConfirming = true } else { store.perform(action, on: target) }
                     }
                 }

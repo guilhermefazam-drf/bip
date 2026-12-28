@@ -156,6 +156,7 @@ struct CardsPage: View {
         case .briefing: "O que mudou desde a última vez que viste a ilha. Só aparece quando há resumo."
         case .timeline: "Os eventos de hoje, hora a hora."
         case .containers: "Os containers do Docker por projeto, para arrancar, parar e reiniciar."
+        case .memory: "As apps que mais pesam no Mac, para pausar ou fechar."
         case .alerts: "No sino do cabeçalho."
         }
     }

@@ -54,6 +54,21 @@ import Testing
         #expect(try files(matching: #"\bProcess\(|launchedProcess|\bNSTask\b|posix_spawn|(?<![.\w])system\("#).subtracting(allowed).isEmpty)
     }
 
+    /// Pausing and closing other apps has one way in, which checks who it is about to signal and never forces.
+    @Test func signalsAreSentOnlyFromKnownFiles() throws {
+        let allowed: Set<String> = [
+            "DrIslandCore/Memory/ProcessControl.swift",  // pause, resume and close, never SIGKILL
+            "DrIslandCore/Memory/ProcessSignal.swift",  // the three it may send
+            "DrIslandCore/Containers/ContainersClient.swift",  // its own `docker` that did not answer in time
+        ]
+        #expect(try files(matching: #"\b(kill|killpg|pthread_kill)\(|\bSIG(STOP|KILL|TERM|CONT)\b"#).subtracting(allowed).isEmpty)
+        #expect(
+            try files(matching: #"\.(terminate|forceTerminate)\(\)"#).filter { $0.contains("Memory") } == [
+                "DrIsland/Features/Memory/MemoryStore.swift"
+            ])
+        #expect(try files(matching: "forceTerminate").isEmpty)
+    }
+
     @Test func onlyTheJiraClientTouchesItsSession() throws {
         #expect(
             try files(matching: #"session\.data\("#).subtracting(["DrIslandCore/Jira/Jira.swift", "DrIslandCore/Claude/UsageClient.swift"])

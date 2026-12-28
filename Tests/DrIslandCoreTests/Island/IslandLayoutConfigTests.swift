@@ -93,10 +93,11 @@ import Testing
     }
 
     /// A layout saved before the card existed gets it at the end of the first column.
-    @Test func aLayoutFromBeforeTheContainersCardGainsIt() {
+    @Test(arguments: [IslandBlock.containers, .memory])
+    func aLayoutFromBeforeACardGainsIt(block: IslandBlock) {
         let old = IslandLayoutConfig.decode(#"{"columns":[["claude"],["jira"]]}"#)
-        #expect(old.column(of: .containers) == 0)
-        #expect(!old.isHidden(.containers))
+        #expect(old.column(of: block) == 0)
+        #expect(!old.isHidden(block))
     }
 
     @Test func insertingWithinColumn() {

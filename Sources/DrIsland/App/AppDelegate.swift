@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let costStore = CostStore()
     private let focusStore = FocusStore()
     private let containersStore = ContainersStore()
+    private let memoryStore = MemoryStore()
     private let historySync = HistorySyncStore()
     private let activityMonitor = ActivityMonitor()
     private var island: IslandController?
@@ -36,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         setupStatusItem()
         let island = IslandController(
             store: store, prStore: prStore, jiraStore: jiraStore, musicStore: musicStore, costStore: costStore, focusStore: focusStore,
-            managementStore: managementStore, containersStore: containersStore
+            managementStore: managementStore, containersStore: containersStore, memoryStore: memoryStore
         ) { [weak self] in self?.openSettings() }
         island.start()
         self.island = island
@@ -113,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             musicStore.loadDemo()
             costStore.loadDemo()
             containersStore.loadDemo()
+            memoryStore.loadDemo()
             focusStore.start()
             return
         }
@@ -125,7 +127,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         costStore.start()
         focusStore.start()
         historySync.start()
+        memoryStore.start()
     }
+
+    /// Nothing stays paused without the card that can resume it.
+    func applicationWillTerminate(_ notification: Notification) { memoryStore.resumeAll() }
 
     /// An accessory app has no visible menu bar, but without an Edit menu the standard
     /// ⌘X/⌘C/⌘V/⌘A shortcuts never reach text fields (so pasting the Jira token would fail).
