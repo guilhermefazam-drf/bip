@@ -1,6 +1,11 @@
 import DrIslandCore
 import SwiftUI
 
+extension Notification.Name {
+    /// The official-value option was switched on or off.
+    static let claudeFallbackChanged = Notification.Name("claudeFallbackChanged")
+}
+
 /// «Claude» › «Avançado»: the value Claude Code gives its status line, as a stand-in while the usage reading fails.
 /// Turning it on changes a file of Claude Code, so it says what it will do and asks first.
 struct OfficialUsageSettings: View {
@@ -57,6 +62,7 @@ struct OfficialUsageSettings: View {
             try installer.install()
             enabled = true
             failure = nil
+            NotificationCenter.default.post(name: .claudeFallbackChanged, object: nil)
         } catch {
             fail(error)
         }
@@ -66,6 +72,7 @@ struct OfficialUsageSettings: View {
         do {
             let removal = try installer.uninstall()
             enabled = false
+            NotificationCenter.default.post(name: .claudeFallbackChanged, object: nil)
             failure =
                 removal == .restored
                 ? nil

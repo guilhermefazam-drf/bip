@@ -89,6 +89,9 @@ final class UsageStore {
         self.client = client
         self.officialFile = officialFile
         loadCache()
+        NotificationCenter.default.addObserver(forName: .claudeFallbackChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fallbackChanged() }
+        }
     }
 
     /// "até 14:32" while the API is limited and a retry time is known.
@@ -116,11 +119,9 @@ final class UsageStore {
                 var delay = await self.refresh()
                 // While the readings fail, the official value keeps arriving and ageing: look at it every minute,
                 // without asking the API any sooner.
-                while delay > 60, self.status != .ok, self.status != .loading, Settings.claudeOfficialFallback,
-                    !Task.isCancelled
-                {
+                while delay > 60, self.status != .ok, self.status != .loading, !Task.isCancelled {
                     await ActivityGate.shared.sleep(for: 60)
-                    await self.applyFallback()
+                    if Settings.claudeOfficialFallback { await self.applyFallback() }
                     delay -= 60
                 }
                 await ActivityGate.shared.sleep(for: delay)
@@ -134,6 +135,12 @@ final class UsageStore {
         guard !isRefreshing else { return }
         manualRequest = true
         start()
+    }
+
+    /// The option was switched: what stands in changes now, not at the next reading.
+    private func fallbackChanged() {
+        guard status != .ok, status != .loading else { return }
+        Task { await applyFallback() }
     }
 
     /// Returns how long to wait before the next refresh.
@@ -227,11 +234,13 @@ final class UsageStore {
     private func applyFallback() async {
         let official = Settings.claudeOfficialFallback ? OfficialUsage.load(from: officialFile) : nil
         let now = Date()
-        func value(_ window: UsageWindow?) -> UsageWindow? {
+        func value(_ window: UsageWindow?, last: Double?, resets: Date?) -> UsageWindow? {
             guard let official else { return nil }
-            return UsageFallback.official(window, receivedAt: official.receivedAt, lastRead: lastReal?.fetchedAt, now: now)
+            return UsageFallback.official(
+                window, receivedAt: official.receivedAt, lastRead: lastReal?.fetchedAt,
+                lastValue: last.map { UsageWindow(utilization: $0, resetsAt: resets) }, now: now)
         }
-        if let official, let window = value(official.session) {
+        if let official, let window = value(official.session, last: lastReal?.session, resets: lastReal?.sessionResetsAt) {
             sessionFraction = window.fraction
             sessionResetsAt = window.resetsAt
             sessionSource = .official(official.receivedAt)
@@ -240,7 +249,7 @@ final class UsageStore {
             if sessionSource.officialDate != nil { restoreSession() }
             await applyEstimate()
         }
-        if let official, let window = value(official.weekly) {
+        if let official, let window = value(official.weekly, last: lastReal?.weekly, resets: lastReal?.weeklyResetsAt) {
             weeklyFraction = window.fraction
             weeklyResetsAt = window.resetsAt
             weeklySource = .official(official.receivedAt)
@@ -250,13 +259,14 @@ final class UsageStore {
             weeklyResetsAt = lastReal?.weeklyResetsAt
             weeklySource = .api
         }
+        // Without a reading that ever worked, a stand-in that expired leaves nothing to show.
+        if lastReal == nil, sessionSource == .api, weeklySource == .api { hasValue = false }
     }
 
     private func restoreSession() {
         sessionFraction = min(max((lastReal?.session ?? 0) / 100, 0), 1)
         sessionResetsAt = lastReal?.sessionResetsAt
         sessionSource = .api
-        if lastReal == nil, weeklySource.officialDate == nil { hasValue = false }
     }
 
     // MARK: Local-log fallback

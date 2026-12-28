@@ -4,7 +4,7 @@ import Foundation
 /// tool: only the status line command changes, a copy is kept first, and anything unexpected leaves the file alone.
 public struct StatusLineInstaller: Sendable {
     public enum Failure: Error, Equatable {
-        case invalidJSON, unknownFormat, noPermission, changed, writeFailed
+        case invalidJSON, unknownFormat, noPermission, changed, writeFailed, brokenLink
 
         public var message: String {
             switch self {
@@ -13,6 +13,7 @@ public struct StatusLineInstaller: Sendable {
             case .noPermission: "Sem permissão para ler ou escrever o settings.json do Claude Code."
             case .changed: "O settings.json mudou a meio. Tenta outra vez."
             case .writeFailed: "Não foi possível escrever no disco. Nada foi alterado."
+            case .brokenLink: "O settings.json é uma ligação para um ficheiro que não existe. Nada foi alterado."
             }
         }
     }
@@ -50,6 +51,9 @@ public struct StatusLineInstaller: Sendable {
     }
 
     public func install() throws {
+        // Writing to a link with nothing behind it would replace the link with a file.
+        let isLink = (try? FileManager.default.destinationOfSymbolicLink(atPath: settings.path)) != nil
+        if isLink, !FileManager.default.fileExists(atPath: settings.path) { throw Failure.brokenLink }
         let target = settings.resolvingSymlinksInPath()
         let original = try read(target)
         let line = try statusLine(in: original ?? Data("{}".utf8))

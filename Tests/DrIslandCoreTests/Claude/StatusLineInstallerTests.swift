@@ -162,4 +162,27 @@ import Testing
             #expect(text(real) == file)
         }
     }
+
+    @Test func aLinkWithNothingBehindItIsLeftAsItIs() throws {
+        try withHome(nil) { installer in
+            let missing = installer.settings.deletingLastPathComponent().appendingPathComponent("gone/real.json")
+            try FileManager.default.createSymbolicLink(at: installer.settings, withDestinationURL: missing)
+            #expect(throws: StatusLineInstaller.Failure.brokenLink) { try installer.install() }
+            #expect((try? FileManager.default.destinationOfSymbolicLink(atPath: installer.settings.path)) == missing.path)
+        }
+    }
+
+    @Test func aWrapperEditedByHandIsNotWrappedAgain() throws {
+        try withHome(file) { installer in
+            try installer.install()
+            let before = text(installer.backupFile)
+            let edited = text(installer.settings).replacingOccurrences(of: "\\n}\"", with: "\\n}; echo extra\"")
+            #expect(edited != text(installer.settings))
+            try edited.write(to: installer.settings, atomically: true, encoding: .utf8)
+            #expect(try installer.uninstall() == .leftAlone)
+            #expect(throws: StatusLineInstaller.Failure.unknownFormat) { try installer.install() }
+            #expect(text(installer.settings) == edited)
+            #expect(text(installer.backupFile) == before)
+        }
+    }
 }

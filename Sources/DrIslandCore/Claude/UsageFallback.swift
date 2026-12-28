@@ -25,12 +25,20 @@ public enum UsageFallback {
     }
 
     /// The official value of a window, when it is recent, its window has not restarted and it is newer than the last
-    /// reading that worked.
-    public static func official(_ window: UsageWindow?, receivedAt: Date, lastRead: Date?, now: Date) -> UsageWindow? {
+    /// reading that worked. Nor below `lastValue` for the same window: an idle session saves its old numbers again, so
+    /// the time alone does not tell how old they are.
+    public static func official(
+        _ window: UsageWindow?, receivedAt: Date, lastRead: Date?, lastValue: UsageWindow? = nil, now: Date
+    ) -> UsageWindow? {
         guard let window, let resets = window.resetsAt, resets > now, now.timeIntervalSince(receivedAt) <= maximumAge,
             // A minute of slack for a clock that was just adjusted.
             receivedAt.timeIntervalSince(now) <= 60, lastRead.map({ receivedAt > $0 }) ?? true
         else { return nil }
+        if let lastValue, let before = lastValue.resetsAt, abs(before.timeIntervalSince(resets)) <= 60,
+            window.utilization < lastValue.utilization.rounded(.down)
+        {
+            return nil
+        }
         return window
     }
 }
