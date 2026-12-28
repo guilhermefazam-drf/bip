@@ -51,6 +51,8 @@ struct AboutPage: View {
                 "Só liga à Anthropic, ao GitHub, ao teu site do Jira e às capas do Spotify. Ao GitHub pergunta também, uma vez por dia, se há uma versão nova da app. A cópia de segurança, se a ligares, vai para o teu gist ou para o teu OneDrive."
             )
             bullet("O token do Jira fica no Keychain e nunca é copiado nem registado.")
+            bullet(
+                "Se ligares o valor oficial do Claude, a app muda a status line do Claude Code e guarda só as percentagens e as horas.")
         }
     }
 

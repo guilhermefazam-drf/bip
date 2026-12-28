@@ -670,11 +670,14 @@ struct IslandView: View {
                     color: Brand.color(forFraction: pace, amber: amber, red: red, palette: p))
             }
             let weekTip = store.weeklyResetsAt.map { "Semana reinicia em " + SprintInfo.remainingLabel($0.timeIntervalSince(now)) }
-            let tip = [statusMessage, showWeekly ? weekTip : nil].compactMap { $0 }.joined(separator: " · ")
+            // An official value says where it comes from in place of the reset time, which moves to the tooltip.
+            let official = store.sessionSource.officialDate.map { UsageFallback.label(receivedAt: $0, now: now) }
+            let tip = [statusMessage, official == nil ? nil : reset, showWeekly ? weekTip : nil].compactMap { $0 }
+                .joined(separator: " · ")
             return .init(
                 id: kpi.rawValue, title: "Claude", icon: "sparkle", source: .claude,
                 value: (store.isEstimate ? "≈" : "") + "\(Int((fraction * 100).rounded()))", unit: "%",
-                detail: store.hasValue ? reset : "sem leitura", gauge: .bar(fraction, colour), valueColor: colour,
+                detail: store.hasValue ? official ?? reset : "sem leitura", gauge: .bar(fraction, colour), valueColor: colour,
                 aside: showWeekly ? week : nil, tip: tip.isEmpty ? nil : tip)
         case .pullRequests:
             let hasPRs = !prStore.snapshot.authored.isEmpty || !prStore.snapshot.reviewRequested.isEmpty
@@ -1455,7 +1458,7 @@ struct IslandView: View {
     }
 
     private var ringOpacity: Double {
-        if store.status == .ok { return 1 }
+        if store.status == .ok || store.sessionSource.officialDate != nil { return 1 }
         return store.isEstimate ? 0.75 : 0.45
     }
 
@@ -2442,6 +2445,9 @@ struct IslandView: View {
 
     private var statusMessage: String? {
         if store.isRefreshing { return "A atualizar…" }
+        if let received = store.sessionSource.officialDate {
+            return "Claude Code: " + UsageFallback.label(receivedAt: received, now: Date())
+        }
         if store.isEstimate && store.status == .rateLimited { return "Estimado a partir dos logs locais · API limitada\(store.retryHint)" }
         if store.isEstimate { return "Estimado a partir dos logs locais" }
         switch store.status {

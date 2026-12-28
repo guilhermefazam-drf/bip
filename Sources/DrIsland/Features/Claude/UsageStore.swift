@@ -23,8 +23,11 @@ final class UsageStore {
     private(set) var status: Status = .loading
     /// True once we have any real reading (fresh or cached), so a failing refresh can keep showing it dimmed.
     private(set) var hasValue = false
-    /// True while the numbers come from the local-log estimate instead of the API.
-    private(set) var isEstimate = false
+    /// Where each window's number comes from; they are judged one by one.
+    private(set) var sessionSource: UsageSource = .api
+    private(set) var weeklySource: UsageSource = .api
+    /// True while the session number comes from the local-log estimate.
+    var isEstimate: Bool { sessionSource == .estimate }
     /// True while a request to the usage endpoint is in flight (shown in the island as "A atualizar…").
     private(set) var isRefreshing = false
     /// Bumped on every fresh reading from the API (even an unchanged one), so the island can play its update animation.
@@ -49,6 +52,10 @@ final class UsageStore {
         var fetchedAt: Date
     }
 
+    /// The last reading that worked: what comes back when a stand-in value expires, and what new readings compare with.
+    private var lastReal: Cache?
+    private let officialFile: URL
+
     private static let cacheKey = "usageCache"
     /// The usage endpoint rate-limits aggressively, so never hit it more often than this (also on "Atualizar agora").
     private static let minimumGap: TimeInterval = 20
@@ -61,10 +68,10 @@ final class UsageStore {
     var freshness: SourceFreshness {
         let failing: Bool
         switch status {
-        case .noCredentials, .unauthorized, .offline, .rateLimited: failing = !isEstimate
+        case .noCredentials, .unauthorized, .offline, .rateLimited: failing = sessionSource == .api
         case .loading, .ok: failing = false
         }
-        return SourceFreshness(name: "Claude", failing: failing, readAt: fetchedAt)
+        return SourceFreshness(name: "Claude", failing: failing, readAt: sessionSource.officialDate ?? fetchedAt)
     }
     private var lastAttempt: Date?
     /// After a 429, even a manual refresh must wait: the endpoint stays limited for a while.
@@ -78,8 +85,9 @@ final class UsageStore {
     private var manualRequest = false
     private static let manualDebounce: TimeInterval = 3
 
-    init(client: UsageClient = UsageClient()) {
+    init(client: UsageClient = UsageClient(), officialFile: URL = StatusLineInstaller().usageFile) {
         self.client = client
+        self.officialFile = officialFile
         loadCache()
     }
 
@@ -105,7 +113,16 @@ final class UsageStore {
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
-                let delay = await self.refresh()
+                var delay = await self.refresh()
+                // While the readings fail, the official value keeps arriving and ageing: look at it every minute,
+                // without asking the API any sooner.
+                while delay > 60, self.status != .ok, self.status != .loading, Settings.claudeOfficialFallback,
+                    !Task.isCancelled
+                {
+                    await ActivityGate.shared.sleep(for: 60)
+                    await self.applyFallback()
+                    delay -= 60
+                }
                 await ActivityGate.shared.sleep(for: delay)
             }
         }
@@ -130,6 +147,13 @@ final class UsageStore {
             updateTick += 1
             return 5
         }
+        // `DR_ISLAND_FAKE_USAGE_ERROR=429` previews the fallbacks without touching the network.
+        if ProcessInfo.processInfo.environment["DR_ISLAND_FAKE_USAGE_ERROR"] != nil {
+            status = .rateLimited
+            await applyFallback()
+            updateTick += 1
+            return 5
+        }
         let interval = Settings.claudeRefreshSeconds
         let manual = manualRequest
         manualRequest = false
@@ -145,7 +169,7 @@ final class UsageStore {
                 blockedUntil = nil
                 blockFromServer = false
             } else {
-                await applyEstimate()
+                await applyFallback()
                 return min(blocked.timeIntervalSinceNow, 60)
             }
         }
@@ -161,7 +185,6 @@ final class UsageStore {
             let usage = try await client.fetch()
             show(usage)
             save(usage)
-            isEstimate = false
             status = .ok
             calibrateInBackground(with: usage)
             failures = 0
@@ -182,19 +205,58 @@ final class UsageStore {
                 let wait = serverWait ?? min(300 * pow(2, Double(min(failures - 1, 2))), 900)
                 blockedUntil = Date().addingTimeInterval(wait)
                 blockFromServer = serverWait != nil
-                await applyEstimate()
+                await applyFallback()
                 return min(wait, 60)  // keeps the estimate fresh; the API itself stays blocked until `blockedUntil`
             default: status = .offline
             }
-            await applyEstimate()
+            await applyFallback()
             return backoff(base: interval)
         } catch {
             failures += 1
             ErrorLog.record("Claude", error: error)
             status = .offline
-            await applyEstimate()
+            await applyFallback()
             return backoff(base: interval)
         }
+    }
+
+    // MARK: Fallbacks
+
+    /// What stands in while the reading fails, window by window: a recent official value when the user turned that on,
+    /// otherwise the local estimate (session only) or the last reading.
+    private func applyFallback() async {
+        let official = Settings.claudeOfficialFallback ? OfficialUsage.load(from: officialFile) : nil
+        let now = Date()
+        func value(_ window: UsageWindow?) -> UsageWindow? {
+            guard let official else { return nil }
+            return UsageFallback.official(window, receivedAt: official.receivedAt, lastRead: lastReal?.fetchedAt, now: now)
+        }
+        if let official, let window = value(official.session) {
+            sessionFraction = window.fraction
+            sessionResetsAt = window.resetsAt
+            sessionSource = .official(official.receivedAt)
+            hasValue = true
+        } else {
+            if sessionSource.officialDate != nil { restoreSession() }
+            await applyEstimate()
+        }
+        if let official, let window = value(official.weekly) {
+            weeklyFraction = window.fraction
+            weeklyResetsAt = window.resetsAt
+            weeklySource = .official(official.receivedAt)
+            hasValue = true
+        } else if weeklySource.officialDate != nil {
+            weeklyFraction = lastReal?.weekly.map { min(max($0 / 100, 0), 1) }
+            weeklyResetsAt = lastReal?.weeklyResetsAt
+            weeklySource = .api
+        }
+    }
+
+    private func restoreSession() {
+        sessionFraction = min(max((lastReal?.session ?? 0) / 100, 0), 1)
+        sessionResetsAt = lastReal?.sessionResetsAt
+        sessionSource = .api
+        if lastReal == nil, weeklySource.officialDate == nil { hasValue = false }
     }
 
     // MARK: Local-log fallback
@@ -208,12 +270,12 @@ final class UsageStore {
             manualLimit: Settings.claudeManualLimit, calibratedLimit: Settings.usageCalibrationLimit)
         guard let fraction = estimate.fraction else { return }
         // An uncalibrated guess must not replace a recent real reading.
-        let realIsRecent = !isEstimate && hasValue && (fetchedAt.map { now.timeIntervalSince($0) < 30 * 60 } ?? false)
+        let realIsRecent = sessionSource == .api && hasValue && (fetchedAt.map { now.timeIntervalSince($0) < 30 * 60 } ?? false)
         if estimate.limitSource == .history && realIsRecent { return }
         sessionFraction = fraction
         sessionResetsAt = estimate.sessionResetsAt
         hasValue = true
-        isEstimate = true
+        sessionSource = .estimate
     }
 
     /// Learns how many local tokens equal 100% from a real reading, so later estimates match the plan's real limit.
@@ -243,13 +305,16 @@ final class UsageStore {
         // No active session window means nothing has been spent yet.
         sessionFraction = usage.session?.fraction ?? 0
         sessionResetsAt = usage.session?.resetsAt
-        if WeeklyReset.isEarly(previous: weeklyResetsAt, new: usage.weekly?.resetsAt) {
+        let previousWeekly = weeklySource == .api ? weeklyResetsAt : lastReal?.weeklyResetsAt
+        if WeeklyReset.isEarly(previous: previousWeekly, new: usage.weekly?.resetsAt) {
             weeklyEarlyResetAt = Date()
             UserDefaults.standard.set(weeklyEarlyResetAt, forKey: Self.earlyResetKey)
         }
         weeklyFraction = usage.weekly?.fraction
         weeklyResetsAt = usage.weekly?.resetsAt
         extras = usage.extras
+        sessionSource = .api
+        weeklySource = .api
         hasValue = true
     }
 
@@ -260,7 +325,10 @@ final class UsageStore {
     /// The first reading after launch and estimates from the local logs only seed the comparison.
     private func detectNewSession(in usage: Usage) {
         guard hasValue, !isEstimate, Self.fakeFraction() == nil, let start = usage.session?.resetsAt else { return }
-        if let previous = sessionResetsAt, start.timeIntervalSince(previous) <= 10 * 60 { return }
+        // A stand-in value may have been on screen: what counts is the change since the last real reading.
+        if sessionSource != .api, lastReal == nil { return }
+        let previous = sessionSource == .api ? sessionResetsAt : lastReal?.sessionResetsAt
+        if let previous, start.timeIntervalSince(previous) <= 10 * 60 { return }
         newSessionTick += 1
         onNewSession?()
     }
@@ -290,6 +358,7 @@ final class UsageStore {
         let cache = Cache(
             session: usage.session?.utilization ?? 0, sessionResetsAt: usage.session?.resetsAt,
             weekly: usage.weekly?.utilization, weeklyResetsAt: usage.weekly?.resetsAt, fetchedAt: now)
+        lastReal = cache
         if let data = try? JSONEncoder().encode(cache) { UserDefaults.standard.set(data, forKey: Self.cacheKey) }
     }
 
@@ -298,6 +367,7 @@ final class UsageStore {
             let data = UserDefaults.standard.data(forKey: Self.cacheKey),
             let cache = try? JSONDecoder().decode(Cache.self, from: data)
         else { return }
+        lastReal = cache
         // A session window that already reset means the cached percentage no longer applies.
         let sessionExpired = cache.sessionResetsAt.map { $0 < Date() } ?? false
         sessionFraction = sessionExpired ? 0 : min(max(cache.session / 100, 0), 1)

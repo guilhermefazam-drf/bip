@@ -9,7 +9,7 @@ enum SyncedSettings {
         SettingsKey.githubGhPath, SettingsKey.containerRuntime,
         SettingsKey.disabledScreens, SettingsKey.islandPlacements, SettingsKey.targetScreen,
         SettingsKey.showOnAllScreens, SettingsKey.alertPeekAllScreens,
-        SettingsKey.notchWidthAdjust, SettingsKey.notchHeightAdjust, SettingsKey.usageCalibrationLimit,
+        SettingsKey.notchWidthAdjust, SettingsKey.notchHeightAdjust, SettingsKey.usageCalibrationLimit, SettingsKey.claudeOfficialFallback,
         SettingsKey.alertHistory, SettingsKey.historySyncMode, SettingsKey.historyClearedAt,
         SettingsKey.historyGistID, SettingsKey.historyGistLogin,
         SettingsKey.settingsSyncEnabled, SettingsKey.settingsChangedAt, SettingsKey.settingsSyncedOnce,

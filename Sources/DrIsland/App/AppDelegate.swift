@@ -127,6 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         // Sources stop reading while the screens sleep or the session is locked (`ActivityGate`).
         activityMonitor.start()
+        if Settings.claudeOfficialFallback { StatusLineInstaller().refreshScript() }
         store.start()
         prStore.start()
         jiraStore.start()
@@ -251,8 +252,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var lines: [String] = []
         if store.hasValue {
             let reset = store.sessionResetsAt.map { " · reinicia em \(RemainingTime.string(until: $0))" } ?? ""
-            lines.append("Sessão: \(percent(store.sessionFraction))\(reset)")
-            lines.append(store.weeklyFraction.map { "Semana: \(percent($0))" } ?? "Semana: —")
+            func origin(_ source: UsageSource) -> String {
+                source.officialDate.map { " · " + UsageFallback.label(receivedAt: $0, now: Date()) } ?? ""
+            }
+            lines.append("Sessão: \(percent(store.sessionFraction))\(reset)\(origin(store.sessionSource))")
+            // The "≈" is the session's: the week is never estimated.
+            lines.append(
+                store.weeklyFraction.map { "Semana: \(Int(($0 * 100).rounded()))%\(origin(store.weeklySource))" } ?? "Semana: —")
         } else {
             lines += ["Sessão: sem dados", "Semana: —"]
         }

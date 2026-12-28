@@ -33,6 +33,7 @@ enum Settings {
             SettingsKey.githubRefreshSeconds: 120.0,
             SettingsKey.githubLimit: ListLimit.standard,
             SettingsKey.claudeLocalFallback: true,
+            SettingsKey.claudeOfficialFallback: false,
             SettingsKey.claudeManualLimit: 0.0,
             SettingsKey.animSpeed: Settings.defaultAnimSpeed,
             SettingsKey.animBounce: Settings.defaultAnimBounce,
@@ -167,6 +168,7 @@ enum Settings {
             includeMentions: d.bool(forKey: SettingsKey.alertComments))
     }
     static var claudeLocalFallback: Bool { UserDefaults.standard.bool(forKey: SettingsKey.claudeLocalFallback) }
+    static var claudeOfficialFallback: Bool { UserDefaults.standard.bool(forKey: SettingsKey.claudeOfficialFallback) }
     static var claudeManualLimit: Double? {
         let value = UserDefaults.standard.double(forKey: SettingsKey.claudeManualLimit)
         return value > 0 ? value : nil
