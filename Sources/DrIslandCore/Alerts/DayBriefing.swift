@@ -42,6 +42,29 @@ public enum DayBriefing {
         entries.filter { $0.date > since }.sorted { $0.date > $1.date }
     }
 
+    /// What the briefing lists: each PR or task noticed since then once, with its latest state, newest first. What counts
+    /// as new is when the app noticed it (`date`): something that happened before the last look but was only read after
+    /// it has not been seen. The order, and which state is the latest, go by when it happened.
+    public static func digest(_ entries: [AlertEntry], since: Date) -> [AlertEntry] {
+        var seen = Set<String>()
+        return self.entries(entries, since: since)
+            .enumerated().sorted { ($1.element.happenedAt, $0.offset) < ($0.element.happenedAt, $1.offset) }.map(\.element)
+            .filter { seen.insert($0.prID).inserted }
+    }
+
+    /// When an entry happened: "09:05" today, "ontem 16:56", or with the day for older ones.
+    public static func caption(_ entry: AlertEntry, now: Date, calendar: Calendar = .current) -> String {
+        let date = entry.happenedAt
+        var style = Date.FormatStyle(locale: Locale(identifier: "pt_PT"), calendar: calendar, timeZone: calendar.timeZone)
+        let time = date.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        if calendar.isDate(date, inSameDayAs: now) { return time }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return "ontem \(time)"
+        }
+        style = style.day().month(.abbreviated)
+        return "\(date.formatted(style)) \(time)"
+    }
+
     /// "3 PRs · 2 Jira": how many entries each source has, biggest first; empty when there are none.
     public static func summary(_ entries: [AlertEntry]) -> String {
         let counts = AlertEntry.Source.allCases.map { source in (source, entries.filter { $0.source == source }.count) }
@@ -62,10 +85,12 @@ public enum DayBriefing {
         return !refreshes.isEmpty && refreshes.allSatisfy { $0 >= dayStart }
     }
 
-    /// Where the daily briefing counts from: the previous day's briefing, so each one lists what changed since the
-    /// other day (and back to the last workday after a weekend); the last 24 hours when there was none.
-    public static func dailySince(lastShown: Date?, now: Date) -> Date {
-        lastShown ?? now.addingTimeInterval(-86_400)
+    /// Where the daily briefing counts from: the last time the island was seen, or the previous briefing if that is later,
+    /// so it never repeats what was already on screen; the last 24 hours when there was neither. A look this morning
+    /// counts only up to the day's start: the first readings were still arriving, and the briefing is what announces them.
+    public static func dailySince(lastShown: Date?, lastSeen: Date?, now: Date, calendar: Calendar = .current) -> Date {
+        let dayStart = calendar.date(bySettingHour: autoFromHour, minute: 0, second: 0, of: now) ?? now
+        return [lastShown, lastSeen.map { min($0, dayStart) }].compactMap { $0 }.max() ?? now.addingTimeInterval(-86_400)
     }
 
     /// Where the «resumo» button counts from: the whole of today, and further back when the island has not been seen

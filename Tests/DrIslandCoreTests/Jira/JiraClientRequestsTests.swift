@@ -73,6 +73,23 @@ final class JiraStubProtocol: URLProtocol, @unchecked Sendable {
         #expect(asked == ["2", "2", "50", "50"])
     }
 
+    @Test func activityReadsOnlyWhatEachChangeNeeds() async throws {
+        let jira = client()
+        JiraStubProtocol.routes = [
+            ("issue/A-1/comment", 200, #"{"comments":[{"created":"2026-12-25T11:17:15.584+0000","author":{"displayName":"Ana"}}]}"#),
+            ("issue/A-2?", 200, #"{"fields":{"creator":{"displayName":"Ana"}},"changelog":{"histories":[]}}"#),
+            ("issue/A-3?", 500, "{}"),
+        ]
+        func change(_ key: String, _ kind: PRChange.Kind) -> PRChange { PRChange(prID: "jira-" + key, ref: key, title: "", kind: kind) }
+        let changes = [change("A-1", .jiraComment), change("A-2", .jiraStatus), change("A-3", .jiraNew)]
+        let read = await jira.fetchActivity(config, for: changes)
+        #expect(read.activity["A-1"]?.comments.map(\.author) == ["Ana"])
+        #expect(read.activity["A-2"]?.creator == "Ana")
+        #expect(read.failed == ["A-3"])
+        #expect(JiraStubProtocol.requests.count == 3)
+        #expect(JiraStubProtocol.requests.allSatisfy { ($0.httpMethod ?? "GET") == "GET" && $0.httpBody == nil })
+    }
+
     @Test func incompleteConfigNeverReachesTheNetwork() async {
         let jira = client()
         await #expect(throws: JiraError.notConfigured) {

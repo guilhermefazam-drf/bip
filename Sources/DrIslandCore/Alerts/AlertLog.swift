@@ -20,14 +20,24 @@ public struct AlertEntry: Codable, Equatable, Identifiable, Sendable {
     public let ref: String
     /// The text the alert showed ("CI falhou: repo#12"), frozen at the time.
     public let message: String
+    /// When it really happened, if the source said so; `date` is when the app noticed it. `nil` when unknown or stored
+    /// by an older version.
+    public let occurredAt: Date?
 
-    public init(id: UUID = UUID(), date: Date, kind: PRChange.Kind, prID: String, ref: String, message: String) {
+    public init(
+        id: UUID = UUID(), date: Date, kind: PRChange.Kind, prID: String, ref: String, message: String, occurredAt: Date? = nil
+    ) {
         self.id = id; self.date = date; self.kind = kind; self.prID = prID; self.ref = ref; self.message = message
+        self.occurredAt = occurredAt
     }
 
     public init(_ change: PRChange, date: Date) {
-        self.init(date: date, kind: change.kind, prID: change.prID, ref: change.ref, message: change.message)
+        self.init(
+            date: date, kind: change.kind, prID: change.prID, ref: change.ref, message: change.message, occurredAt: change.occurredAt)
     }
+
+    /// When it happened, as far as the app knows.
+    public var happenedAt: Date { occurredAt ?? date }
 
     /// The message with its origin in front. Entries saved before the origin existed get it added here.
     public var displayMessage: String {

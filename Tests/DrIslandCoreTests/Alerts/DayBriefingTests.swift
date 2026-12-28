@@ -60,9 +60,26 @@ import Testing
     }
 
     @Test func dailyWindowStartsAtThePreviousDaysBriefing() {
-        #expect(DayBriefing.dailySince(lastShown: date(20, 9, 15), now: date(21, 9)) == date(20, 9, 15))
-        // Never shown: the last 24 hours.
-        #expect(DayBriefing.dailySince(lastShown: nil, now: date(21, 9)) == date(20, 9))
+        // Never looked at since: everything after the previous briefing.
+        #expect(since(shown: date(20, 9, 15), seen: nil) == date(20, 9, 15))
+        #expect(since(shown: date(20, 9, 15), seen: date(19, 18)) == date(20, 9, 15))
+        // Never shown nor seen: the last 24 hours.
+        #expect(since(shown: nil, seen: nil) == date(20, 9))
+    }
+
+    @Test func dailyWindowSkipsWhatWasAlreadySeen() {
+        // Yesterday's work was on the island until 18:30: today only what came after that is news.
+        #expect(since(shown: date(20, 9, 15), seen: date(20, 18, 30)) == date(20, 18, 30))
+        #expect(since(shown: nil, seen: date(20, 18, 30)) == date(20, 18, 30))
+    }
+
+    @Test func aLookThisMorningDoesNotHideTheFirstReadings() {
+        // The island was opened at 08:59, while the day's first readings were still arriving: they stay in.
+        #expect(since(shown: date(20, 9, 15), seen: date(21, 8, 59)) == date(21, 5))
+    }
+
+    private func since(shown: Date?, seen: Date?) -> Date {
+        DayBriefing.dailySince(lastShown: shown, lastSeen: seen, now: date(21, 9), calendar: calendar)
     }
 
     @Test func sinceLabelNamesTodayYesterdayAndOlder() {

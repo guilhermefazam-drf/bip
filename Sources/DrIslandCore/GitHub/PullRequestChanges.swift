@@ -97,9 +97,11 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
     public let ref: String
     public let title: String
     public let kind: Kind
+    /// When it really happened, if the source said so (`JiraDiff.attributed`); `nil` = only known to be new in this reading.
+    public var occurredAt: Date?
 
-    public init(prID: String, ref: String, title: String, kind: Kind) {
-        self.prID = prID; self.ref = ref; self.title = title; self.kind = kind
+    public init(prID: String, ref: String, title: String, kind: Kind, occurredAt: Date? = nil) {
+        self.prID = prID; self.ref = ref; self.title = title; self.kind = kind; self.occurredAt = occurredAt
     }
 
     public var tone: Tone {

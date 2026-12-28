@@ -153,7 +153,7 @@ struct CardsPage: View {
         case .focus: "Temporizador de foco e pausas."
         case .history: "O pico de uso do Claude em cada dia."
         case .music: "O que está a tocar, com os botões de controlo."
-        case .briefing: "O que mudou desde o dia anterior. Só aparece quando há resumo."
+        case .briefing: "O que mudou desde a última vez que viste a ilha. Só aparece quando há resumo."
         case .timeline: "Os eventos de hoje, hora a hora."
         case .alerts: "No sino do cabeçalho."
         }

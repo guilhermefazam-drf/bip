@@ -29,14 +29,15 @@ enum Briefing {
         defaults.set(now.timeIntervalSince1970, forKey: SettingsKey.briefingLastSeen)
     }
 
-    /// The island closed after being open: what was in it has been seen. Held back while a briefing is waiting to be read.
+    /// The island closed after being open: what was in it has been seen, a briefing included (its block stays until «ok»
+    /// and keeps its own start, `since`). Not in the demo, which shares the preferences but shows made-up alerts.
     static func markSeen(now: Date = Date()) {
-        guard !isActive else { return }
+        guard !DemoData.isOn else { return }
         defaults.set(now.timeIntervalSince1970, forKey: SettingsKey.briefingLastSeen)
     }
 
     /// The daily briefing, called whenever a source finishes a reading (`refreshes`: the last completed reading of each).
-    /// On the first refresh of the day it lists what changed since the previous day's briefing and returns the summary
+    /// On the first refresh of the day it lists what changed since the island was last seen and returns the summary
     /// for the mini island ("3 PRs · 2 Jira"). The day is used up even when nothing changed, so a later reading,
     /// relaunch or wake never runs it again until tomorrow; except once: an empty one after a workday is left for the
     /// island's next reading (`DayBriefing.retriesEmpty`), in case the overnight changes were not in the log yet.
@@ -44,8 +45,8 @@ enum Briefing {
         guard defaults.bool(forKey: SettingsKey.briefingAuto),
             DayBriefing.isDailyDue(lastShown: lastShown, refreshes: refreshes, now: now)
         else { return nil }
-        let since = DayBriefing.dailySince(lastShown: lastShown, now: now)
-        let entries = DayBriefing.entries(AlertLog.decode(defaults.string(forKey: SettingsKey.alertHistory)), since: since)
+        let since = DayBriefing.dailySince(lastShown: lastShown, lastSeen: lastSeen, now: now)
+        let entries = DayBriefing.digest(AlertLog.decode(defaults.string(forKey: SettingsKey.alertHistory)), since: since)
         if entries.isEmpty, DayBriefing.retriesEmpty(lastRetry: date(SettingsKey.briefingEmptyRetry), now: now) {
             defaults.set(now.timeIntervalSince1970, forKey: SettingsKey.briefingEmptyRetry)
             return nil

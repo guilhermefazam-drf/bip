@@ -944,7 +944,7 @@ struct IslandView: View {
     }
     private var briefingEntries: [AlertEntry] {
         cache.briefing.value(for: .init(json: historyJSON, since: briefingSince)) {
-            DayBriefing.entries(alertHistory, since: Date(timeIntervalSince1970: $0.since))
+            DayBriefing.digest(alertHistory, since: Date(timeIntervalSince1970: $0.since))
         }
     }
 

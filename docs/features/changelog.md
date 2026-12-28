@@ -4,6 +4,10 @@
 
 ## Por lançar
 
+- Corrigido: o resumo do dia repetia o dia de trabalho anterior; agora conta desde a última vez que viste a ilha.
+- O resumo do dia mostra uma linha por PR ou task, com o estado mais recente, e diz o dia e a hora da mudança.
+- Corrigido: as tuas próprias ações no Jira (mudar o estado, pôr a task em teu nome ou como aprovador) avisavam como novidade. Num ticket com muitos comentários, um comentário teu também podia avisar.
+
 ## v1.4.0 (24/dez/2026)
 
 - [Ilha arrastável](./draggable-island.md) para qualquer borda do ecrã, com a posição guardada por ecrã: barrinha em cima e em baixo, coluna nas laterais.

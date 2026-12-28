@@ -2,13 +2,7 @@ import AppKit
 import DrIslandCore
 import SwiftUI
 
-func clock(_ date: Date) -> String {
-    let f = DateFormatter()
-    f.dateFormat = "HH:mm"
-    return f.string(from: date)
-}
-
-/// «O que mudou desde…»: the entries newer than the last look, with a count per source and a button to dismiss it.
+/// «O que mudou desde…»: the PRs and tasks that changed since the last look, one row each, with a count per source and a button to dismiss it.
 struct BriefingBlock: View {
     let entries: [AlertEntry]
     let since: Date
@@ -39,7 +33,7 @@ struct BriefingBlock: View {
             .font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.textSecondary)).lineLimit(1)
             .frame(height: Self.summaryHeight(metrics), alignment: .leading)
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(shown) { EntryRow(entry: $0, caption: clock($0.date)) }
+                ForEach(shown) { EntryRow(entry: $0, caption: DayBriefing.caption($0, now: Date())) }
             }
         }
         .frame(height: Self.contentHeight(rows: shown.count, metrics: metrics), alignment: .top)

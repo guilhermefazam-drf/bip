@@ -69,6 +69,11 @@ final class JiraStore {
     /// When each baseline was read, if that reading was cut at the user's limit (`JiraDiff.changes`).
     private var baselineCutAt = UserDefaults.standard.object(forKey: JiraStore.baselineCutKey) as? Date
     private var approvalsCutAt = UserDefaults.standard.object(forKey: JiraStore.approvalsCutKey) as? Date
+    private static let baselineReadKey = "jiraBaselineReadAt"
+    private static let approvalsReadKey = "jiraApprovalsBaselineReadAt"
+    /// When each baseline was read, to tell what happened since (`JiraDiff.attributed`).
+    private var baselineReadAt = UserDefaults.standard.object(forKey: JiraStore.baselineReadKey) as? Date
+    private var approvalsReadAt = UserDefaults.standard.object(forKey: JiraStore.approvalsReadKey) as? Date
     private var observer: NSObjectProtocol?
 
     init() {
@@ -144,6 +149,19 @@ final class JiraStore {
         }
     }
 
+    /// Reports a reading's changes without the ones the user made in Jira, which are no news to them. Costs a request or
+    /// two per changed task, so only for the alerts that are on; a task that cannot be read is announced as it is.
+    private func announce(_ changes: [PRChange], config: JiraConfig, since: Date?) async {
+        let wanted = changes.filter { Settings.allows($0.kind) }
+        guard !wanted.isEmpty else { return }
+        let read = await client.fetchActivity(config, for: wanted)
+        if !read.failed.isEmpty {
+            ErrorLog.record("Jira", "Autor das alterações: sem resposta para \(read.failed.joined(separator: ", "))")
+        }
+        let news = JiraDiff.attributed(wanted, activity: read.activity, me: myName, since: since)
+        if !news.isEmpty { onAlert?(news) }
+    }
+
     /// Independent of the main reading: a bad approver JQL must not hide the user's own tasks.
     private func refreshApprovals(_ config: JiraConfig) async {
         guard Settings.jiraApproverEnabled else {
@@ -167,9 +185,12 @@ final class JiraStore {
             if let data = try? JSONEncoder().encode(approvalsBaseline) {
                 UserDefaults.standard.set(data, forKey: Self.approvalsBaselineKey)
             }
-            if !changes.isEmpty { onAlert?(changes) }
+            let previousRead = approvalsReadAt
+            approvalsReadAt = started
+            UserDefaults.standard.set(started, forKey: Self.approvalsReadKey)
             approvals = fresh
             approvalsFailed = false
+            await announce(changes, config: config, since: previousRead)
         } catch {
             approvalsFailed = true  // keep the last good list
             ErrorLog.record("Jira", "Aprovações: \(error)")
@@ -261,8 +282,11 @@ final class JiraStore {
             baseline = JiraDiff.fingerprints(of: fresh, me: myName, keeping: baselineCutAt == nil ? nil : baseline)
             UserDefaults.standard.set(baselineCutAt, forKey: Self.baselineCutKey)
             if let data = try? JSONEncoder().encode(baseline) { UserDefaults.standard.set(data, forKey: Self.baselineKey) }
-            if !changes.isEmpty { onAlert?(changes) }
+            let previousRead = baselineReadAt
+            baselineReadAt = started
+            UserDefaults.standard.set(started, forKey: Self.baselineReadKey)
             tasks = fresh
+            await announce(changes, config: config, since: previousRead)
             await refreshApprovals(config)
             await refreshSprint(config)
             await refreshSprintTasks(config)

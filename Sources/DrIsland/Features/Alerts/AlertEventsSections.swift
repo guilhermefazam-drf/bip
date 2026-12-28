@@ -26,7 +26,7 @@ struct AlertEventsSections: View {
             ToggleRow("PRs que saem da lista", detail: "Fechados sem merge, ou um review que deixa de ser pedido.", isOn: $onClose)
             ToggleRow("Mudanças no Jira", detail: "Tasks novas, estados, comentários e aprovadores.", isOn: $jira)
             ToggleRow("Sessão nova do Claude", isOn: $newSession)
-            ToggleRow("Resumo do dia", detail: "Na primeira leitura do dia, o que mudou desde o anterior.", isOn: $briefingAuto)
+            ToggleRow("Resumo do dia", detail: "De manhã, o que mudou desde que viste a ilha.", isOn: $briefingAuto)
         } header: {
             Text("O que avisar")
         }
