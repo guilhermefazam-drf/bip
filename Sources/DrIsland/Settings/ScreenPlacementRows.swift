@@ -24,7 +24,7 @@ struct ScreenPlacementRows: View {
             }
         }
         Text(
-            "Arrasta a ilha para a mudar de sítio: em cima, em baixo ou numa lateral. No notch, carrega em ⌘ enquanto a arrastas (sem ⌘ ela abre ao passar o rato)."
+            "Arrasta a ilha para a mudar de sítio: em cima, em baixo ou numa lateral. Carrega em ⌘ enquanto a arrastas (sem ⌘ ela abre ao passar o rato)."
         )
         .font(.caption).foregroundStyle(.secondary)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in

@@ -43,12 +43,8 @@ final class IslandInstance {
     /// The morning briefing opened the island and holds it until it is read, dismissed or 30 s pass.
     private var briefingPinned = false
     private var briefingWork: DispatchWorkItem?
-    /// Away from the notch the island opens only once the pointer rests on it, so a drag does not open it halfway.
-    private var hoverWork: DispatchWorkItem?
-    private var restingHover = RestingHover(delay: IslandInstance.hoverDelay)
     private var hoverIntent = HoverIntent()
     private var openWork: DispatchWorkItem?
-    private static let hoverDelay: TimeInterval = 0.4
     private var isDragging = false
     /// The last drag reading and when it came, for the liquid stretch (`LiquidDrag`).
     private var lastDragDelta = CGVector.zero
@@ -492,9 +488,10 @@ final class IslandInstance {
             dx: -4, dy: -4)
     }
 
-    /// The closed pill or bar while it can be dragged; around the notch only with ⌘ held (it opens on hover).
+    /// The closed pill, bar or notch while it can be dragged (`IslandPlacement.canDrag`).
     private var dragRect: CGRect? {
-        guard IslandPlacement.canDrag(inNotch: metrics.hasNotch, commandHeld: NSEvent.modifierFlags.contains(.command)), !state.expanded,
+        let commandHeld = NSEvent.modifierFlags.contains(.command)
+        guard IslandPlacement.canDrag(commandHeld: commandHeld, opensOnHover: Settings.expandOnHover), !state.expanded,
             !previewing, !hiddenForFullscreen, panel != nil, flight == nil
         else { return nil }
         if let placement { return placement.barRect(screen: screenFrame, visible: visibleFrame, barHeight: metrics.height) }
@@ -520,45 +517,18 @@ final class IslandInstance {
             } else {
                 scheduleCollapse()
             }
-        } else if hotRect.contains(point) {
-            switch IslandPlacement.hoverOpen(inNotch: metrics.hasNotch, commandHeld: NSEvent.modifierFlags.contains(.command)) {
-            case .afterDelay: follow(hoverIntent.pointer(inside: true, delay: Settings.openDelay))
-            case .afterRest: scheduleHoverOpen()
-            case .never: cancelHoverOpen()
-            }
+        } else if hotRect.contains(point), !NSEvent.modifierFlags.contains(.command) {
+            follow(hoverIntent.pointer(inside: true, delay: Settings.openDelay))
         } else {
             cancelHoverOpen()
         }
     }
 
-    /// Every movement over the bar restarts the wait: it opens `hoverDelay` after the pointer stops, not after it entered.
-    private func scheduleHoverOpen() {
-        restingHover.moved(at: Date())
-        hoverWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.hoverWork = nil
-                // A button held down is the start of a drag, not a hover.
-                guard self.restingHover.isResting(at: Date()), !self.isDragging, self.flight == nil, NSEvent.pressedMouseButtons == 0,
-                    self.hotRect.contains(NSEvent.mouseLocation)
-                else { return }
-                self.restingHover.reset()
-                self.openFromHover()
-            }
-        }
-        hoverWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.hoverDelay, execute: work)
-    }
-
     private func cancelHoverOpen() {
-        restingHover.reset()
-        hoverWork?.cancel()
-        hoverWork = nil
         follow(hoverIntent.pointer(inside: false, delay: 0))
     }
 
-    /// The notch: react to the pointer at once and open a moment later, if it is still there.
+    /// React to the pointer at once and open a moment later, if it is still there.
     private func follow(_ step: HoverIntent.Step) {
         switch step {
         case .nothing: break
@@ -574,8 +544,10 @@ final class IslandInstance {
             let work = DispatchWorkItem { [weak self] in
                 MainActor.assumeIsolated {
                     guard let self else { return }
-                    // ⌘ pressed or the pointer gone without a movement to say so: nothing to open.
-                    guard !NSEvent.modifierFlags.contains(.command), self.hotRect.contains(NSEvent.mouseLocation) else {
+                    // ⌘ or a button pressed (a drag), or the pointer gone without a movement to say so: nothing to open.
+                    guard !NSEvent.modifierFlags.contains(.command), NSEvent.pressedMouseButtons == 0,
+                        self.hotRect.contains(NSEvent.mouseLocation)
+                    else {
                         self.cancelHoverOpen()
                         return
                     }

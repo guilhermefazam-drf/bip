@@ -4,6 +4,7 @@
 
 ## Por lançar
 
+- [Ilha arrastável](./draggable-island.md): a ilha abre da mesma forma em todos os ecrãs (sem notch deixa de esperar 0,4 s com o rato parado e passa a seguir a «Espera antes de abrir»); para a arrastar é agora preciso **⌘** em qualquer ecrã.
 - [Música](./music.md): no notch, a onda e o botão deixam de tapar os menus; fica uma aurora por baixo enquanto toca. Sem notch nada muda.
 - [Música](./music.md): nova opção Definições → Aparência → «Aurora com música», para não mostrar a aurora.
 - [Gestão](./sprint-management.md): saem os dois pontos ao fundo da ilha; muda-se de página pelo ícone do gráfico ou a deslizar.

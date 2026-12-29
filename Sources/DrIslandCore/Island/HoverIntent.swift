@@ -1,8 +1,8 @@
 import Foundation
 
-/// What to do as the pointer comes over the closed notch or leaves it: show it was noticed and open a moment later, so
+/// What to do as the pointer comes over the closed island or leaves it: show it was noticed and open a moment later, so
 /// crossing it on the way to a menu does not open the island. The wait counts from arriving; moving inside does not
-/// restart it (unlike `RestingHover`, for the island off the notch).
+/// restart it.
 public struct HoverIntent: Sendable {
     public enum Step: Equatable, Sendable {
         case nothing

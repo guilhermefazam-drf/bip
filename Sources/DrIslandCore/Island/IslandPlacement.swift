@@ -163,19 +163,10 @@ public struct IslandPlacement: Codable, Equatable, Sendable {
         override ?? stored
     }
 
-    /// The island around the notch opens as soon as the pointer reaches it, so it only comes out with ⌘ held;
-    /// anywhere else it is dragged directly.
-    public static func canDrag(inNotch: Bool, commandHeld: Bool) -> Bool {
-        !inNotch || commandHeld
-    }
-
-    public enum HoverOpen: Equatable, Sendable { case afterDelay, afterRest, never }
-
-    /// When hovering opens the island: after a short wait around the notch (`HoverIntent`), not at all there while ⌘ is held (a
-    /// drag is about to start), and elsewhere once the pointer rests on it, so a drag does not open it halfway.
-    public static func hoverOpen(inNotch: Bool, commandHeld: Bool) -> HoverOpen {
-        guard inNotch else { return .afterRest }
-        return commandHeld ? .never : .afterDelay
+    /// The island opens on hover, so while that is on it only comes out with ⌘ held (which keeps it closed); with it off
+    /// it is dragged, or clicked open, directly.
+    public static func canDrag(commandHeld: Bool, opensOnHover: Bool) -> Bool {
+        commandHeld || !opensOnHover
     }
 
     public static func isDrag(from start: CGPoint, to end: CGPoint) -> Bool {

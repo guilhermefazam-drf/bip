@@ -69,16 +69,11 @@ import Testing
         // Without a notch the same drop stays at the top.
         #expect(IslandPlacement.snap(dropCentre: CGPoint(x: 900, y: 890), screen: screen, visible: visible, notch: nil)?.edge == .top)
     }
-    @Test func notchIslandDragsOnlyWithCommand() {
-        #expect(!IslandPlacement.canDrag(inNotch: true, commandHeld: false))
-        #expect(IslandPlacement.canDrag(inNotch: true, commandHeld: true))
-        #expect(IslandPlacement.canDrag(inNotch: false, commandHeld: false))
-    }
-    @Test func notchIslandOpensOnHoverAfterTheWait() {
-        #expect(IslandPlacement.hoverOpen(inNotch: true, commandHeld: false) == .afterDelay)
-        #expect(IslandPlacement.hoverOpen(inNotch: true, commandHeld: true) == .never)  // ⌘ held: about to drag it out
-        #expect(IslandPlacement.hoverOpen(inNotch: false, commandHeld: false) == .afterRest)
-        #expect(IslandPlacement.hoverOpen(inNotch: false, commandHeld: true) == .afterRest)
+    @Test func dragNeedsCommandWhileHoverOpensTheIsland() {
+        #expect(!IslandPlacement.canDrag(commandHeld: false, opensOnHover: true))
+        #expect(IslandPlacement.canDrag(commandHeld: true, opensOnHover: true))
+        // With hover off nothing competes with the drag, and a plain click has to open the island.
+        #expect(IslandPlacement.canDrag(commandHeld: false, opensOnHover: false))
     }
     @Test func smallMovesAreClicks() {
         #expect(!IslandPlacement.isDrag(from: .zero, to: CGPoint(x: 3, y: 2)))
@@ -167,17 +162,6 @@ import Testing
         #expect(area.maxX == CGFloat(44 + 12 + 400))
         #expect(abs(area.midY - 500) < 0.001)
         #expect(area.height == 300)
-    }
-    @Test func hoverWaitsForThePointerToRest() {
-        var hover = RestingHover(delay: 0.4)
-        let t0 = Date(timeIntervalSinceReferenceDate: 0)
-        hover.moved(at: t0)
-        hover.moved(at: t0.addingTimeInterval(0.3))
-        hover.moved(at: t0.addingTimeInterval(0.6))
-        #expect(!hover.isResting(at: t0.addingTimeInterval(0.7)))  // 1 s after entering, but it kept moving
-        #expect(hover.isResting(at: t0.addingTimeInterval(1.0)))
-        hover.reset()
-        #expect(!hover.isResting(at: t0.addingTimeInterval(5)))
     }
     @Test func notchIslandIgnoresVisibleFrameChanges() {
         let dockMoved = CGRect(x: 0, y: 90, width: 1440, height: 785)
