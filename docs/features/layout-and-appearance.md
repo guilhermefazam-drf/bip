@@ -76,7 +76,7 @@
 
 **Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): numa mini ilha mais larga (450 pt), lado a lado, o logótipo e o nome do BIP e «by» com o logótipo da Doutor Finanças, parado. O movimento é o do preloader da Doutor Finanças, agora conduzido pelo logótipo do BIP (um balão com um batimento, `BubbleShape` e `PulseShape`): aparece ao centro, desliza para a esquerda e de trás dele sai o resto; volta tudo a esconder-se atrás dele e, já sozinho, redesenha o batimento, faz o «bip» e encolhe.
 
-No batimento final toca um «bip-bip» curto de monitor de hospital (`BipTone`, gerado pela app; uma vez por arranque, mesmo com vários ecrãs). Desliga-se em Geral → «Bip no arranque» (ligado por omissão) e não toca nas horas de silêncio.
+No batimento final pode tocar um «bip-bip» curto de monitor de hospital (`BipTone`, gerado pela app; uma vez por arranque, mesmo com vários ecrãs). Liga-se em Geral → «Bip no arranque» (desligado por omissão) e não toca nas horas de silêncio.
 
 Com «Reduzir movimento», os logótipos só aparecem em fade (o «bip» toca na mesma). Quando e onde o splash toca está em [Avisos e alertas](./alerts.md).
 

@@ -4,7 +4,7 @@
 
 ## Por lançar
 
-- «Bip» no arranque, com interruptor em Geral, e logótipo do BIP no rodapé.
+- «Bip» no arranque, desligado por omissão (liga-se em Geral), e logótipo do BIP no rodapé.
 - Arranque maior, de trás do logótipo do BIP sai «BIP by Doutor Finanças», e ele fecha com o «bip».
 ## v1.8.0 (29/dez/2026)
 

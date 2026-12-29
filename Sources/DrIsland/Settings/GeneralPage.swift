@@ -5,7 +5,7 @@ struct GeneralPage: View {
     let sync: HistorySyncStore
     @AppStorage(SettingsKey.showIsland) private var showIsland = true
     @AppStorage(SettingsKey.expandOnHover) private var expandOnHover = true
-    @AppStorage(SettingsKey.launchBip) private var launchBip = true
+    @AppStorage(SettingsKey.launchBip) private var launchBip = false
     @AppStorage(SettingsKey.hotKey) private var hotKey = HotKeyOption.default.rawValue
     @AppStorage(SettingsKey.densityHotKey) private var densityHotKey = HotKeyOption.off.rawValue
     @AppStorage(SettingsKey.showOnAllScreens) private var showOnAllScreens = true
