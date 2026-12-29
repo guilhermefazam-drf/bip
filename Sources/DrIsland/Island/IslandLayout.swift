@@ -13,10 +13,10 @@ enum IslandLayout {
     /// The notice inside the open island, which has room for most titles.
     static let noticeWidth: CGFloat = 420
     static let peekRowHeight: CGFloat = 22
-    /// The launch splash row: BIP and «by» Doutor Finanças side by side, taller than an alert row.
+    /// The launch splash row: BIP, with the «by» Doutor Finanças signature in the corner, taller than an alert row.
     static let splashRowHeight: CGFloat = 76
     /// The mini island while it shows the splash: wider than for alerts.
-    static let splashPeekWidth: CGFloat = 450
+    static let splashPeekWidth: CGFloat = 400
     /// Rows shown per section after "+N mais" (anything beyond is summarised).
     static let expandedRowLimit = 8
     static let prHeaderHeight: CGFloat = 26

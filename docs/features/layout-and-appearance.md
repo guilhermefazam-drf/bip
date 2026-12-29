@@ -74,7 +74,7 @@
 - Com «Reduzir movimento», nada se desloca, cresce ou afunda; ficam o realce e as transições de opacidade.
 - Quando a mola passa do tamanho final, o fundo acompanha e os cantos continuam redondos (`Overshoot` limita o excesso à folga da janela).
 
-**Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): numa mini ilha mais larga (450 pt), lado a lado, o logótipo e o nome do BIP e «by» com o logótipo da Doutor Finanças, parado. O movimento é o do preloader da Doutor Finanças, agora conduzido pelo logótipo do BIP (um balão com um batimento, `BubbleShape` e `PulseShape`): aparece ao centro, desliza para a esquerda e de trás dele sai o resto; volta tudo a esconder-se atrás dele e, já sozinho, redesenha o batimento, faz o «bip» e encolhe.
+**Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): numa mini ilha mais larga (400 pt), o logótipo (um balão com um batimento, `BubbleShape` e `PulseShape`) e o nome do BIP ao centro; no canto inferior direito, «by» com o logótipo da Doutor Finanças, pequeno e em cinzento. O movimento é o do preloader da Doutor Finanças, conduzido pelo balão do BIP: aparece ao centro, desliza para a esquerda e de trás dele sai «BIP», enquanto a assinatura aparece no canto; volta tudo a esconder-se e, já sozinho, o balão redesenha o batimento, faz o «bip» e encolhe.
 
 No batimento final pode tocar um «bip-bip» curto de monitor de hospital (`BipTone`, gerado pela app; uma vez por arranque, mesmo com vários ecrãs). Liga-se em Geral → «Bip no arranque» (desligado por omissão) e não toca nas horas de silêncio.
 

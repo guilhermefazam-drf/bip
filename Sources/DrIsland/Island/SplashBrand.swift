@@ -2,7 +2,8 @@ import DrIslandCore
 import SwiftUI
 
 /// The launch splash, with the movement of the Doutor Finanças preloader led by BIP's mark: it pops in at the centre,
-/// slides to the left while «BIP by Doutor Finanças» slides out from behind it, holds, and they fold back behind it. Then,
+/// slides to the left while «BIP» slides out from behind it (the Doutor Finanças signature fades into the corner),
+/// holds, and folds back. Then,
 /// alone again, it draws its pulse and beats (the «bip») and shrinks away just before the mini island closes. With Reduce
 /// Motion it only fades in.
 struct SplashBrand: View {
@@ -11,21 +12,31 @@ struct SplashBrand: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var markScale: CGFloat = 0
     @State private var drawn: CGFloat = 0
-    /// 0: the mark alone at the centre, the words behind it; 1: everything in place.
+    /// 0: the mark alone at the centre, the word behind it; 1: everything in place.
     @State private var slide: CGFloat = 0
     @State private var motionBlur: CGFloat = 0
     @State private var faded = false
     @State private var wordsWidth: CGFloat = 0
 
-    private static let markSize: CGFloat = 38
-    private static let logoHeight: CGFloat = 24
+    private static let markSize: CGFloat = 44
+    private static let logoHeight: CGFloat = 11
     private static let gap: CGFloat = 6
 
     var body: some View {
+        lockup
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .bottomTrailing) { signature }
+            .opacity(reduceMotion && !faded ? 0 : 1)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("BIP by Doutor Finanças")
+            .task { await play() }
+    }
+
+    private var lockup: some View {
         HStack(spacing: Self.gap) {
-            // Above the words, which come out from behind it.
+            // Above the word, which comes out from behind it.
             mark.zIndex(1)
-            words
+            word
                 .background(GeometryReader { geo in Color.clear.onAppear { wordsWidth = geo.size.width } })
                 .offset(x: -(wordsWidth + Self.gap) * (1 - slide))
                 // Only to the right of the mark's edge, wherever the mark is.
@@ -35,22 +46,21 @@ struct SplashBrand: View {
         // Keeps the mark at the centre while it is alone.
         .offset(x: (wordsWidth + Self.gap) / 2 * (1 - slide))
         .blur(radius: motionBlur)
-        .opacity(reduceMotion && !faded ? 0 : 1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("BIP by Doutor Finanças")
-        .task { await play() }
     }
 
-    private var words: some View {
-        HStack(spacing: 28) {
-            Text("BIP").font(.system(size: 25, weight: .bold)).foregroundStyle(ink)
-            HStack(spacing: 6) {
-                Text("by").font(.system(size: 16)).foregroundStyle(ink.opacity(0.55))
-                Image(nsImage: logo).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                    .frame(height: Self.logoHeight)
-            }
+    private var word: some View {
+        Text("BIP").font(.system(size: 30, weight: .bold)).foregroundStyle(ink).fixedSize()
+    }
+
+    /// «by» Doutor Finanças, small and grey in the corner: it only fades in and out with the word.
+    private var signature: some View {
+        HStack(spacing: 4) {
+            Text("by").font(.system(size: 9))
+            Image(nsImage: logo).renderingMode(.template).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                .frame(height: Self.logoHeight)
         }
-        .fixedSize()
+        .foregroundStyle(ink.opacity(0.45))
+        .opacity(slide)
     }
 
     private var mark: some View {
@@ -95,7 +105,7 @@ struct SplashBrand: View {
         withAnimation(.easeIn(duration: 0.2)) { markScale = 0 }
     }
 
-    /// Slides the mark and the words, with a short motion blur while they move.
+    /// Slides the mark and the word, with a short motion blur while they move.
     private func move(to target: CGFloat, duration: Double) async {
         withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: duration)) { slide = target }
         withAnimation(.easeIn(duration: duration * 0.4)) { motionBlur = 1.6 }
