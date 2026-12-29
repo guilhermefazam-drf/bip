@@ -6,6 +6,7 @@ import SwiftUI
 struct ContainersBlock: View {
     let store: ContainersStore
     let state: IslandState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -27,13 +28,19 @@ struct ContainersBlock: View {
                     isConfirming: Binding(
                         get: { state.confirmingContainers == project.id }, set: { state.confirmingContainers = $0 ? project.id : nil })
                 ) {
-                    if isExpanded { state.expandedContainers.remove(project.id) } else { state.expandedContainers.insert(project.id) }
+                    withAnimation(RowMotion.list(reduceMotion: reduceMotion)) {
+                        if isExpanded { state.expandedContainers.remove(project.id) } else { state.expandedContainers.insert(project.id) }
+                    }
                 }
                 if isExpanded {
-                    ForEach(project.containers) { ContainerRow(store: store, container: $0, project: project) }
+                    ForEach(Array(project.containers.enumerated()), id: \.element.id) { position, container in
+                        ContainerRow(store: store, container: container, project: project)
+                            .rowMotion(position, of: project.containers.count)
+                    }
                 }
             }
         }
+        .animation(RowMotion.list(reduceMotion: reduceMotion), value: store.projects.flatMap { [$0.id] + $0.containers.map(\.id) })
         .frame(maxWidth: .infinity, alignment: .leading)
         .blockCard()
         // Forgotten after a few seconds, so an old «Parar 6?» is not there for a stray click later.

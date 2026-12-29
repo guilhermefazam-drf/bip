@@ -5,6 +5,7 @@
 ## Por lançar
 
 - Card [«Memória»](./memory.md): a percentagem de cada app diz agora que é CPU, e a dica da linha explica-a em núcleos (277 % são 2,8 dos 10 do Mac), para não se confundir com a memória.
+- [Fluidez da ilha](./layout-and-appearance.md): realce e clique nas linhas e nos botões, separadores e listas em movimento (incluindo sino, resumo do dia e mini ilha), cards que descem ao abrir e conteúdo que recolhe ao fechar.
 
 ## v1.5.0 (28/dez/2026)
 

@@ -39,7 +39,7 @@ struct FooterShortcuts: View {
                         .frame(width: Self.target, height: Self.target)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.islandPress)
                 .padding(.horizontal, (Self.icon - Self.target) / 2)  // the icons keep their places
                 .pointingHandCursor()
                 .onHover { inside in
@@ -63,7 +63,7 @@ struct FooterShortcuts: View {
             }
             .foregroundStyle(Color(palette.textSecondary))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .pointingHandCursor()
         .islandTip((playing.artist.isEmpty ? playing.title : "\(playing.title) · \(playing.artist)") + (playing.isPlaying ? " · Pausar" : " · Tocar"))
     }

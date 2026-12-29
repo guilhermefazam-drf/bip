@@ -25,7 +25,7 @@ struct ListNote: View {
                 .frame(height: CGFloat(metrics.rowHeight), alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.islandPress)
             .pointingHandCursor()
             .islandTip(action.hint, reads: .hint)
         } else {

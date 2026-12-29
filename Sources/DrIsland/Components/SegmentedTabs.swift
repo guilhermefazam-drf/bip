@@ -14,13 +14,15 @@ struct SegmentedTabs: View {
     @Binding var selection: String
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var pill
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach(tabs) { tab in
                 let selected = tab.id == selection
                 Button {
-                    selection = tab.id
+                    withAnimation(RowMotion.list(reduceMotion: reduceMotion)) { selection = tab.id }
                 } label: {
                     HStack(spacing: 4) {
                         Text("\(tab.title) \(tab.count)").monospacedDigit()
@@ -34,11 +36,13 @@ struct SegmentedTabs: View {
                         if selected {
                             RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(palette.surface))
                                 .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+                                // Its own identity per tab with Reduce Motion, so it does not travel between them.
+                                .matchedGeometryEffect(id: reduceMotion ? tab.id : "selected", in: pill)
                         }
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.islandPress)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }

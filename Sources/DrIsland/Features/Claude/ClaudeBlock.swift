@@ -208,7 +208,7 @@ struct ClaudeBlock: View {
             } label: {
                 chip.contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.islandPress)
             .pointingHandCursor()
             .islandTip(action.hint, reads: .hint)
         } else {

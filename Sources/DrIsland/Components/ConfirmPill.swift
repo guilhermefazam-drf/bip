@@ -22,7 +22,7 @@ struct ConfirmPill: View {
                     .background(Capsule().fill(Color(palette.red).opacity(0.18)))
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.islandPress)
             .pointingHandCursor()
             .accessibilityLabel("Confirmar: \(spoken)")
             RowIconButton(symbol: "xmark", help: "Cancelar", action: cancel)

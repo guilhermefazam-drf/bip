@@ -17,7 +17,7 @@ struct CardTitle: View {
             Spacer(minLength: 6)
             if let onManagement {
                 Button(action: onManagement) { Image(systemName: "chart.xyaxis.line").font(metrics.caption) }
-                    .buttonStyle(.plain).foregroundStyle(Color(palette.textSecondary)).islandTip("Gestão")
+                    .buttonStyle(.islandPress).foregroundStyle(Color(palette.textSecondary)).islandTip("Gestão")
             }
             if let sprint { SprintBar(sprint: sprint) }
         }

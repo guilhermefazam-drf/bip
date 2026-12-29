@@ -20,6 +20,7 @@ struct ListRowFrame: ViewModifier {
                     Circle().fill(mark ?? .clear).frame(width: 5, height: 5).offset(x: -6).accessibilityHidden(true)
                 }
             }
+            .modifier(RowHighlight())
             .background {
                 // Inset 1 pt top and bottom: two tinted rows in a row keep a 2 pt gap instead of merging into one block,
                 // and the row's height (which the card sizes count on) does not change.

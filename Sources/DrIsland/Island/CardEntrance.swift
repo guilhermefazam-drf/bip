@@ -12,11 +12,12 @@ struct CardEntrance: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(shown ? 1 : 0)
-            .scaleEffect(shown || reduceMotion ? 1 : 0.96, anchor: .top)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.95, anchor: .top)
+            .offset(y: shown || reduceMotion ? 0 : -10)
             .animation(shown ? arrival : nil, value: shown)
     }
 
     private var arrival: Animation {
-        reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.36 / speed, dampingFraction: 0.9).delay(delay / speed)
+        reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.44 / speed, dampingFraction: 0.78).delay(delay / speed)
     }
 }

@@ -39,7 +39,7 @@ struct LinkedPRBadge: View {
                 .fixedSize()
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.islandPress)
             .islandTip(tip)
         }
     }

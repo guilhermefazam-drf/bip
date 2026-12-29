@@ -19,7 +19,7 @@ struct IslandPageDots: View {
                         .frame(width: 24, height: 24)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.islandPress)
                 .accessibilityLabel("Página \(candidate.rawValue + 1) de \(IslandPage.allCases.count): \(candidate.title)")
                 .accessibilityAddTraits(candidate == page ? .isSelected : [])
             }

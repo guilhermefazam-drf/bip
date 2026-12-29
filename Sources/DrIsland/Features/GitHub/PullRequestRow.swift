@@ -20,7 +20,7 @@ struct PullRequestRow: View {
         } label: {
             row
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .islandTip(rowTip, reads: .nothing)
         .accessibilityLabel(pr.spoken(change: change, task: task))
         .opacity(PRMutes.isMuted(prID: pr.id, in: PRMutes.decode(mutesJSON)) ? 0.45 : 1)

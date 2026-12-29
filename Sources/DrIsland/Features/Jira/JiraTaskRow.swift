@@ -23,7 +23,7 @@ struct JiraTaskRow: View {
         } label: {
             row
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .islandTip((task.isSprintGoal ? "Sprint goal · " : "") + (task.issueType.map { "\($0) · " } ?? "") + task.summary, reads: .nothing)
         .accessibilityLabel(task.spoken(change: change, linked: linked))
     }

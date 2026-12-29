@@ -34,13 +34,13 @@ struct EntryRow: View {
             Text(caption).font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.textTertiary)).monospacedDigit()
         }
         .frame(height: Self.height(metrics))
-        .contentShape(Rectangle())
+        .modifier(RowHighlight())
         if let url = entry.destination {
             Button {
                 NSWorkspace.shared.open(url)
             } label: {
                 content
-            }.buttonStyle(.plain).pointingHandCursor().islandTip("Abrir", reads: .hint)
+            }.buttonStyle(.islandPress).pointingHandCursor().islandTip("Abrir", reads: .hint)
         } else {
             content
         }

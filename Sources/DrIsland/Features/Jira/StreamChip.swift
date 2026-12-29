@@ -24,7 +24,7 @@ struct StreamChip: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .accessibilityLabel("Stream \(board.name)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

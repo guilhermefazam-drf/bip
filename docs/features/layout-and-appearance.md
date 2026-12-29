@@ -68,6 +68,10 @@
 
 **Efeitos abrir/fechar**: Mola (default), Génio (lamp), Gota, Dissolver, Dobradiça, Fenda. Velocidade 0,5–3× (default 1,6), elasticidade 0–1 (default 0,55); botão de pré-visualização nas Definições.
 - O efeito muda a forma da ilha; o conteúdo entra igual em todos, sem desfoque: cada card aparece em cascata (`EntranceOrder`: por coluna, de cima para baixo, 0,03 s entre cards e 0,25 s no máximo, a 1×), com opacidade e um ligeiro crescimento a partir de cima. Ao fechar saem todos ao mesmo tempo. Com «Reduzir movimento», só opacidade e sem atraso.
+- Cada card desce 10 pt até ao lugar, com um ligeiro ressalto. Ao fechar, o conteúdo recolhe na direção do notch (ou da barra) enquanto a ilha encolhe.
+- Com a ilha aberta: a linha sob o rato ganha um realce (`RowHighlight`), os botões afundam ao carregar (`IslandPressStyle`), o fundo dos separadores desliza, e as linhas entram uma a uma e saem esbatidas (`RowMotion`; `RowAppearance` no sino e no resumo do dia, que nascem com a lista).
+- A mini ilha usa o mesmo movimento: o conteúdo desce ao aparecer, um aviso que se junta entra sem salto e o conteúdo recolhe com ela. Deixa passar os cliques, por isso não tem realce. O splash não muda.
+- Com «Reduzir movimento», nada se desloca, cresce ou afunda; ficam o realce e as transições de opacidade.
 - Quando a mola passa do tamanho final, o fundo acompanha e os cantos continuam redondos (`Overshoot` limita o excesso à folga da janela).
 
 **Splash no arranque** (`SplashLogo`, inspirado no preloader da Doutor Finanças; ~3,2 s, dentro dos 3,5 s da mini ilha)

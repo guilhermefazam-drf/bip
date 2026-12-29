@@ -16,7 +16,7 @@ struct SprintStepButton: View {
                 .frame(width: 24, height: 24)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .padding(.horizontal, -4)  // easier to hit without taking room from the sprint's name
         .foregroundStyle(Color(palette.textSecondary))
         .accessibilityLabel(label)

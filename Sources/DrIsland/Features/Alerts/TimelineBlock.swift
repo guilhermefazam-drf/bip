@@ -22,10 +22,10 @@ struct TimelineBlock: View {
                 icon: "chart.bar.xaxis", source: .timeline
             ) {
                 Button(action: showBriefing) { Text("resumo").foregroundStyle(Color(palette.info)) }
-                    .buttonStyle(.plain).pointingHandCursor()
+                    .buttonStyle(.islandPress).pointingHandCursor()
                     .islandTip("O que mudou desde a última vez que viste a ilha", reads: .hint)
                 Button(action: openDetails) { Text("detalhes").foregroundStyle(Color(palette.info)) }
-                    .buttonStyle(.plain).pointingHandCursor()
+                    .buttonStyle(.islandPress).pointingHandCursor()
                     .islandTip("Todos os eventos do dia, nas definições", reads: .hint)
             }
             HourlyColumnChart(

@@ -4,6 +4,7 @@ import SwiftUI
 /// The «Sessões» card: what each Claude Code session of this Mac is doing, the ones that wait for the user first.
 struct SessionsBlock: View {
     let store: SessionsStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandContentHidden) private var contentHidden
 
@@ -15,10 +16,12 @@ struct SessionsBlock: View {
             if let note = Self.note(store) { ListNote(text: note.text, action: note.action) }
             TimelineView(.animation(minimumInterval: 15, paused: contentHidden)) { context in
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(store.sessions.entries) { entry in
+                    ForEach(Array(store.sessions.entries.enumerated()), id: \.element.id) { position, entry in
                         SessionRow(entry: entry, now: context.date) { SessionOpener.open(entry.session, readAt: store.readAt) }
+                            .rowMotion(position, of: store.sessions.entries.count)
                     }
                 }
+                .animation(RowMotion.list(reduceMotion: reduceMotion), value: store.sessions.entries.map(\.id))
             }
             .opacity(isStale ? 0.5 : 1)
             if let more = SessionText.hidden(store.sessions.hiddenCount) { ListNote(text: more) }

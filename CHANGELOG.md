@@ -4,6 +4,9 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+### Alterado
+- Mais movimento com a ilha aberta: a linha sob o rato ganha um realce, os botões afundam ao carregar, o fundo dos separadores desliza e as linhas entram uma a uma, também no sino e no resumo do dia. Os cards descem até ao lugar ao abrir e o conteúdo recolhe com a ilha ao fechar, tal como na mini ilha. Com «Reduzir movimento», nada se desloca.
+
 ## [1.5.0] — 2026-12-28
 
 ### Adicionado

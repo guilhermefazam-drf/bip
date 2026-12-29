@@ -18,7 +18,7 @@ struct ContainerPortLink: View {
                 .fixedSize()
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .pointingHandCursor()
         .islandTip("Abrir localhost:\(port) no browser")
     }

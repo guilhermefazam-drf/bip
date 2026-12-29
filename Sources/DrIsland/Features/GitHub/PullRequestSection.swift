@@ -8,6 +8,7 @@ struct PullRequestSection: View {
     let changes: [PRChange]
     /// "+N mais" / "mostrar menos" of a group.
     let showAll: (PullRequestGroup.Kind, Bool) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -15,10 +16,14 @@ struct PullRequestSection: View {
             ForEach(Array(content.groups.enumerated()), id: \.element.id) { index, group in
                 if index > 0 { ListRule() }
                 ListSectionHeader(title: group.title)
-                ForEach(group.rows) { row($0) { showAll(group.kind, $0) } }
+                ForEach(Array(group.rows.enumerated()), id: \.element.id) { position, item in
+                    row(item) { all in withAnimation(RowMotion.list(reduceMotion: reduceMotion)) { showAll(group.kind, all) } }
+                        .rowMotion(position, of: group.rows.count)
+                }
             }
             if content.unlisted > 0 { ListNote(text: "+\(content.unlisted) não listados", small: true) }
         }
+        .animation(RowMotion.list(reduceMotion: reduceMotion), value: content.groups.flatMap { $0.rows.map(\.id) })
     }
 
     @ViewBuilder private func row(_ row: PRRow, showAll: @escaping (Bool) -> Void) -> some View {
