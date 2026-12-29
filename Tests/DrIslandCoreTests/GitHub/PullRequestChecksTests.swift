@@ -4,11 +4,13 @@ import Testing
 @testable import DrIslandCore
 
 @Suite struct PullRequestChecksTests {
-    private func pr(_ ci: CIState, review: ReviewState = .reviewRequired, rabbitThreads: Int = 0, draft: Bool = false) -> PullRequest {
+    private func pr(_ ci: CIState, review: ReviewState = .reviewRequired, rabbitThreads: Int = 0, draft: Bool = false,
+        rabbitApproved: Bool = false
+    ) -> PullRequest {
         PullRequest(
             number: 1, title: "x", url: URL(string: "https://github.com/a/b/pull/1")!, repository: "a/b", isDraft: draft,
             ci: ci, review: review, hasConflicts: false, role: .authored,
-            approvalTally: ApprovalTally(humans: 0, codeRabbit: false, decision: review, codeRabbitOpenThreads: rabbitThreads))
+            approvalTally: ApprovalTally(humans: 0, codeRabbit: rabbitApproved, decision: review, codeRabbitOpenThreads: rabbitThreads))
     }
 
     @Test func followsTheCIWhateverTheReviewSays() {
@@ -18,6 +20,13 @@ import Testing
             #expect(PullRequestChecks(pr(.failing, review: review)) == .failing)
             #expect(PullRequestChecks(pr(.none, review: review)) == .unknown)
         }
+    }
+
+    @Test func codeRabbitsApprovalStandsInWhenThereIsNoOtherCI() {
+        #expect(PullRequestChecks(pr(.none, rabbitApproved: true)) == .passing)
+        #expect(PullRequestChecks(pr(.pending, rabbitApproved: true)) == .running)
+        #expect(PullRequestChecks(pr(.failing, rabbitApproved: true)) == .failing)
+        #expect(PullRequestChecks(pr(.none, rabbitThreads: 1, rabbitApproved: true)) == .failing)
     }
 
     @Test func codeRabbitsOpenCommentsFailExceptOnDrafts() {

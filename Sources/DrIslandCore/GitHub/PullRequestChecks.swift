@@ -6,7 +6,8 @@ public enum PullRequestChecks: Int, Comparable, Sendable {
 
     public static func < (a: PullRequestChecks, b: PullRequestChecks) -> Bool { a.rawValue < b.rawValue }
 
-    /// CodeRabbit's rejection or open comments count as failing, whatever the CI says.
+    /// CodeRabbit's rejection or open comments count as failing, whatever the CI says. With no CI besides CodeRabbit's
+    /// own check (which `ci` leaves out), its approval counts as passing.
     public init(_ pr: PullRequest) {
         if pr.codeRabbitFlagged {
             self = .failing
@@ -14,7 +15,7 @@ public enum PullRequestChecks: Int, Comparable, Sendable {
             switch pr.ci {
             case .failing: self = .failing
             case .pending: self = .running
-            case .none: self = .unknown
+            case .none: self = pr.approvalTally?.codeRabbit == true ? .passing : .unknown
             case .passing: self = .passing
             }
         }
