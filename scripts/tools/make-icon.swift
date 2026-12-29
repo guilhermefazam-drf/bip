@@ -1,5 +1,5 @@
-// Generates Packaging/Resources/AppIcon.icns: BIP's pulse (a heartbeat line, the same points as `PulseShape`) in white on
-// a diagonal DF-blue tile.
+// Generates Packaging/Resources/AppIcon.icns: BIP's speech bubble (as `BubbleShape`) with a heartbeat line (as `PulseShape`), on a diagonal DF-blue
+// tile.
 // Usage: swift scripts/tools/make-icon.swift   (run once; bundle.sh copies the result into the app)
 import AppKit
 
@@ -35,21 +35,39 @@ func draw(size s: CGFloat) -> NSBitmapImageRep {
     edge.lineWidth = max(s * 0.004, 0.5)
     NSColor.white.withAlphaComponent(0.22).setStroke(); edge.stroke()
 
-    // The pulse, with a soft shadow so it lifts off the tile. Points in a 90×90 box, top-left origin.
-    let points: [(CGFloat, CGFloat)] = [(11, 48), (29, 48), (37, 26), (49, 70), (58, 38), (64, 48), (79, 48)]
-    let pulse = NSBezierPath()
-    for (index, point) in points.enumerated() {
-        let p = CGPoint(x: rect.minX + point.0 / 90 * rect.width, y: rect.maxY - point.1 / 90 * rect.height)
-        if index == 0 { pulse.move(to: p) } else { pulse.line(to: p) }
+    // The speech bubble in white with a blue pulse. A 100×100 box, top-left origin, the same as `BubbleShape`.
+    let side = rect.width * 0.64
+    let origin = CGPoint(x: rect.midX - side / 2, y: rect.midY - side / 2)
+    func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
+        CGRect(x: origin.x + x / 100 * side, y: origin.y + (100 - y - h) / 100 * side, width: w / 100 * side, height: h / 100 * side)
     }
-    pulse.lineWidth = rect.width / 15
-    pulse.lineCapStyle = .round
-    pulse.lineJoinStyle = .round
+    func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { box(x, y, 0, 0).origin }
+    let bubble = NSBezierPath(roundedRect: box(2, 4, 96, 78), xRadius: side * 0.2, yRadius: side * 0.2)
+    let tail = NSBezierPath()
+    tail.move(to: point(37, 81))
+    tail.line(to: point(50, 96))
+    tail.line(to: point(63, 81))
+    tail.close()
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.012), blur: s * 0.03, color: rgb(0x00395A, 0.35).cgColor)
-    NSColor.white.setStroke()
-    pulse.stroke()
+    ctx.beginTransparencyLayer(auxiliaryInfo: nil)
+    NSColor.white.setFill()
+    bubble.fill()
+    tail.fill()
+    ctx.endTransparencyLayer()
     ctx.restoreGState()
+    // The pulse in blue, on the bubble's body: `PulseShape`'s 90×90 box, moved up like in the splash.
+    let points: [(CGFloat, CGFloat)] = [(11, 48), (29, 48), (37, 26), (49, 70), (58, 38), (64, 48), (79, 48)]
+    let line = NSBezierPath()
+    for (index, p) in points.enumerated() {
+        let spot = point(p.0 / 90 * 100, p.1 / 90 * 100 - 10)
+        if index == 0 { line.move(to: spot) } else { line.line(to: spot) }
+    }
+    line.lineWidth = side / 13
+    line.lineCapStyle = .round
+    line.lineJoinStyle = .round
+    rgb(0x0A8FC4).setStroke()
+    line.stroke()
 
     NSGraphicsContext.restoreGraphicsState()
     return rep

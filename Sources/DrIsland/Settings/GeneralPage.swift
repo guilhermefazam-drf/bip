@@ -5,6 +5,7 @@ struct GeneralPage: View {
     let sync: HistorySyncStore
     @AppStorage(SettingsKey.showIsland) private var showIsland = true
     @AppStorage(SettingsKey.expandOnHover) private var expandOnHover = true
+    @AppStorage(SettingsKey.launchBip) private var launchBip = false
     @AppStorage(SettingsKey.hotKey) private var hotKey = HotKeyOption.default.rawValue
     @AppStorage(SettingsKey.densityHotKey) private var densityHotKey = HotKeyOption.off.rawValue
     @AppStorage(SettingsKey.showOnAllScreens) private var showOnAllScreens = true
@@ -25,6 +26,9 @@ struct GeneralPage: View {
                 if let launchError { Text(launchError).font(.caption).foregroundStyle(.red) }
                 ToggleRow("Mostrar a ilha", detail: "Desligada, a app fica só na barra de menu.", isOn: $showIsland)
                 ToggleRow("Abrir ao passar o rato no notch", isOn: $expandOnHover)
+                ToggleRow(
+                    "Bip no arranque", detail: "Um «bip-bip» de monitor de hospital no fim da animação. Calado nas horas de silêncio.",
+                    isOn: $launchBip)
                 ToggleRow("Uso do Claude na barra de menu", detail: "A percentagem da sessão, ao lado do ícone.", isOn: $menuBarText)
             }
             Section("Ecrãs") {

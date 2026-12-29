@@ -4,6 +4,12 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+### Adicionado
+- Um «bip-bip» de monitor de hospital no arranque (desligado por omissão; liga-se em Geral) e o logótipo do BIP no rodapé da ilha.
+
+### Alterado
+- O arranque é maior: o logótipo do BIP desliza para o lado, de trás dele sai «BIP» e no fim faz o «bip»; a Doutor Finanças assina, discreta, no canto.
+
 ## [1.8.0] — 2026-12-29
 
 ### Adicionado

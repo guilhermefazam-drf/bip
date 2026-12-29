@@ -16,6 +16,7 @@ enum Settings {
         UserDefaults.standard.register(defaults: [
             SettingsKey.showBorder: true,
             SettingsKey.expandOnHover: true,
+            SettingsKey.launchBip: false,
             SettingsKey.showOnAllScreens: true,
             SettingsKey.islandPlacements: "{}",
             SettingsKey.targetScreen: "notch",

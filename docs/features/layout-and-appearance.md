@@ -31,7 +31,7 @@
 - Por baixo, as listas: os blocos do layout menos os que estão noutro sítio (Claude e Foco nos números, Música no rodapé; os Avisos estão sempre no sino), cada um na coluna e na posição que o utilizador escolheu, como em Camadas (`BentoLayout.listColumns`, DrIslandCore). Uma coluna só com blocos mostrados noutro sítio fica vazia.
 - Música ao centro do rodapé quando há algo a tocar (`FooterPlayer`): capa, título (só com 2 ou mais colunas), anterior, play/pausa e seguinte.
 - Largura: 1 coluna 400 pt (Compacto 340), 2 colunas 780 (620), 3 colunas 960 (800). `DR_ISLAND_STYLE=camadas|bento` força o estilo num arranque.
-- Rodapé (nos dois temas e nos dois estilos): atalhos pequenos à esquerda, em cinzento e com cor ao passar o rato; à direita, a versão que está a correr e o logótipo da Doutor Finanças.
+- Rodapé (nos dois temas e nos dois estilos): atalhos pequenos à esquerda, em cinzento e com cor ao passar o rato; à direita, o logótipo do BIP (balão e nome, numa só cor), a versão que está a correr e o logótipo da Doutor Finanças.
 
 ![Estilo Bento: números grandes em cima e listas por baixo](../images/island-bento.png)
 
@@ -74,15 +74,13 @@
 - Com «Reduzir movimento», nada se desloca, cresce ou afunda; ficam o realce e as transições de opacidade.
 - Quando a mola passa do tamanho final, o fundo acompanha e os cantos continuam redondos (`Overshoot` limita o excesso à folga da janela).
 
-**Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): «BIP by Doutor Finanças». O logótipo do BIP (um batimento, `PulseShape`) desenha-se, bate uma vez, e sai no fim com o resto. Por baixo, o logo da Doutor Finanças (`SplashLogo`, inspirado no preloader):
-1. O balão do logo aparece ao centro, passa um pouco do tamanho final e assenta.
-2. Desliza para a esquerda e «doutorfinanças» sai de trás dele para a direita, com um ligeiro desfoque de movimento.
-3. O logo completo fica parado cerca de 1 s.
-4. O nome recolhe-se para dentro do balão, que volta ao centro e encolhe até desaparecer.
+**Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): numa mini ilha mais larga (400 pt), o logótipo (um balão com um batimento, `BubbleShape` e `PulseShape`) e o nome do BIP ao centro; no canto inferior direito, «by» com o logótipo da Doutor Finanças, pequeno e em cinzento. O movimento é o do preloader da Doutor Finanças, conduzido pelo balão do BIP: aparece ao centro, desliza para a esquerda e de trás dele sai «BIP», enquanto a assinatura aparece no canto; volta tudo a esconder-se e, já sozinho, o balão redesenha o batimento, faz o «bip» e encolhe.
 
-Com «Reduzir movimento», os logótipos só aparecem em fade. Quando e onde o splash toca está em [Avisos e alertas](./alerts.md).
+No batimento final pode tocar um «bip-bip» curto de monitor de hospital (`BipTone`, gerado pela app; uma vez por arranque, mesmo com vários ecrãs). Liga-se em Geral → «Bip no arranque» (desligado por omissão) e não toca nas horas de silêncio.
 
-**Ícone da app**: fundo azul da Doutor Finanças em diagonal, com brilho suave em cima e borda fina; o balão do logo em branco, com a linha do gráfico recortada; uma pequena pílula preta (a ilha) no topo. As margens seguem a grelha de ícones do macOS. Como a app não aparece na Dock, o ícone vê-se no Finder, nos itens de início de sessão e no DMG. Gerado por `scripts/tools/make-icon.swift` a partir de `Packaging/Resources/DoutorFinancasLogo.svg` para `Packaging/Resources/AppIcon.icns`.
+Com «Reduzir movimento», os logótipos só aparecem em fade (o «bip» toca na mesma). Quando e onde o splash toca está em [Avisos e alertas](./alerts.md).
+
+**Ícone da app**: fundo azul da Doutor Finanças em diagonal, com brilho suave em cima e borda fina; um balão de fala em branco com um batimento azul. As margens seguem a grelha de ícones do macOS. Como a app não aparece na Dock, o ícone vê-se no Finder, nos itens de início de sessão e no DMG. Gerado por `scripts/tools/make-icon.swift` para `Packaging/Resources/AppIcon.icns`.
 
 **Notch e ecrãs**
 - Medida detetada do sistema (`safeAreaInsets` + áreas auxiliares, com desvio do centro). Ajuste fino: largura ±20pt, altura ±10pt (só em notch real).
