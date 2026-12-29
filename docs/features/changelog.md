@@ -4,12 +4,15 @@
 
 ## Por lançar
 
+## v1.6.0 (29/dez/2026)
+
 - [Ilha arrastável](./draggable-island.md): a ilha abre da mesma forma em todos os ecrãs (sem notch deixa de esperar 0,4 s com o rato parado e passa a seguir a «Espera antes de abrir»); para a arrastar é agora preciso **⌘** em qualquer ecrã.
 - [Música](./music.md): no notch, a onda e o botão deixam de tapar os menus; fica uma aurora por baixo enquanto toca. Sem notch nada muda.
 - [Música](./music.md): nova opção Definições → Aparência → «Aurora com música», para não mostrar a aurora.
 - [Gestão](./sprint-management.md): saem os dois pontos ao fundo da ilha; muda-se de página pelo ícone do gráfico ou a deslizar.
 - [Animações](./layout-and-appearance.md): a velocidade por omissão sobe de 1,6× para 2,4×. Quem já a tinha gravada mantém o seu valor; «Repor» nas Definições passa a usar a nova.
-- [Pull Requests](./github-pull-requests.md): o check do CodeRabbit deixa de contar como CI, por isso já não há «CI passou» sem o CI ter corrido; no mesmo PR, o resultado do CI aparece antes das alterações pedidas.\n- [Resumo do dia](./daily-summary-and-timeline.md): cada linha diz quantos eventos do mesmo PR ou task estão por trás dela.
+- [Pull Requests](./github-pull-requests.md): o check do CodeRabbit deixa de contar como CI, por isso já não há «CI passou» sem o CI ter corrido; no mesmo PR, o resultado do CI aparece antes das alterações pedidas.
+- [Resumo do dia](./daily-summary-and-timeline.md): cada linha diz quantos eventos do mesmo PR ou task estão por trás dela.
 - [Custo e tokens](./cost-and-tokens.md): os custos passam a euros (câmbio editável, 0,93 por omissão) e, no Bento, o custo de hoje aparece no título do destaque do Claude.
 - [Pull Requests](./github-pull-requests.md): novo aviso «CodeRabbit a rever» quando ele começa num commit novo teu; segue a opção do «CI a correr».
 - [Pull Requests](./github-pull-requests.md): novo aviso «CodeRabbit reviu» quando ele acaba de rever um commit novo teu e não tem mais nada a dizer.

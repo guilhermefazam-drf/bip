@@ -4,8 +4,28 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.6.0] — 2026-12-29
+
+### Adicionado
+- Aviso «CodeRabbit a rever», quando ele começa num commit novo teu; segue a opção do «CI a correr».
+- Aviso «CodeRabbit reviu», quando ele acaba de rever um commit novo teu e não tem mais nada a dizer.
+- Opção Aparência → «Aurora com música», para não mostrar a aurora.
+
 ### Alterado
-- Mais movimento com a ilha aberta: a linha sob o rato ganha um realce, os botões afundam ao carregar, o fundo dos separadores desliza e as linhas entram uma a uma, também no sino e no resumo do dia. Os cards descem até ao lugar ao abrir e o conteúdo recolhe com a ilha ao fechar, tal como na mini ilha. Com «Reduzir movimento», nada se desloca.
+- A ilha abre da mesma forma em todos os ecrãs: sem notch deixa de esperar 0,4 s com o rato parado e segue a «Espera antes de abrir».
+- Para arrastar a ilha é agora preciso carregar em ⌘ em qualquer ecrã (com «Expandir ao passar o rato» desligado não é preciso).
+- No notch, a onda e o botão da música dão lugar a uma aurora por baixo, para não taparem os menus.
+- Os custos passam a euros, com câmbio editável (0,93 por omissão).
+- No Bento, o player passa para o centro do rodapé, com capa, anterior e seguinte.
+- Mais movimento com a ilha aberta: realce e clique nas linhas e botões, separadores e listas em movimento, cards que descem ao abrir e conteúdo que recolhe ao fechar. Com «Reduzir movimento», nada se desloca.
+- A velocidade das animações por omissão sobe de 1,6× para 2,4×.
+- A «Gestão» deixa de ter os dois pontos ao fundo; muda-se de página pelo ícone do gráfico ou a deslizar.
+- Cada linha do resumo do dia diz quantos eventos do mesmo PR ou task estão por trás dela.
+- O browser e os podcasts aparecem mais depressa ao começar a tocar.
+
+### Corrigido
+- O check do CodeRabbit deixa de contar como CI, por isso já não há «CI passou» sem o CI ter corrido.
+- O card «Memória» diz que a percentagem de cada app é CPU.
 
 ## [1.5.0] — 2026-12-28
 
