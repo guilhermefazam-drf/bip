@@ -58,9 +58,11 @@ public struct PullRequest: Equatable, Identifiable, Sendable {
         reviewPending: Bool = true, teamReview: ReviewState? = nil, author: String? = nil, isMine: Bool? = nil, ownCommentCount: Int? = nil,
         unresolvedThreadCount: Int? = nil, approvers: [String]? = nil,
         approvalTally: ApprovalTally? = nil, ownReview: ReviewState? = nil, requiredHumanApprovals: Int = ApprovalRule.defaultHumans,
-        headCommit: String? = nil, createdAt: Date? = nil, updatedAt: Date? = nil, codeRabbitDone: Bool? = nil
+        headCommit: String? = nil, createdAt: Date? = nil, updatedAt: Date? = nil, codeRabbitDone: Bool? = nil,
+        codeRabbitRunning: Bool = false
     ) {
         self.codeRabbitDone = codeRabbitDone
+        self.codeRabbitRunning = codeRabbitRunning
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.approvers = approvers
@@ -82,6 +84,8 @@ public struct PullRequest: Equatable, Identifiable, Sendable {
 
     /// Whether CodeRabbit's check on the latest commit has finished (nil when the checks were not read).
     public let codeRabbitDone: Bool?
+    /// CodeRabbit is reviewing the latest commit.
+    public let codeRabbitRunning: Bool
 
     /// Review threads still open that someone else started (nil when unknown), shown as a fixed badge on the row.
     public let unresolvedThreadCount: Int?
@@ -134,7 +138,7 @@ public struct PullRequestSnapshot: Equatable, Sendable {
 
     /// The next reading: sooner while CI runs on one of the user's PRs, else the configured interval.
     public func nextRefresh(after interval: TimeInterval) -> TimeInterval {
-        authored.contains { $0.ci == .pending } ? min(interval, Self.ciRunningRefresh) : interval
+        authored.contains { $0.ci == .pending || $0.codeRabbitRunning } ? min(interval, Self.ciRunningRefresh) : interval
     }
 
     /// A PR whose mergeability GitHub is still computing keeps the conflict state it had in the last reading, so it
@@ -152,7 +156,7 @@ public struct PullRequestSnapshot: Equatable, Sendable {
                     ownCommentCount: pr.ownCommentCount, unresolvedThreadCount: pr.unresolvedThreadCount, approvers: pr.approvers,
                     approvalTally: pr.approvalTally, ownReview: pr.ownReview, requiredHumanApprovals: pr.requiredHumanApprovals,
                     headCommit: pr.headCommit, createdAt: pr.createdAt, updatedAt: pr.updatedAt,
-                    codeRabbitDone: pr.codeRabbitDone)
+                    codeRabbitDone: pr.codeRabbitDone, codeRabbitRunning: pr.codeRabbitRunning)
             }
         }
         var copy = self
@@ -271,7 +275,8 @@ public enum GitHubParser {
                 headCommit: commit?["oid"] as? String,
                 createdAt: (node["createdAt"] as? String).flatMap(SprintParser.parseDate),
                 updatedAt: (node["updatedAt"] as? String).flatMap(SprintParser.parseDate),
-                codeRabbitDone: codeRabbitDone(rollup: rollup)
+                codeRabbitDone: codeRabbitDone(rollup: rollup),
+                codeRabbitRunning: codeRabbitRunning(rollup: rollup)
             )
         }
     }
@@ -359,6 +364,11 @@ public enum GitHubParser {
     static func codeRabbitDone(rollup: [String: Any]?) -> Bool? {
         guard let nodes = (rollup?["contexts"] as? [String: Any])?["nodes"] as? [[String: Any]] else { return nil }
         return nodes.contains { isCodeRabbitCheck($0) && result(ofCheck: $0) != .pending }
+    }
+
+    static func codeRabbitRunning(rollup: [String: Any]?) -> Bool {
+        let nodes = (rollup?["contexts"] as? [String: Any])?["nodes"] as? [[String: Any]] ?? []
+        return nodes.contains { isCodeRabbitCheck($0) && result(ofCheck: $0) == .pending }
     }
 
     private static func isCodeRabbitCheck(_ node: [String: Any]) -> Bool {

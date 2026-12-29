@@ -10,6 +10,7 @@
 - [Animações](./layout-and-appearance.md): a velocidade por omissão sobe de 1,6× para 2,4×. Quem já a tinha gravada mantém o seu valor; «Repor» nas Definições passa a usar a nova.
 - [Pull Requests](./github-pull-requests.md): o check do CodeRabbit deixa de contar como CI, por isso já não há «CI passou» sem o CI ter corrido; no mesmo PR, o resultado do CI aparece antes das alterações pedidas.\n- [Resumo do dia](./daily-summary-and-timeline.md): cada linha diz quantos eventos do mesmo PR ou task estão por trás dela.
 - [Custo e tokens](./cost-and-tokens.md): os custos passam a euros (câmbio editável, 0,93 por omissão) e, no Bento, o custo de hoje aparece no título do destaque do Claude.
+- [Pull Requests](./github-pull-requests.md): novo aviso «CodeRabbit a rever» quando ele começa num commit novo teu; segue a opção do «CI a correr».
 - [Pull Requests](./github-pull-requests.md): novo aviso «CodeRabbit reviu» quando ele acaba de rever um commit novo teu e não tem mais nada a dizer.
 - [Música](./music.md): o browser e os podcasts aparecem mais depressa ao começar a tocar.
 - [Bento](./layout-and-appearance.md): o player passa para o centro do rodapé, com capa, anterior e seguinte.
