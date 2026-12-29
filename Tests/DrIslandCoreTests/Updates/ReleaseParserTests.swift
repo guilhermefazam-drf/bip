@@ -15,7 +15,7 @@ import Testing
     /// Built here from the tag, never read from the answer.
     @Test func thePageIsBuiltFromTheTag() throws {
         let release = try #require(try parse(#"{"tag_name":"v1.5.0","html_url":"https://evil.example/x"}"#))
-        #expect(release.page.absoluteString == "https://github.com/guilhermefazam-drf/dr-island/releases/tag/v1.5.0")
+        #expect(release.page.absoluteString == "https://github.com/guilhermefazam-drf/bip/releases/tag/v1.5.0")
     }
 
     @Test(arguments: [#""draft":true"#, #""prerelease":true"#])

@@ -2,14 +2,14 @@
 # Renders the island in several configurations into docs/images/ for the README.
 # Uses the app's snapshot mode (DR_ISLAND_SNAPSHOT): no screen-recording permission needed.
 # DR_ISLAND_DEMO=1 fills every card with made-up data (DemoData.swift), so no real PR, task or name ends up in the images.
-# Usage: scripts/screenshots.sh [--no-build]   (APP_OVERRIDE=<path.app> builds and renders there, leaving DrIsland.app alone)
+# Usage: scripts/screenshots.sh [--no-build]   (APP_OVERRIDE=<path.app> builds and renders there, leaving BIP.app alone)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 [[ "${1:-}" == "--no-build" ]] || scripts/bundle.sh release
 OUT="docs/images"
 mkdir -p "$OUT"
-BIN="${APP_OVERRIDE:-DrIsland.app}/Contents/MacOS/DrIsland"
+BIN="${APP_OVERRIDE:-BIP.app}/Contents/MacOS/DrIsland"
 
 # shot <name> <seconds to wait> [VAR=value ...]
 shot() {

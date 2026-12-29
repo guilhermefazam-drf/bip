@@ -29,7 +29,7 @@ struct AboutPage: View {
             HStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high).frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Dr Island").font(.title2.weight(.semibold))
+                    Text("BIP").font(.title2.weight(.semibold))
                     Text("Versão \(version) · Doutor Finanças").font(.caption).foregroundStyle(.secondary)
                     Text("O dia de trabalho da equipa de desenvolvimento, no notch do MacBook.")
                 }

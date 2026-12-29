@@ -1,11 +1,13 @@
 #!/bin/bash
-# Builds Dr Island and installs it in /Applications (or $INSTALL_DIR), replacing and reopening any running copy.
+# Builds BIP and installs it in /Applications (or $INSTALL_DIR), replacing and reopening any running copy.
 # Usage: scripts/install.sh            (also used to update: git pull && scripts/install.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 INSTALL_DIR="${INSTALL_DIR:-/Applications}"
-APP="DrIsland.app"
+APP="BIP.app"
+# The app was called "Dr Island" until 1.6: its copy goes, so two islands are never installed.
+OLD_APP="DrIsland.app"
 
 XCODE_DEV="/Applications/Xcode.app/Contents/Developer"
 if [[ -z "${DEVELOPER_DIR:-}" && -d "$XCODE_DEV" ]]; then
@@ -28,13 +30,13 @@ fi
 
 echo "→ A instalar em $INSTALL_DIR…"
 if [[ -w "$INSTALL_DIR" ]]; then
-    rm -rf "$INSTALL_DIR/$APP"
+    rm -rf "$INSTALL_DIR/$APP" "$INSTALL_DIR/$OLD_APP"
     cp -R "$APP" "$INSTALL_DIR/"
 else
-    sudo rm -rf "$INSTALL_DIR/$APP"
+    sudo rm -rf "$INSTALL_DIR/$APP" "$INSTALL_DIR/$OLD_APP"
     sudo cp -R "$APP" "$INSTALL_DIR/"
 fi
 
 open "$INSTALL_DIR/$APP"
-echo "✓ Dr Island $(cat VERSION) instalado em $INSTALL_DIR/$APP e aberto."
+echo "✓ BIP $(cat VERSION) instalado em $INSTALL_DIR/$APP e aberto."
 echo "  Se o botão de pausa da música deixar de funcionar, volta a dar a permissão de Acessibilidade."

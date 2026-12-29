@@ -118,7 +118,7 @@ Com «Reduzir movimento», o logo só aparece em fade. Quando e onde o splash to
 | Ferramentas | Apps no rodapé | apps e a pasta de cada uma |
 | Avisos | Avisos | o que avisar, silenciados, como avisar, não incomodar, testes |
 | Avisos | Atividade | os avisos de um dia (gráfico e números) ou dos últimos 30 dias |
-| Dr Island | Acerca e diagnóstico | versão, origem dos dados, privacidade; separador «Registo de erros» |
+| BIP | Acerca e diagnóstico | versão, origem dos dados, privacidade; separador «Registo de erros» |
 
 - As três fontes seguem a mesma ordem: ligação, o que mostrar, «Avançado». O «Estado» diz o que falta e, quando há, o comando a correr (`ConnectionState`).
 - «Avançado» (`AdvancedSection`) vem fechado e diz o que tem dentro: intervalos de leitura, JQL e projeto do backlog, caminho do `gh`, estimativa local e preços do Claude, velocidade da animação e ajuste do notch.

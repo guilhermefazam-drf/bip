@@ -2,7 +2,7 @@
 
 *[← Índice das funcionalidades](../features.md)*
 
-Levantamento factual, a partir do código, de todas as features e regras da app Dr Island (antes "Token Island"): central de controlo do dia de trabalho da equipa de dev da Doutor Finanças, apresentada como "Dynamic Island" no notch do MacBook.
+Levantamento factual, a partir do código, de todas as features e regras da app BIP (antes "Dr Island" e "Token Island"): central de controlo do dia de trabalho da equipa de dev da Doutor Finanças, apresentada como "Dynamic Island" no notch do MacBook.
 
 ## Visão geral
 

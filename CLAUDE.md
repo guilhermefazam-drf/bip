@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Dr Island (formerly "Token Island"): a native macOS 14+ menu-bar app (`LSUIElement`, accessory policy) that draws a "Dynamic Island" around the MacBook notch (a 150pt pill on screens without one). It shows Claude usage/cost, GitHub PRs, Jira tasks and sprint, music, a focus timer and app shortcuts; hovering expands it. Built for the Doutor Finanças dev team.
+BIP (formerly "Dr Island" and "Token Island"; modules, bundle id and data folders still say `DrIsland`): a native macOS 14+ menu-bar app (`LSUIElement`, accessory policy) that draws a "Dynamic Island" around the MacBook notch (a 150pt pill on screens without one). It shows Claude usage/cost, GitHub PRs, Jira tasks and sprint, music, a focus timer and app shortcuts; hovering expands it. Built for the Doutor Finanças dev team.
 
 User-facing text, README and `docs/` are in European Portuguese; code and comments are in English. `docs/features.md` indexes the factual feature and business-rule inventory in `docs/features/`; keep the relevant feature page in sync when behaviour changes.
 
@@ -13,13 +13,13 @@ User-facing text, README and `docs/` are in European Portuguese; code and commen
 Pure SwiftPM, no Xcode project.
 
 ```bash
-scripts/bundle.sh release   # build DrIsland.app (ad-hoc signed); also `debug`
+scripts/bundle.sh release   # build BIP.app (ad-hoc signed); also `debug`
 scripts/dev.sh                     # dev copy with demo data, rebuilt + relaunched on every save (--real for real data)
 scripts/dmg.sh # release build + versioned DMG
 scripts/test.sh
 scripts/test.sh --filter SprintTests
 scripts/test.sh --filter "SprintTests/progressIsClampedAndLinear"
-open DrIsland.app
+open BIP.app
 xcrun swift-format lint -r Sources Tests Package.swift   # style in .swift-format; `format -i` fixes it
 ```
 

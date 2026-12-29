@@ -4,6 +4,9 @@
 
 ## Por lançar
 
+## v1.7.0 (29/dez/2026)
+
+- A app passa a chamar-se **BIP** (antes Dr Island). Definições, token e cópias de segurança mantêm-se; a pasta do OneDrive continua a ser `Dr Island`.
 ## v1.6.0 (29/dez/2026)
 
 - [Ilha arrastável](./draggable-island.md): a ilha abre da mesma forma em todos os ecrãs (sem notch deixa de esperar 0,4 s com o rato parado e passa a seguir a «Espera antes de abrir»); para a arrastar é agora preciso **⌘** em qualquer ecrã.

@@ -38,8 +38,8 @@ struct MusicBlock: View {
                             } label: {
                                 Text(
                                     store.needsAutomation
-                                        ? "Permite o Dr Island em Automação — toca para pedir"
-                                        : "Permite o Dr Island em Acessibilidade — toca para pedir"
+                                        ? "Permite o BIP em Automação — toca para pedir"
+                                        : "Permite o BIP em Acessibilidade — toca para pedir"
                                 )
                                 .font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.amber)).lineLimit(1)
                             }

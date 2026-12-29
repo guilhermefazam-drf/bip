@@ -1,6 +1,6 @@
-# Dr Island — documentação por funcionalidade (v1.6.0)
+# BIP — documentação por funcionalidade (v1.7.0)
 
-Este índice organiza as regras de negócio, os comportamentos e as limitações da Dr Island por tema. O conteúdo detalhado foi separado por funcionalidade para facilitar consulta e manutenção; as páginas preservam o inventário factual anterior.
+Este índice organiza as regras de negócio, os comportamentos e as limitações da BIP por tema. O conteúdo detalhado foi separado por funcionalidade para facilitar consulta e manutenção; as páginas preservam o inventário factual anterior.
 
 ## Visão geral
 
