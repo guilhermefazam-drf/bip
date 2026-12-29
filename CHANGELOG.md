@@ -4,6 +4,8 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.8.2] — 2026-12-29
+
 ### Adicionado
 - Havendo versão nova, um botão no topo da ilha, ao lado do «ao vivo», abre a release no GitHub (desliga-se em Acerca).
 
