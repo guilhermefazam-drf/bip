@@ -33,7 +33,7 @@ struct UpdateSection: View {
             } label: {
                 status
             }
-            Toggle("Verificar uma vez por dia", isOn: $enabled)
+            Toggle("Verificar versões novas", isOn: $enabled)
             Toggle("Destacar a versão nova na ilha", isOn: $highlight)
             SectionNote("Pergunta ao GitHub qual é a última versão, sem enviar dados teus. A app nunca se atualiza sozinha.")
         }

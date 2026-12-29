@@ -15,6 +15,10 @@ import Testing
         #expect(UpdatePolicy.isDue(now: now, checkedAt: ago(24), triedAt: ago(24)))
     }
 
+    @Test func everyLaunchIsDueWhateverTheLastReading() {
+        #expect(UpdatePolicy.isDue(now: now, checkedAt: ago(0.1), triedAt: ago(0.1), atLaunch: true))
+    }
+
     @Test func aFailureIsNotRepeatedWithinTheHour() {
         #expect(!UpdatePolicy.isDue(now: now, checkedAt: nil, triedAt: ago(0.9)))
         #expect(UpdatePolicy.isDue(now: now, checkedAt: nil, triedAt: ago(1)))

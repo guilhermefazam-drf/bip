@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+- Versões novas procuradas em cada arranque; o botão «Nova versão» passa para o rodapé.
+
 ## v1.8.2 (29/dez/2026)
 
 - Botão de versão nova no topo da ilha, ao lado do «ao vivo», com interruptor em Acerca.
