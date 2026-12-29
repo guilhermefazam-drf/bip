@@ -7,7 +7,7 @@ Card «Memória» (`IslandBlock.memory`, `showMemory`, desligado por omissão): 
 **O que mostra**
 - As 5 apps com mais memória, com os processos auxiliares somados na app a que pertencem (as páginas do Safari contam para o Safari). Processos sem app juntam-se pelo nome («node · 13»); os do Claude Code aparecem como «Claude Code».
 - Entram também, sempre, as apps pausadas a partir do card e até 2 que gastem um núcleo inteiro ou mais: podem travar o Mac com pouca memória.
-- Memória: a mesma conta do Monitor de Atividade (`phys_footprint`). Processador: percentagem de um núcleo desde a leitura anterior, por isso pode passar de 100 %.
+- Memória: a mesma conta do Monitor de Atividade (`phys_footprint`). Processador («CPU 277 %»): percentagem de um núcleo desde a leitura anterior, somada em todos os processos da app, por isso pode passar de 100 %. É a escala do Monitor de Atividade; a dica da linha di-la em núcleos («2,8 dos 10 do Mac»).
 - Cor do ponto: verde; âmbar a partir de 50 % de um núcleo; vermelho a partir de 100 %; vazio em pausa.
 - Cabeçalho: a pressão da memória segundo o macOS (normal, alta ou crítica) e a percentagem livre.
 - Com o rato sobre o card a ordem não muda, para um clique não apanhar outra app.

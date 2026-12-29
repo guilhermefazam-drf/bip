@@ -13,9 +13,16 @@ import Testing
     }
 
     @Test func cpu() {
-        #expect(MemoryText.cpu(277.4) == "277 %")
-        #expect(MemoryText.cpu(0.2) == "0 %")
+        #expect(MemoryText.cpu(277.4) == "CPU 277 %")
+        #expect(MemoryText.cpu(0.2) == "CPU 0 %")
         #expect(MemoryText.cpu(nil) == "")
+    }
+
+    /// Past 100 % is right: the scale is one core, and the Mac has several.
+    @Test func cpuInCores() {
+        #expect(MemoryText.cores(277.4, of: 10) == "CPU 277 % de um núcleo: 2,8 dos 10 do Mac")
+        #expect(MemoryText.cores(100, of: 8) == "CPU 100 % de um núcleo: 1,0 dos 8 do Mac")
+        #expect(MemoryText.cores(nil, of: 10) == nil)
     }
 
     @Test func pressure() {

@@ -52,11 +52,11 @@ struct MemoryRow: View {
             meta(MemoryText.size(app.footprint), color: palette.text)
                 .frame(minWidth: metrics.type(44), alignment: .trailing)
             meta(app.pausedText ?? MemoryText.cpu(app.cpu), color: cpuColor)
-                .frame(minWidth: metrics.type(44), alignment: .trailing)
+                .frame(minWidth: metrics.type(66), alignment: .trailing)
                 .accessibilityLabel(
                     app.isPaused
                         ? "em pausa: \(app.pausedCount) de \(app.processes.count)"
-                        : "\(MemoryText.cpu(app.cpu)) de um núcleo do processador")
+                        : cores ?? "")
         }
         .fixedSize()
     }
@@ -104,8 +104,12 @@ struct MemoryRow: View {
         }
     }
 
+    private var cores: String? { MemoryText.cores(app.cpu, of: ProcessInfo.processInfo.processorCount) }
+
     private var tip: String {
-        let count = "\(app.name) · " + (app.processes.count == 1 ? "1 processo" : "\(app.processes.count) processos")
+        let processes = "\(app.name) · " + (app.processes.count == 1 ? "1 processo" : "\(app.processes.count) processos")
+        // Past 100 % is common: the percentage is of one core.
+        let count = app.isPaused ? processes : [processes, cores].compactMap { $0 }.joined(separator: " · ")
         if app.protection == .all { return "\(count) · faz parte do macOS ou do Dr Island: só para ver" }
         if app.isPaused, app.pausedCount < app.processes.count { return "\(count), \(app.pausedCount) em pausa" }
         if app.isPaused { return "\(count) · em pausa não responde nem gasta processador, mas a memória só volta ao fechar" }

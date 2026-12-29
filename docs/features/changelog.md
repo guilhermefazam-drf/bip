@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+- Card [«Memória»](./memory.md): a percentagem de cada app diz agora que é CPU, e a dica da linha explica-a em núcleos (277 % são 2,8 dos 10 do Mac), para não se confundir com a memória.
+
 ## v1.5.0 (28/dez/2026)
 
 - [Abrir a ilha](./layout-and-appearance.md): no notch, a ilha reage quando o rato chega e abre 0,1 s depois (ajustável), com toque no trackpad opcional. Os cards entram um a um, sem desfoque.
