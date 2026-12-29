@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+- Logótipo do BIP (um batimento): novo ícone da app, e o arranque mostra «BIP by Doutor Finanças» com o logótipo animado.
+- A versão que está a correr aparece no rodapé da ilha, ao lado do logótipo da Doutor Finanças.
 ## v1.7.0 (29/dez/2026)
 
 - A app passa a chamar-se **BIP** (antes Dr Island). Definições, token e cópias de segurança mantêm-se; a pasta do OneDrive continua a ser `Dr Island`.
