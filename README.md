@@ -1,5 +1,7 @@
 # BIP
 
+**B**uilds, **I**ssues and **P**ull requests: o bip do médico de serviço, que toca quando há algo que precisa de ti.
+
 App nativa para macOS que transforma o notch do MacBook (ou uma pílula, em ecrãs sem notch) numa central de controlo do dia de trabalho: mostra o uso do **Claude**, os teus **Pull Requests** (GitHub), as tasks e a sprint do **Jira**, música, um temporizador de foco e atalhos de apps. Com o rato por cima do notch (ou com o atalho global, ⌃⌥I por omissão), a ilha expande.
 
 Feita para a equipa de desenvolvimento da Doutor Finanças. A documentação detalhada de cada funcionalidade, com imagens, está em [docs/features.md](docs/features.md).

@@ -1200,6 +1200,10 @@ struct IslandView: View {
             .reduce(0) { $0 + ($1.kind == .splash ? IslandLayout.splashRowHeight : IslandLayout.peekRowHeight) }
     }
 
+    private var miniWidth: CGFloat {
+        peekItems.contains { $0.kind == .splash } ? IslandLayout.splashPeekWidth : IslandLayout.peekWidth
+    }
+
     /// A small island under the notch that lists only the PRs that just changed.
     private var miniIsland: some View {
         let shape = IslandShape(
@@ -1207,7 +1211,7 @@ struct IslandView: View {
             notchWidth: metrics.width, notchHeight: metrics.height,
             collapsedRadius: notchCornerRadius, expandedRadius: 18, closedTop: isRound)
         return Color.clear
-            .frame(width: IslandLayout.peekWidth, height: miniHeight)
+            .frame(width: miniWidth, height: miniHeight)
             .background(alignment: .top) { shape.fill(Color.black) }
             .overlay(alignment: .top) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -1217,7 +1221,7 @@ struct IslandView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, metrics.height + 6)
-                .frame(width: IslandLayout.peekWidth, alignment: .top)
+                .frame(width: miniWidth, alignment: .top)
                 .opacity(peekContent)
                 .scaleEffect(reduceMotion ? 1 : 0.9 + 0.1 * peekContent, anchor: .top)
                 .offset(y: peekDrop)
@@ -1248,7 +1252,7 @@ struct IslandView: View {
                     tick: approvalTick, approvers: approvalNames, notchWidth: metrics.width,
                     notchHeight: metrics.height, thickness: CGFloat(thickness), rowOffset: approvalRowOffset
                 )
-                .frame(width: IslandLayout.peekWidth, height: miniHeight, alignment: .top)
+                .frame(width: miniWidth, height: miniHeight, alignment: .top)
             }
             .opacity(state.expanded ? 0 : peekOpacity)
             .allowsHitTesting(false)
@@ -1278,7 +1282,7 @@ struct IslandView: View {
                 .shadow(color: Color(notchPalette.green).opacity(0.9), radius: 7)
                 .opacity(newSessionFlash)
         }
-        .frame(width: IslandLayout.peekWidth, height: miniHeight, alignment: .top)
+        .frame(width: miniWidth, height: miniHeight, alignment: .top)
     }
 
     @ViewBuilder private func peekRow(_ change: PRChange) -> some View {
@@ -1638,7 +1642,7 @@ struct IslandView: View {
 
     /// The mini island on a side: a card beside the bar with the alerts, level with it.
     @ViewBuilder private var sidePeek: some View {
-        let width = IslandLayout.peekWidth
+        let width = miniWidth
         let rows = peekItems.reduce(0) { $0 + ($1.kind == .splash ? IslandLayout.splashRowHeight : IslandLayout.peekRowHeight) }
         let height = max(rows, IslandLayout.peekRowHeight) + 20
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -1862,7 +1866,7 @@ struct IslandView: View {
                     .opacity(newSessionSparkle)
                     // Beside the mini island when it announces the session, beside the notch otherwise.
                     .offset(
-                        x: side * ((newSessionOnMini ? IslandLayout.peekWidth : metrics.width) / 2 + CGFloat(thickness) + 16)
+                        x: side * ((newSessionOnMini ? miniWidth : metrics.width) / 2 + CGFloat(thickness) + 16)
                             - (side < 0 ? wing : 0),
                         y: metrics.height / 2 - 6
                     )

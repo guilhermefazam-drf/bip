@@ -74,11 +74,7 @@
 - Com «Reduzir movimento», nada se desloca, cresce ou afunda; ficam o realce e as transições de opacidade.
 - Quando a mola passa do tamanho final, o fundo acompanha e os cantos continuam redondos (`Overshoot` limita o excesso à folga da janela).
 
-**Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): «BIP by Doutor Finanças». O logótipo do BIP (um batimento, `PulseShape`) desenha-se, bate uma vez, e sai no fim com o resto. Por baixo, o logo da Doutor Finanças (`SplashLogo`, inspirado no preloader):
-1. O balão do logo aparece ao centro, passa um pouco do tamanho final e assenta.
-2. Desliza para a esquerda e «doutorfinanças» sai de trás dele para a direita, com um ligeiro desfoque de movimento.
-3. O logo completo fica parado cerca de 1 s.
-4. O nome recolhe-se para dentro do balão, que volta ao centro e encolhe até desaparecer.
+**Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): numa mini ilha mais larga (450 pt), lado a lado, o logótipo e o nome do BIP e «by» com o logótipo da Doutor Finanças, parado. O movimento é o do preloader da Doutor Finanças, agora conduzido pelo logótipo do BIP (um batimento, `PulseShape`): aparece ao centro, desliza para a esquerda e de trás dele sai o resto; volta tudo a esconder-se atrás dele e, já sozinho, redesenha o batimento, faz o «bip» e encolhe.
 
 Com «Reduzir movimento», os logótipos só aparecem em fade. Quando e onde o splash toca está em [Avisos e alertas](./alerts.md).
 

@@ -4,6 +4,9 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+### Alterado
+- O arranque é maior: o logótipo do BIP desliza para o lado, de trás dele sai «BIP by Doutor Finanças» e no fim faz o «bip».
+
 ## [1.8.0] — 2026-12-29
 
 ### Adicionado
