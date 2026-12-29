@@ -43,7 +43,7 @@ enum Settings {
             SettingsKey.animEffect: IslandEffect.default.rawValue,
             SettingsKey.alertPulse: true,
             SettingsKey.claudeNewSessionNotice: true,
-            SettingsKey.borderAnimation: true,
+            SettingsKey.borderAnimation: true, SettingsKey.musicAurora: true,
             SettingsKey.claudeUpdateAnimation: true,
             SettingsKey.claudeNewSessionAnimation: true,
             SettingsKey.alertDot: true,
@@ -108,7 +108,7 @@ enum Settings {
             SettingsKey.focusAutoStart: false,
             SettingsKey.costEnabled: true,
             SettingsKey.showCost: false,
-            SettingsKey.modelPrices: PriceTable.standard.encoded(),
+            SettingsKey.modelPrices: PriceTable.standard.encoded(), SettingsKey.euroRate: UsageCost.defaultEuroRate,
             SettingsKey.showMusic: true,
             SettingsKey.musicIndicator: true,
             SettingsKey.usageHistory: "[]",
@@ -179,7 +179,7 @@ enum Settings {
         get { let v = UserDefaults.standard.double(forKey: SettingsKey.usageCalibrationLimit); return v > 0 ? v : nil }
         set { UserDefaults.standard.set(newValue ?? 0, forKey: SettingsKey.usageCalibrationLimit) }
     }
-    static let defaultAnimSpeed = 1.6
+    static let defaultAnimSpeed = 2.4
     static let defaultAnimBounce = 0.55
     static let defaultCollapseDelay = 0.2
     static var collapseDelay: TimeInterval {
@@ -274,6 +274,10 @@ enum Settings {
         }
     }
     static var expandOnHover: Bool { UserDefaults.standard.bool(forKey: SettingsKey.expandOnHover) }
+    /// A cost in dollars as the app shows it: in euros, at the rate in the settings.
+    static func euros(_ dollars: Double) -> String {
+        UsageCost.euros(dollars: dollars, rate: UserDefaults.standard.double(forKey: SettingsKey.euroRate))
+    }
     static var priceTable: PriceTable { PriceTable.decode(UserDefaults.standard.string(forKey: SettingsKey.modelPrices)) }
     static var focusConfig: FocusTimer.Config {
         let d = UserDefaults.standard
@@ -319,6 +323,7 @@ enum Settings {
         set { UserDefaults.standard.set(newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue), forKey: SettingsKey.pausedProcesses) }
     }
     static var showMusic: Bool { UserDefaults.standard.bool(forKey: SettingsKey.showMusic) }
+    static var musicAurora: Bool { UserDefaults.standard.bool(forKey: SettingsKey.musicAurora) }
     static var musicIndicator: Bool { UserDefaults.standard.bool(forKey: SettingsKey.musicIndicator) }
     static var showIsland: Bool { UserDefaults.standard.bool(forKey: SettingsKey.showIsland) }
     /// Stable ids (display UUIDs) of the screens the user switched the island off on.

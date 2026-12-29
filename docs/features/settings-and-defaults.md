@@ -60,6 +60,7 @@ O que está em cada página: [Páginas das Definições](layout-and-appearance.m
 | `alertPeekFullscreen` («Mini ilha por cima de apps em ecrã inteiro») | desligado |
 | `alertPeekAllScreens` («Mini ilha em todos os ecrãs») | desligado, não sincronizado |
 | `showOwner` | ligado |
-| `borderAnimation` (borda animada com música) | ligado |
+| `musicAurora` (aurora com música) | ligado |
+| `borderAnimation` (aurora animada) | ligado |
 | `claudeUpdateAnimation` | ligado |
 | `claudeNewSessionAnimation` | ligado |

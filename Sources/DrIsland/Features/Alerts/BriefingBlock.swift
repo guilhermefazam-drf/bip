@@ -5,6 +5,8 @@ import SwiftUI
 /// «O que mudou desde…»: the PRs and tasks that changed since the last look, one row each, with a count per source and a button to dismiss it.
 struct BriefingBlock: View {
     let entries: [AlertEntry]
+    /// Events behind each row, by `prID` (`DayBriefing.eventCounts`).
+    let counts: [String: Int]
     let since: Date
     let dismiss: () -> Void
     /// The island's cards are in: the rows follow them.
@@ -39,7 +41,7 @@ struct BriefingBlock: View {
             .frame(height: Self.summaryHeight(metrics), alignment: .leading)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(listed.enumerated()), id: \.element.id) { position, entry in
-                    EntryRow(entry: entry, caption: DayBriefing.caption(entry, now: Date()))
+                    EntryRow(entry: entry, caption: DayBriefing.caption(entry, now: Date()), more: (counts[entry.prID] ?? 1) - 1)
                         .rowAppearance(shown, position, of: listed.count, speed: speed)
                         .rowMotion(position, of: listed.count)
                 }

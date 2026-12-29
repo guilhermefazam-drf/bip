@@ -63,7 +63,10 @@ public struct GitHubClient: Sendable {
           timelineItems(last: 30, itemTypes: [REVIEW_REQUESTED_EVENT]) {
             nodes { ... on ReviewRequestedEvent { requestedReviewer { ... on User { login } } } }
           }
-          commits(last: 1) { nodes { commit { oid statusCheckRollup { state } } } }
+          commits(last: 1) { nodes { commit { oid statusCheckRollup { state contexts(first: 50) {
+            pageInfo { hasNextPage }
+            nodes { __typename ... on CheckRun { name status conclusion checkSuite { app { slug } } } ... on StatusContext { context state } }
+          } } } } }
         }
         """
 

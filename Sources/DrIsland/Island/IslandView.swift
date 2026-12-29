@@ -106,6 +106,7 @@ struct IslandView: View {
     @AppStorage(SettingsKey.alertRow) private var alertRow = true
     @AppStorage(SettingsKey.musicIndicator) private var musicIndicator = true
     @AppStorage(SettingsKey.borderAnimation) private var borderAnimation = true
+    @AppStorage(SettingsKey.musicAurora) private var musicAurora = true
     @AppStorage(SettingsKey.githubIncludeReviewRequests) private var includeReviews = true
     @AppStorage(SettingsKey.showBorder) private var showBorder = true
     @AppStorage(SettingsKey.borderThickness) private var thickness = 3.0
@@ -161,6 +162,7 @@ struct IslandView: View {
                             ringHalo
                                 .scaleEffect(x: noticeScale.width, y: noticeScale.height, anchor: .top)
                                 .animation(noticeSpring, value: state.noticing)
+                            aurora
                             playingWing
                         }
                         .opacity(state.arriving ? 0 : 1)
@@ -704,13 +706,16 @@ struct IslandView: View {
             let weekTip = [weekReset, weekOrigin].compactMap { $0 }.joined(separator: " · ")
             // An official value says where it comes from in place of the reset time, which moves to the tooltip.
             let official = store.sessionSource.officialDate.map { UsageFallback.label(receivedAt: $0, now: now) }
-            let tip = [statusMessage, official == nil ? nil : reset, showWeekly && !weekTip.isEmpty ? weekTip : nil].compactMap { $0 }
-                .joined(separator: " · ")
+            let spent = costStore.snapshot
+            let costToday = showCost ? "≈ " + Settings.euros(spent.today.total.cost) : nil
+            let costTip = costToday.map { "Hoje \($0) · 7 dias ≈ " + Settings.euros(spent.week.total.cost) }
+            let tip = [statusMessage, official == nil ? nil : reset, showWeekly && !weekTip.isEmpty ? weekTip : nil, costTip]
+                .compactMap { $0 }.joined(separator: " · ")
             return .init(
                 id: kpi.rawValue, title: "Claude", icon: "sparkle", source: .claude,
                 value: (store.isEstimate ? "≈" : "") + "\(Int((fraction * 100).rounded()))", unit: "%",
                 detail: store.hasValue ? official ?? reset : "sem leitura", gauge: .bar(fraction, colour), valueColor: colour,
-                aside: showWeekly ? week : nil, tip: tip.isEmpty ? nil : tip)
+                aside: showWeekly ? week : nil, headerNote: costToday, tip: tip.isEmpty ? nil : tip)
         case .pullRequests:
             let hasPRs = !prStore.snapshot.authored.isEmpty || !prStore.snapshot.reviewRequested.isEmpty
             if prStore.status != .ok && !hasPRs {
@@ -1431,7 +1436,7 @@ struct IslandView: View {
         guard placement == nil, !state.lifted, musicIndicator, musicStore.showsControls, !state.fullscreen, !state.splashPending else {
             return 0
         }
-        return PlayingWing.width(notchHeight: metrics.height)
+        return PlayingWing.width(beside: metrics)
     }
 
     /// `playingWidth` as drawn: folded away while the island or the mini island is out.
@@ -1596,7 +1601,7 @@ struct IslandView: View {
             .environment(\.islandColumnWidth, stripColumnWidth)
             // Only the app shortcuts: the dock's music end and the logo do not fit one column (the bar shows the music).
             if !shortcuts.isEmpty {
-                FooterShortcuts(shortcuts: shortcuts, music: nil, height: Self.footerShortcutsHeight)
+                FooterShortcuts(shortcuts: shortcuts, height: Self.footerShortcutsHeight)
                     .frame(width: stripColumnWidth, alignment: .leading)
             }
         }
@@ -1743,7 +1748,8 @@ struct IslandView: View {
         }
     }
 
-    private var borderMoves: Bool { borderAnimation && !reduceMotion && !ringHidden && musicStore.isPlaying }
+    private var showsAurora: Bool { musicAurora && musicStore.isPlaying }
+    private var borderMoves: Bool { borderAnimation && !reduceMotion && !ringHidden && showsAurora }
 
     /// What Claude's usage (and every state) is painted over: a quiet line and, while music plays, colours flowing slowly.
     private func ringBase(_ shape: NotchRing, thickness t: CGFloat) -> some View {
@@ -1751,8 +1757,20 @@ struct IslandView: View {
             shape.stroke(Color.white.opacity(0.14), style: StrokeStyle(lineWidth: t))
             FlowingGradient(colors: notchPalette.glow.map { Color($0) }, moves: borderMoves)
                 .mask { shape.stroke(style: StrokeStyle(lineWidth: t)) }
-                .opacity(musicStore.isPlaying ? 0.85 : 0)
+                .opacity(showsAurora ? 0.85 : 0)
+                .animation(.easeInOut(duration: 0.5), value: showsAurora)
+        }
+    }
+
+    /// On a notch, what says music is playing: there is no room beside it for controls.
+    @ViewBuilder private var aurora: some View {
+        if metrics.hasNotch, placement == nil, showBorder, musicAurora, !state.fullscreen {
+            AuroraGlow(colors: notchPalette.glow.map { Color($0) }, moves: borderMoves)
+                .frame(width: metrics.width + 2 * AuroraGlow.spread, height: metrics.height + AuroraGlow.reach)
+                .opacity(musicStore.isPlaying && !ringHidden && !state.lifted ? 1 : 0)
                 .animation(.easeInOut(duration: 0.5), value: musicStore.isPlaying)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
@@ -1760,8 +1778,8 @@ struct IslandView: View {
     /// says something, and the border's own colours on the rest.
     private var ringHalo: some View {
         followsOutline(ringHaloOutline)
-            .opacity(musicStore.isPlaying ? 1 : 0)
-            .animation(.easeInOut(duration: 0.5), value: musicStore.isPlaying)
+            .opacity(showsAurora ? 1 : 0)
+            .animation(.easeInOut(duration: 0.5), value: showsAurora)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -2010,14 +2028,6 @@ struct IslandView: View {
                 }
                 .islandUpright()
             }
-            .overlay(alignment: .bottom) {
-                if showManagement, !state.editingLayout {
-                    IslandPageDots(page: state.page) { state.go(to: $0) }
-                        .islandUpright()
-                        .opacity(showContent ? 1 : 0)
-                        .allowsHitTesting(showContent)
-                }
-            }
             .overlay(alignment: .top) {
                 IslandPager(progress: state.pageProgress, width: layoutWidth, alignment: floats ? .bottom : .top) {
                     details.environment(\.islandContentHidden, isHidden(.overview))
@@ -2121,7 +2131,7 @@ struct IslandView: View {
         .allowsHitTesting(showContent)
     }
 
-    /// Turns to the «Gestão» page (the sprint charts) and back; the same as swiping sideways or the dots at the bottom.
+    /// Turns to the «Gestão» page (the sprint charts) and back; the same as swiping sideways.
     /// Always shown: with the page turned off in the settings, clicking it turns the page on, so the charts are one
     /// click away instead of hidden behind a setting.
     private var managementButton: some View {
@@ -2363,7 +2373,9 @@ struct IslandView: View {
         case .alerts: EmptyView()
         case .briefing:
             BriefingBlock(
-                entries: briefingEntries, since: Date(timeIntervalSince1970: briefingSince), dismiss: { Briefing.dismiss() },
+                entries: briefingEntries,
+                counts: DayBriefing.eventCounts(alertHistory, since: Date(timeIntervalSince1970: briefingSince)),
+                since: Date(timeIntervalSince1970: briefingSince), dismiss: { Briefing.dismiss() },
                 shown: cardsIn, speed: speed)
         case .timeline: TimelineBlock(counts: todayCounts, showBriefing: { Briefing.activate() }, openDetails: { SettingsPage.openActivity(today: true) })
         case .containers: ContainersBlock(store: containersStore, state: state)
@@ -2410,9 +2422,13 @@ struct IslandView: View {
     @ViewBuilder private var dockRow: some View {
         if bottomRowHeight > 0 {
             ZStack {
-                if hasDockContent {
-                    FooterShortcuts(shortcuts: shortcuts, music: dockMusic, height: Self.footerShortcutsHeight)
+                if !shortcuts.isEmpty {
+                    FooterShortcuts(shortcuts: shortcuts, height: Self.footerShortcutsHeight)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if let dockMusic {
+                    // One column leaves little room between the shortcuts and the logo.
+                    FooterPlayer(store: dockMusic, titleWidth: layout.columnCount >= 2 ? 150 : 0, height: Self.footerShortcutsHeight)
                 }
                 brandLogo.frame(maxWidth: .infinity, alignment: .trailing)
             }

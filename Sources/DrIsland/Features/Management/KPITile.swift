@@ -41,6 +41,8 @@ struct KPITile: View {
         var gauge: Gauge = .none
         var valueColor: Color?
         var aside: Aside?
+        /// A short figure at the right end of the title (today's Claude cost).
+        var headerNote: String?
         /// Keeps the title at Compacto (the «Gestão» numbers mean nothing without it).
         var titleInCompact = false
         var tip: String?
@@ -90,6 +92,10 @@ struct KPITile: View {
                     }
                 }
                 Spacer(minLength: 4)
+                if let note = model.headerNote {
+                    Text(note).font(.system(size: CGFloat(metrics.metaSize), weight: .semibold).monospacedDigit())
+                        .foregroundStyle(Color(palette.text)).lineLimit(1).fixedSize()
+                }
                 controls
             }
             .frame(height: CGFloat(metrics.tile))

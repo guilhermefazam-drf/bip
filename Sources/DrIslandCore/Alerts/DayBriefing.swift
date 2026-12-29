@@ -42,6 +42,12 @@ public enum DayBriefing {
         entries.filter { $0.date > since }.sorted { $0.date > $1.date }
     }
 
+    /// How many events each PR or task had since then: the briefing shows one row for each, so the row says how many
+    /// it stands for.
+    public static func eventCounts(_ entries: [AlertEntry], since: Date) -> [String: Int] {
+        Dictionary(self.entries(entries, since: since).map { ($0.prID, 1) }, uniquingKeysWith: +)
+    }
+
     /// What the briefing lists: each PR or task noticed since then once, with its latest state, newest first. What counts
     /// as new is when the app noticed it (`date`): something that happened before the last look but was only read after
     /// it has not been seen. The order, and which state is the latest, go by when it happened.

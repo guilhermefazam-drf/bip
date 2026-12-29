@@ -4,6 +4,15 @@
 
 ## Por lançar
 
+- [Música](./music.md): no notch, a onda e o botão deixam de tapar os menus; fica uma aurora por baixo enquanto toca. Sem notch nada muda.
+- [Música](./music.md): nova opção Definições → Aparência → «Aurora com música», para não mostrar a aurora.
+- [Gestão](./sprint-management.md): saem os dois pontos ao fundo da ilha; muda-se de página pelo ícone do gráfico ou a deslizar.
+- [Animações](./layout-and-appearance.md): a velocidade por omissão sobe de 1,6× para 2,4×. Quem já a tinha gravada mantém o seu valor; «Repor» nas Definições passa a usar a nova.
+- [Pull Requests](./github-pull-requests.md): o check do CodeRabbit deixa de contar como CI, por isso já não há «CI passou» sem o CI ter corrido; no mesmo PR, o resultado do CI aparece antes das alterações pedidas.\n- [Resumo do dia](./daily-summary-and-timeline.md): cada linha diz quantos eventos do mesmo PR ou task estão por trás dela.
+- [Custo e tokens](./cost-and-tokens.md): os custos passam a euros (câmbio editável, 0,93 por omissão) e, no Bento, o custo de hoje aparece no título do destaque do Claude.
+- [Pull Requests](./github-pull-requests.md): novo aviso «CodeRabbit reviu» quando ele acaba de rever um commit novo teu e não tem mais nada a dizer.
+- [Música](./music.md): o browser e os podcasts aparecem mais depressa ao começar a tocar.
+- [Bento](./layout-and-appearance.md): o player passa para o centro do rodapé, com capa, anterior e seguinte.
 - Card [«Memória»](./memory.md): a percentagem de cada app diz agora que é CPU, e a dica da linha explica-a em núcleos (277 % são 2,8 dos 10 do Mac), para não se confundir com a memória.
 - [Fluidez da ilha](./layout-and-appearance.md): realce e clique nas linhas e nos botões, separadores e listas em movimento (incluindo sino, resumo do dia e mini ilha), cards que descem ao abrir e conteúdo que recolhe ao fechar.
 

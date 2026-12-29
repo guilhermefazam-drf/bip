@@ -12,6 +12,13 @@ import Testing
         }
     }
 
+    @Test func onlyAScreenWithoutANotchGrowsTheWing() {
+        let notch = NotchMetrics(width: 200, height: 38, hasNotch: true)
+        let pill = NotchMetrics(width: 150, height: 24, hasNotch: false)
+        #expect(PlayingWing.width(beside: notch) == 0)
+        #expect(PlayingWing.width(beside: pill) == PlayingWing.width(notchHeight: 24))
+    }
+
     @Test func theWingTakesClicksAndTheNotchOpensTheIsland() {
         let screen = CGRect(x: 0, y: 0, width: 1500, height: 1000)
         let metrics = NotchMetrics(width: 200, height: 38, hasNotch: true)

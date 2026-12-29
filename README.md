@@ -148,7 +148,7 @@ Cada bloco está num card próprio e pode ser organizado em 1 a 3 colunas em **D
 - **Claude** — uso da sessão e da semana, e histórico. A linha «Semana» marca «redefinida» ou «promoção» quando for o caso; a dica mostra a semana por produto e os créditos de uso.
 - **Git** — Os meus PRs e A rever; aparecem em abas quando ambas as listas estão ligadas e têm conteúdo. Um PR onde te pediram review fica em A rever até o aprovares, mesmo que já o tenhas comentado. Menu de contexto para abrir, copiar o link ou silenciar um PR.
 - **Jira** — As minhas tasks e Aprovações; aparecem em abas quando ambas as listas estão ligadas e têm conteúdo. Com o card da sprint visível, mostra só as que estão fora da sprint (e não aparece se não houver nenhuma).
-- **Música** — Spotify, Música e o que toca no browser. Enquanto toca, a ilha fechada mostra um botão de pausa à esquerda do notch.
+- **Música** — Spotify, Música e o que toca no browser. Enquanto toca, há uma aurora por baixo do notch; em ecrãs sem notch, a pílula mostra um botão de pausa.
 - **Foco** — temporizador Pomodoro (também na barra de menu).
 - **Sessões** (desligado por omissão; liga em Definições → Cards) — o que cada sessão do Claude Code está a fazer. Avisa quando uma espera por ti ou acaba um trabalho longo; enquanto alguma espera, há um anel junto ao notch. Clica numa linha para ires à app onde corre.
 - **Containers** (desligado por omissão; liga em Definições → Cards) — os containers do Docker por projeto do Compose, com botões para arrancar, parar e reiniciar. [Detalhes](docs/features/containers.md)

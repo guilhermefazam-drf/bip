@@ -55,7 +55,7 @@ extension PRChange.Kind {
     /// event even though it reads the same; a state (conflicts, CI) may only be flickering.
     var repeatWindow: TimeInterval {
         switch self {
-        case .newComment, .jiraComment, .codeRabbit, .newCommits: return 60
+        case .newComment, .jiraComment, .codeRabbit, .codeRabbitReviewed, .newCommits: return 60
         default: return 12 * 3600
         }
     }

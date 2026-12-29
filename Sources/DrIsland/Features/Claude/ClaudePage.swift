@@ -8,6 +8,7 @@ struct ClaudePage: View {
     @AppStorage(SettingsKey.showWeekly) private var showWeekly = true
     @AppStorage(SettingsKey.showForecast) private var forecast = true
     @AppStorage(SettingsKey.showCost) private var showCost = false
+    @AppStorage(SettingsKey.euroRate) private var euroRate = UsageCost.defaultEuroRate
     @AppStorage(SettingsKey.costEnabled) private var costEnabled = true
     @AppStorage(SettingsKey.amberThreshold) private var amber = 60.0
     @AppStorage(SettingsKey.redThreshold) private var red = 85.0
@@ -34,7 +35,7 @@ struct ClaudePage: View {
                 ToggleRow("Previsão de esgotamento", detail: "«Esgota às HH:mm», só se for antes de a sessão reiniciar.", isOn: $forecast)
                 ToggleRow(
                     "Tokens e custo",
-                    detail: costEnabled ? "O consumo de hoje e dos últimos 7 dias." : "Liga primeiro o cálculo, em baixo.",
+                    detail: costEnabled ? "O consumo de hoje e dos últimos 7 dias; no Bento, o custo de hoje no título." : "Liga primeiro o cálculo, em baixo.",
                     isOn: $showCost
                 )
                 .disabled(!costEnabled)
@@ -58,6 +59,9 @@ struct ClaudePage: View {
                 LocalEstimateSettings()
                 if costEnabled {
                     ForEach([ModelFamily.opus, .sonnet, .haiku], id: \.self) { ModelPriceRow(family: $0, pricesJSON: $pricesJSON) }
+                    SliderRow(
+                        title: "Câmbio (€ por dólar)", value: euroRate.formatted(.number.precision(.fractionLength(2))),
+                        number: $euroRate, range: 0.7...1.2, step: 0.01)
                     LabeledContent {
                         Button("Repor preços") { pricesJSON = PriceTable.standard.encoded() }
                     } label: {

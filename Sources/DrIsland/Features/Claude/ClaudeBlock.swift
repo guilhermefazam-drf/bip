@@ -162,8 +162,8 @@ struct ClaudeBlock: View {
     private var costTiles: some View {
         let today = costStore.snapshot.today, week = costStore.snapshot.week
         return HStack(spacing: 8) {
-            tile("Hoje", "\(UsageCost.compactTokens(today.total.tokens)) tok · ≈ \(UsageCost.dollars(today.total.cost))")
-            tile("7 dias", "≈ \(UsageCost.dollars(week.total.cost))")
+            tile("Hoje", "\(UsageCost.compactTokens(today.total.tokens)) tok · ≈ \(Settings.euros(today.total.cost))")
+            tile("7 dias", "≈ \(Settings.euros(week.total.cost))")
         }
         .accessibilityElement(children: .combine)
         .islandTip(
