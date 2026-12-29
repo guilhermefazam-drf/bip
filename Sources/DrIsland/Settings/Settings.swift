@@ -266,7 +266,7 @@ enum Settings {
         switch kind {
         case .left: return alertOnClose
         case .merged: return d.bool(forKey: SettingsKey.alertMerged)
-        case .ciStarted: return d.bool(forKey: SettingsKey.alertCIStarted)
+        case .ciStarted, .codeRabbitStarted: return d.bool(forKey: SettingsKey.alertCIStarted)
         case .newComment, .mentioned: return d.bool(forKey: SettingsKey.alertComments)
         case .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers: return d.bool(forKey: SettingsKey.alertJira)
         case .sessionWaiting, .sessionDone, .sessionFailed: return d.bool(forKey: SettingsKey.sessionAlerts)
