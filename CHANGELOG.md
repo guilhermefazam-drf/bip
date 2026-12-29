@@ -4,6 +4,9 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+### Alterado
+- O anel de sessão do Claude à tua espera passa de azul a amarelo (âmbar).
+
 ## [1.8.0] — 2026-12-29
 
 ### Adicionado

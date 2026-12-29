@@ -1324,7 +1324,7 @@ struct IslandView: View {
         if sessionsWaiting > 0, placement == nil, !state.expanded, !state.fullscreen, !state.splashPending {
             let before = (prStore.attention != .none ? 1 : 0) + (showsNewsDot ? 1 : 0)
             Circle()
-                .strokeBorder(Color(notchPalette.accent), lineWidth: 2)
+                .strokeBorder(Color(notchPalette.amber), lineWidth: 2)
                 .frame(width: 8, height: 8)
                 .offset(x: metrics.width / 2 + CGFloat(thickness) + 9 + CGFloat(before) * 11, y: metrics.height / 2 - 4)
                 .transition(.scale.combined(with: .opacity))

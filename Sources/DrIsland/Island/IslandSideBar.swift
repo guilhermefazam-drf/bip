@@ -68,7 +68,7 @@ struct IslandSideBar: View {
             cell("checklist", "\(tasks)", color: nil)
             if approvals > 0 { cell("checkmark.seal", "\(approvals)", color: nil) }
         case .sessions(let waiting):
-            cell("hand.raised", "\(waiting)", color: Color(palette.accent))
+            cell("hand.raised", "\(waiting)", color: Color(palette.amber))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(SessionText.waiting(waiting))
         case .focus(let remaining):

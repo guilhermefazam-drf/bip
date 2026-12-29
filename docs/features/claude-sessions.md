@@ -30,7 +30,7 @@ Card «Sessões» (`IslandBlock.sessions`, `showSessions`, desligado por omissã
 - Usa os [canais](./alerts.md) que tiveres ligados. Com a mini ilha desligada, Definições → Cards sugere ligá-la.
 - Depois de o Mac estar bloqueado ou a dormir, só avisa das que ficaram à espera.
 - Um aviso retido (ecrã inteiro) não aparece se entretanto respondeste.
-- **Anel junto ao notch:** fica visível enquanto houver uma sessão à espera, também se já esperava quando a app abriu. Abrir a ilha não o apaga. Vem a seguir aos pontos de atenção e dos avisos por ver, e distingue-se deles por ser vazio. Fora do notch, a barrinha mostra antes uma mão e o número de sessões. Desliga-se com os avisos.
+- **Anel âmbar junto ao notch:** fica visível enquanto houver uma sessão à espera, também se já esperava quando a app abriu. Abrir a ilha não o apaga. Vem a seguir aos pontos de atenção e dos avisos por ver, e distingue-se deles por ser vazio. Fora do notch, a barrinha mostra antes uma mão e o número de sessões. Desliga-se com os avisos.
 
 **Leitura** (`SessionsStore`, `SessionsClient`, `SessionsPolling`)
 - `claude agents --json --all`, a forma que o Claude Code documenta para outros programas: de 9 em 9 s, ou de 3 em 3 s com a ilha aberta. Só com o card ligado e visível no layout.
