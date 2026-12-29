@@ -239,10 +239,15 @@ struct IslandView: View {
                     }
                     return
                 }
-                withAnimation(.easeIn(duration: 0.12 / speed)) { peekContent = 0 }
+                withAnimation(.easeInOut(duration: 0.26 / speed)) { peekContent = 0 }
                 withAnimation(.spring(response: 0.34 / speed, dampingFraction: 0.9)) { peekProgress = 0 }
             } else {
-                peekItems = items
+                // Only while it is already up: the rows kept from the last time must not be seen leaving.
+                if old.isEmpty || items.contains(where: { $0.kind == .splash }) {
+                    peekItems = items
+                } else {
+                    withAnimation(RowMotion.list(reduceMotion: reduceMotion)) { peekItems = items }
+                }
                 if reduceMotion {
                     // Already full size, so it only fades in.
                     withTransaction(Transaction(animation: nil)) { peekProgress = 1 }
@@ -269,7 +274,10 @@ struct IslandView: View {
                     }
                 }
                 withAnimation(.spring(response: 0.42 / speed, dampingFraction: min(openDamping + 0.05, 0.9))) { peekProgress = 1 }
-                withAnimation(.easeOut(duration: 0.25).delay(0.1 / speed)) { peekContent = 1 }
+                let arrival: Animation =
+                    items.contains { $0.kind == .splash }
+                    ? .easeOut(duration: 0.25) : .spring(response: 0.44 / speed, dampingFraction: 0.78)
+                withAnimation(arrival.delay(0.1 / speed)) { peekContent = 1 }
             }
         }
         .onChange(of: state.page) { _, page in if page == .management { managementStore.refreshIfNeeded() } }
@@ -310,9 +318,9 @@ struct IslandView: View {
                     }
                 }
             } else {
-                withAnimation(.easeIn(duration: 0.12 / speed)) { showContent = false }
+                withAnimation(.easeInOut(duration: 0.26 / speed)) { showContent = false }
                 contentTask = Task {
-                    try? await Task.sleep(for: .seconds(0.15 / speed))
+                    try? await Task.sleep(for: .seconds(0.28 / speed))
                     guard !Task.isCancelled else { return }
                     cardsIn = false
                 }
@@ -1175,6 +1183,12 @@ struct IslandView: View {
         return metrics.height + 6 + max(rows, IslandLayout.peekRowHeight) + 10
     }
 
+    /// How far above its place the mini island's content still is.
+    private var peekDrop: CGFloat {
+        if reduceMotion || peekItems.contains(where: { $0.kind == .splash }) { return 0 }
+        return -8 * CGFloat(1 - peekContent)
+    }
+
     /// Height of the mini island rows above the first review approval.
     private var approvalRowOffset: CGFloat {
         peekItems.prefix { $0.kind != .reviewApproved }
@@ -1192,13 +1206,16 @@ struct IslandView: View {
             .background(alignment: .top) { shape.fill(Color.black) }
             .overlay(alignment: .top) {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(peekItems) { change in peekRow(change).islandUpright() }
+                    ForEach(Array(peekItems.enumerated()), id: \.element.id) { position, change in
+                        peekRow(change).islandUpright().rowMotion(position, of: peekItems.count)
+                    }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, metrics.height + 6)
                 .frame(width: IslandLayout.peekWidth, alignment: .top)
                 .opacity(peekContent)
-                .scaleEffect(reduceMotion ? 1 : 0.92 + 0.08 * peekContent, anchor: .top)
+                .scaleEffect(reduceMotion ? 1 : 0.9 + 0.1 * peekContent, anchor: .top)
+                .offset(y: peekDrop)
             }
             .clipShape(shape)
             .background(alignment: .top) {
@@ -1622,10 +1639,13 @@ struct IslandView: View {
         let height = max(rows, IslandLayout.peekRowHeight) + 20
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(peekItems) { change in peekRow(change) }
+            ForEach(Array(peekItems.enumerated()), id: \.element.id) { position, change in
+                peekRow(change).rowMotion(position, of: peekItems.count)
+            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
+        .offset(y: peekDrop)
         .opacity(peekContent)
         .frame(width: width, height: height, alignment: .top)
         .background(shape.fill(Color.black))
@@ -2006,10 +2026,11 @@ struct IslandView: View {
                 }
                 .frame(width: layoutWidth, height: contentHeight, alignment: floats ? .bottom : .top)
                 .islandUpright()
+                .scaleEffect(showContent || reduceMotion ? 1 : 0.86, anchor: floats ? .bottom : .top)
                 .opacity(showContent ? 1 : 0)
                 // The cards come in one by one; all together they only leave. The short fade in is for turning around
                 // half way through closing.
-                .animation(showContent ? .easeOut(duration: 0.1) : .easeIn(duration: 0.12 / speed), value: showContent)
+                .animation(showContent ? .easeOut(duration: 0.1) : .easeInOut(duration: 0.26 / speed), value: showContent)
                 .allowsHitTesting(showContent)
             }
             // Under the list: a click anywhere else on the island (the bell included) only closes it.
@@ -2115,7 +2136,7 @@ struct IslandView: View {
                 .background(RoundedRectangle(cornerRadius: 7).fill(onCharts ? Color(notchPalette.accent).opacity(0.18) : .clear))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .islandTip(onCharts ? "Voltar à vista geral" : "Gestão: gráficos da sprint")
         .padding(.top, (metrics.height - 24) / 2)
         .scaleEffect(showContent || reduceMotion ? 1 : 0.5)
@@ -2142,7 +2163,7 @@ struct IslandView: View {
             .background(RoundedRectangle(cornerRadius: 7).fill(editing ? Color(notchPalette.accent).opacity(0.18) : .clear))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .islandTip(editing ? "Terminar a edição" : "Editar layout")
         .padding(.top, (metrics.height - 24) / 2)
         .scaleEffect(showContent || reduceMotion ? 1 : 0.5)
@@ -2158,7 +2179,7 @@ struct IslandView: View {
             Image(systemName: "arrow.clockwise").font(.system(size: 12)).foregroundStyle(headerInk.opacity(0.65))
                 .frame(width: 24, height: 24).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .islandTip("Atualizar agora")
         .padding(.top, (metrics.height - 24) / 2)
         .scaleEffect(showContent || reduceMotion ? 1 : 0.5)
@@ -2171,7 +2192,7 @@ struct IslandView: View {
             Image(systemName: "gearshape").font(.system(size: 13)).foregroundStyle(headerInk.opacity(0.65))
                 .frame(width: 24, height: 24).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .islandTip("Definições")
         .padding(.top, (metrics.height - 24) / 2)
         .padding(.trailing, 20)
@@ -2257,7 +2278,7 @@ struct IslandView: View {
                         } label: {
                             Image(systemName: "chart.xyaxis.line")
                         }
-                        .buttonStyle(.plain).islandTip("Gestão")
+                        .buttonStyle(.islandPress).islandTip("Gestão")
                     }
                     if single { SprintBar(sprint: sections[0].sprint).islandTip(SprintBar.tooltip(sections[0].sprint)) }
                 }
@@ -2341,7 +2362,9 @@ struct IslandView: View {
         case .music: MusicBlock(store: musicStore)
         case .alerts: EmptyView()
         case .briefing:
-            BriefingBlock(entries: briefingEntries, since: Date(timeIntervalSince1970: briefingSince), dismiss: { Briefing.dismiss() })
+            BriefingBlock(
+                entries: briefingEntries, since: Date(timeIntervalSince1970: briefingSince), dismiss: { Briefing.dismiss() },
+                shown: cardsIn, speed: speed)
         case .timeline: TimelineBlock(counts: todayCounts, showBriefing: { Briefing.activate() }, openDetails: { SettingsPage.openActivity(today: true) })
         case .containers: ContainersBlock(store: containersStore, state: state)
         case .memory: MemoryBlock(store: memoryStore, state: state)

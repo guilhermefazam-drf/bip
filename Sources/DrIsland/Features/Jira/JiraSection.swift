@@ -18,6 +18,7 @@ struct JiraSection: View {
     @Environment(\.islandPalette) private var palette
     /// "+N mais" / "mostrar menos".
     let showAll: (Bool) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if !rows.isEmpty {
@@ -26,19 +27,29 @@ struct JiraSection: View {
                     ListSectionHeader(
                         title: title, color: isAlert ? Color(palette.red) : nil, icon: isAlert ? "exclamationmark.octagon.fill" : nil)
                 }
-                ForEach(rows) { row in
-                    switch row {
-                    case .task(let task):
-                        JiraTaskRow(
-                            task: task, change: changes.last { $0.prID == "jira-" + task.key },
-                            isMine: task.assignee != nil && task.assignee == myName, options: rowOptions)
-                    case .message(let text, let action): ListNote(text: text, action: action)
-                    case .more(let count): ListExpander(title: "+\(count) mais") { showAll(true) }
-                    case .less: ListExpander(title: "mostrar menos") { showAll(false) }
-                    case .overflow(let count): ListNote(text: "+\(count) não listados", small: true)
+                ForEach(Array(rows.enumerated()), id: \.element.id) { position, row in
+                    Group {
+                        switch row {
+                        case .task(let task):
+                            JiraTaskRow(
+                                task: task, change: changes.last { $0.prID == "jira-" + task.key },
+                                isMine: task.assignee != nil && task.assignee == myName, options: rowOptions)
+                        case .message(let text, let action): ListNote(text: text, action: action)
+                        case .more(let count):
+                            ListExpander(title: "+\(count) mais") {
+                                withAnimation(RowMotion.list(reduceMotion: reduceMotion)) { showAll(true) }
+                            }
+                        case .less:
+                            ListExpander(title: "mostrar menos") {
+                                withAnimation(RowMotion.list(reduceMotion: reduceMotion)) { showAll(false) }
+                            }
+                        case .overflow(let count): ListNote(text: "+\(count) não listados", small: true)
+                        }
                     }
+                    .rowMotion(position, of: rows.count)
                 }
             }
+            .animation(RowMotion.list(reduceMotion: reduceMotion), value: rows.map(\.id))
         }
     }
 }

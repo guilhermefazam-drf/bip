@@ -5,6 +5,7 @@ import SwiftUI
 struct MemoryBlock: View {
     let store: MemoryStore
     let state: IslandState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.islandPalette) private var palette
 
     private static let pressureTip =
@@ -22,15 +23,18 @@ struct MemoryBlock: View {
                 }
             }
             if store.rows.isEmpty { ListNote(text: "A carregar…") }
-            ForEach(store.rows) { app in
+            ForEach(Array(store.rows.enumerated()), id: \.element.id) { position, app in
                 MemoryRow(
                     store: store, app: app,
                     confirming: Binding(
                         get: { state.confirmingMemory?.app == app.id ? state.confirmingMemory?.action : nil },
-                        set: { state.confirmingMemory = $0.map { MemoryConfirmation(app: app.id, action: $0) } }))
+                        set: { state.confirmingMemory = $0.map { MemoryConfirmation(app: app.id, action: $0) } })
+                )
+                .rowMotion(position, of: store.rows.count)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(RowMotion.list(reduceMotion: reduceMotion), value: store.rows.map(\.id))
         .blockCard()
         .onHover { store.holdsRows = $0 }
         // Forgotten after a few seconds, so an old «Fechar?» is not there for a stray click later.

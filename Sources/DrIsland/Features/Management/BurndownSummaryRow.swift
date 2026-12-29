@@ -22,7 +22,7 @@ struct BurndownSummaryRow: View {
         }
         if showsPointsWarning {
             Button(action: switchToTasks) { Pill(BurndownSummary.missingPointsText(result), Color(palette.amber)) }
-                .buttonStyle(.plain)
+                .buttonStyle(.islandPress)
                 .accessibilityLabel(BurndownSummary.missingPointsText(result))
                 .accessibilityHint("Muda para a contagem em tasks")
         } else if let added = pace?.scopeAdded, added >= 0.5 {

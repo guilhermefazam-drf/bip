@@ -26,7 +26,7 @@ struct AlertsBell: View {
             .frame(height: height)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .pointingHandCursor()
         .islandTip(hasNew ? "Avisos · \(unreadCount) por ler" : "Avisos")
     }

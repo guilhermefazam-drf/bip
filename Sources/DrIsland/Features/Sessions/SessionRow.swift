@@ -17,7 +17,7 @@ struct SessionRow: View {
 
     var body: some View {
         Button(action: click) { row }
-            .buttonStyle(.plain)
+            .buttonStyle(.islandPress)
             .pointingHandCursor()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(SessionText.spoken(entry, now: now))

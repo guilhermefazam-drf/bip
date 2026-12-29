@@ -33,7 +33,7 @@ struct ContainerProjectRow: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.islandPress)
             .pointingHandCursor()
             .accessibilityLabel("\(project.name), \(project.running) de \(project.total) ativos, \(project.tone.spoken)")
             .accessibilityHint(isExpanded ? "Fechar" : "Ver os containers")

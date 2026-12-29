@@ -52,7 +52,7 @@ struct ContainersNote: View {
                     .background(Capsule().fill(Color(palette.text)))
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.islandPress)
             .pointingHandCursor()
             .islandTip("Abrir o \(store.runtime.title)")
         }

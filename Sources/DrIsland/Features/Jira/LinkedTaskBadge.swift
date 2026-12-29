@@ -41,7 +41,7 @@ struct LinkedTaskBadge: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .islandTip(link.tip)
     }
 }

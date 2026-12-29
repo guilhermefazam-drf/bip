@@ -43,7 +43,7 @@ struct MusicBlock: View {
                                 )
                                 .font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.amber)).lineLimit(1)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.islandPress)
                         } else if metrics.rowHasMeta {
                             MarqueeText(
                                 text: subtitle(playing), font: .system(size: CGFloat(metrics.metaSize)), color: Color(palette.textSecondary)
@@ -101,7 +101,7 @@ struct MusicBlock: View {
             .frame(width: coverSize, height: coverSize)
             .clipShape(RoundedRectangle(cornerRadius: coverSize * 0.22, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
         .pointingHandCursor()
         .islandTip(sourceName(playing).map { "Abrir \($0)" } ?? "")
     }

@@ -16,6 +16,6 @@ struct ListExpander: View {
                 )
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.islandPress)
     }
 }

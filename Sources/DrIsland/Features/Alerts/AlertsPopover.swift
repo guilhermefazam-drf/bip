@@ -9,6 +9,8 @@ struct AlertsPopover: View {
     let openAll: () -> Void
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
 
     static let width: CGFloat = 380
 
@@ -19,15 +21,21 @@ struct AlertsPopover: View {
                     Text("Sem avisos").font(.system(size: CGFloat(metrics.bodySize))).foregroundStyle(Color(palette.textSecondary))
                         .padding(.vertical, 6)
                 }
-                ForEach(entries) { row($0, now: context.date) }
+                ForEach(Array(entries.enumerated()), id: \.element.id) { position, entry in
+                    row(entry, now: context.date)
+                        .rowAppearance(shown, position, of: entries.count)
+                        .rowMotion(position, of: entries.count)
+                }
                 Divider().padding(.vertical, 4)
                 Button(action: openAll) {
                     Text("Ver histórico").font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.textSecondary))
                         .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).pointingHandCursor()
+                .buttonStyle(.islandPress).pointingHandCursor()
             }
+            .animation(RowMotion.list(reduceMotion: reduceMotion), value: entries.map(\.id))
         }
+        .onAppear { shown = true }
         .padding(10)
         .frame(width: metrics.type(Self.width))
         .background {
