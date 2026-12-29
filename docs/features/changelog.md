@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+## v1.8.0 (29/dez/2026)
+
 - Logótipo do BIP (um batimento): novo ícone da app, e o arranque mostra «BIP by Doutor Finanças» com o logótipo animado.
 - A versão que está a correr aparece no rodapé da ilha, ao lado do logótipo da Doutor Finanças.
 ## v1.7.0 (29/dez/2026)

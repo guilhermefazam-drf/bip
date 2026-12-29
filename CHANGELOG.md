@@ -4,6 +4,8 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.8.0] — 2026-12-29
+
 ### Adicionado
 - Logótipo do BIP: novo ícone da app e arranque com «BIP by Doutor Finanças».
 - A versão que está a correr, no rodapé da ilha, ao lado do logótipo da Doutor Finanças.
