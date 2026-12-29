@@ -26,7 +26,7 @@ struct CostSection: View {
 
     private func row(_ title: String, _ line: CostSummary.Line) -> some View {
         LabeledContent(title) {
-            Text("\(UsageCost.compactTokens(line.tokens)) tok · ≈ \(UsageCost.dollars(line.cost))").monospacedDigit()
+            Text("\(UsageCost.compactTokens(line.tokens)) tok · ≈ \(Settings.euros(line.cost))").monospacedDigit()
         }
     }
 }

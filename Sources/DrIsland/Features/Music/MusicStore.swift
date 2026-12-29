@@ -23,6 +23,8 @@ final class MusicStore {
     /// The islands (one per screen) that are open right now.
     private var openIslands: Set<ObjectIdentifier> = []
     private var observingResume = false
+    @ObservationIgnored private var audioMonitor: AudioOutputMonitor?
+    @ObservationIgnored private var audioSettle: Task<Void, Never>?
     /// A player said something changed while a reading was already running: read again right after it.
     private var changedDuringReading = false
     private var isReading = false
@@ -53,6 +55,7 @@ final class MusicStore {
         loop?.cancel()
         if !observingResume {
             observingResume = true
+            audioMonitor = AudioOutputMonitor { [weak self] in self?.audioChanged() }
             ActivityGate.shared.onResume { [weak self] in self?.wake() }
             for name in MusicPolling.playerNotifications {
                 DistributedNotificationCenter.default().addObserver(forName: Notification.Name(name), object: nil, queue: .main) {
@@ -79,7 +82,7 @@ final class MusicStore {
     /// Sleeps until the next reading is due (see `MusicPolling`), or until `wake()`.
     private func wait() async {
         let seconds = MusicPolling.interval(
-            islandOpen: !openIslands.isEmpty, screensActive: screensActive, showsPlaying: showsControls && Settings.musicIndicator)
+            islandOpen: !openIslands.isEmpty, screensActive: screensActive, showsPlaying: showsControls && (Settings.musicIndicator || Settings.musicAurora))
         let pause = Task { _ = try? await Task.sleep(for: .seconds(seconds ?? 3600)) }
         self.pause = pause
         await pause.value
@@ -90,6 +93,17 @@ final class MusicStore {
     private func playerChanged() {
         guard Settings.showMusic else { return }
         if isReading { changedDuringReading = true } else { wake() }
+    }
+
+    /// Audio started or stopped somewhere. Read now, and again shortly after: the system's Now Playing can take a moment
+    /// to say what it is.
+    private func audioChanged() {
+        playerChanged()
+        audioSettle?.cancel()
+        audioSettle = Task { [weak self] in
+            guard (try? await Task.sleep(for: .seconds(1.5))) != nil else { return }
+            self?.playerChanged()
+        }
     }
 
     /// Called by each island as it opens and closes: the track is read every few seconds only while one is open,

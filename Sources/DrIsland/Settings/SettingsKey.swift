@@ -33,6 +33,7 @@ enum SettingsKey {
     static let openHaptic = "openHaptic"  // a tap on the trackpad as the pointer opens the island
     static let animEffect = "animEffect"  // IslandEffect.rawValue
     static let borderAnimation = "borderAnimation"  // while music plays, the border's colours flow and its halo breathes
+    static let musicAurora = "musicAurora"  // while music plays, the border takes its colours, with a halo and, on a notch, an aurora under it
     static let claudeUpdateAnimation = "claudeUpdateAnimation"  // the border sweeps on every fresh Claude reading
     static let claudeNewSessionAnimation = "claudeNewSessionAnimation"  // the border flashes when a new Claude session starts
     static let claudeNewSessionNotice = "claudeNewSessionNotice"  // the mini island says "Nova sessão" (never logged)
@@ -114,6 +115,7 @@ enum SettingsKey {
     static let costEnabled = "costEnabled"  // master switch: scan the logs and compute costs at all
     static let showCost = "showCost"  // today's tokens and cost in the island
     static let modelPrices = "modelPrices"  // JSON PriceTable
+    static let euroRate = "euroRate"  // euros per US dollar, for the estimated costs
     static let showMusic = "showMusic"  // now-playing player in the island
     static let musicIndicator = "musicIndicator"  // the closed island grows with the music controls while music plays
     static let usageHistory = "usageHistory"  // JSON list of DayUsage

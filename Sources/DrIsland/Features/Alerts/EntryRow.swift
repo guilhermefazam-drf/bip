@@ -6,6 +6,8 @@ import SwiftUI
 struct EntryRow: View {
     let entry: AlertEntry
     let caption: String
+    /// Other events of the same PR or task that this row stands for.
+    var more = 0
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
 
@@ -31,6 +33,10 @@ struct EntryRow: View {
             Text(entry.displayMessage).font(.system(size: CGFloat(metrics.bodySize))).foregroundStyle(Color(palette.text)).lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
+            if more > 0 {
+                Text("+\(more) evento\(more == 1 ? "" : "s")")
+                    .font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.textSecondary)).fixedSize()
+            }
             Text(caption).font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.textTertiary)).monospacedDigit()
         }
         .frame(height: Self.height(metrics))

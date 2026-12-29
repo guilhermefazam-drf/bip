@@ -2,10 +2,9 @@ import DrIslandCore
 import SwiftUI
 
 /// The shortcuts, in both themes: small, grey icons at the footer's left end, in colour
-/// under the pointer. In Bento what is playing comes first, as a small cover with play/pause.
+/// under the pointer. What is playing has its own place, in the middle of the footer (`FooterPlayer`).
 struct FooterShortcuts: View {
     let shortcuts: [DevShortcut]
-    var music: MusicStore?
     /// The footer row's height.
     let height: CGFloat
     @State private var hovered: String?
@@ -20,10 +19,6 @@ struct FooterShortcuts: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if let music, let playing = music.nowPlaying {
-                nowPlaying(music, playing)
-                if !shortcuts.isEmpty { Divider().frame(height: Self.icon * 0.8) }
-            }
             ForEach(shortcuts, id: \.id) { shortcut in
                 let isHovered = hovered == shortcut.id
                 Button {
@@ -49,22 +44,5 @@ struct FooterShortcuts: View {
             }
         }
         .frame(height: height)
-    }
-
-    private func nowPlaying(_ store: MusicStore, _ playing: NowPlaying) -> some View {
-        Button {
-            store.playPause()
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: playing.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: metrics.type(9), weight: .bold))
-                Text(playing.title).font(.system(size: metrics.type(11))).lineLimit(1)
-                    .frame(maxWidth: metrics.type(110), alignment: .leading)
-            }
-            .foregroundStyle(Color(palette.textSecondary))
-        }
-        .buttonStyle(.islandPress)
-        .pointingHandCursor()
-        .islandTip((playing.artist.isEmpty ? playing.title : "\(playing.title) · \(playing.artist)") + (playing.isPlaying ? " · Pausar" : " · Tocar"))
     }
 }

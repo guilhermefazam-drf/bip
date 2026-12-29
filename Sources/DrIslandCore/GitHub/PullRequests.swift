@@ -58,8 +58,9 @@ public struct PullRequest: Equatable, Identifiable, Sendable {
         reviewPending: Bool = true, teamReview: ReviewState? = nil, author: String? = nil, isMine: Bool? = nil, ownCommentCount: Int? = nil,
         unresolvedThreadCount: Int? = nil, approvers: [String]? = nil,
         approvalTally: ApprovalTally? = nil, ownReview: ReviewState? = nil, requiredHumanApprovals: Int = ApprovalRule.defaultHumans,
-        headCommit: String? = nil, createdAt: Date? = nil, updatedAt: Date? = nil
+        headCommit: String? = nil, createdAt: Date? = nil, updatedAt: Date? = nil, codeRabbitDone: Bool? = nil
     ) {
+        self.codeRabbitDone = codeRabbitDone
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.approvers = approvers
@@ -78,6 +79,9 @@ public struct PullRequest: Equatable, Identifiable, Sendable {
         self.number = number; self.title = title; self.url = url; self.repository = repository
         self.isDraft = isDraft; self.ci = ci; self.review = review; self.hasConflicts = hasConflicts; self.role = role
     }
+
+    /// Whether CodeRabbit's check on the latest commit has finished (nil when the checks were not read).
+    public let codeRabbitDone: Bool?
 
     /// Review threads still open that someone else started (nil when unknown), shown as a fixed badge on the row.
     public let unresolvedThreadCount: Int?
@@ -147,7 +151,8 @@ public struct PullRequestSnapshot: Equatable, Sendable {
                     reviewPending: pr.reviewPending, teamReview: pr.teamReview, author: pr.author, isMine: pr.isMine,
                     ownCommentCount: pr.ownCommentCount, unresolvedThreadCount: pr.unresolvedThreadCount, approvers: pr.approvers,
                     approvalTally: pr.approvalTally, ownReview: pr.ownReview, requiredHumanApprovals: pr.requiredHumanApprovals,
-                    headCommit: pr.headCommit, createdAt: pr.createdAt, updatedAt: pr.updatedAt)
+                    headCommit: pr.headCommit, createdAt: pr.createdAt, updatedAt: pr.updatedAt,
+                    codeRabbitDone: pr.codeRabbitDone)
             }
         }
         var copy = self
@@ -248,7 +253,7 @@ public enum GitHubParser {
             return PullRequest(
                 number: number, title: title, url: url, repository: repo,
                 isDraft: node["isDraft"] as? Bool ?? false,
-                ci: ci(rollup?["state"] as? String),
+                ci: ci(rollup: rollup),
                 review: own ?? overallReview(node),
                 hasConflicts: (node["mergeable"] as? String) == "CONFLICTING",
                 role: role,
@@ -265,7 +270,8 @@ public enum GitHubParser {
                 ownReview: own,
                 headCommit: commit?["oid"] as? String,
                 createdAt: (node["createdAt"] as? String).flatMap(SprintParser.parseDate),
-                updatedAt: (node["updatedAt"] as? String).flatMap(SprintParser.parseDate)
+                updatedAt: (node["updatedAt"] as? String).flatMap(SprintParser.parseDate),
+                codeRabbitDone: codeRabbitDone(rollup: rollup)
             )
         }
     }
@@ -332,6 +338,44 @@ public enum GitHubParser {
         let events = (node["timelineItems"] as? [String: Any])?["nodes"] as? [[String: Any]] ?? []
         return events.contains {
             (($0["requestedReviewer"] as? [String: Any])?["login"] as? String)?.lowercased() == login.lowercased()
+        }
+    }
+
+    /// The CI of the latest commit, without CodeRabbit's own check: GitHub's rollup counts it, so a commit where only
+    /// CodeRabbit ran read as "CI passed", again after each of its comments. Skipped and neutral checks did not run.
+    static func ci(rollup: [String: Any]?) -> CIState {
+        let state = ci(rollup?["state"] as? String)
+        guard let contexts = rollup?["contexts"] as? [String: Any], let nodes = contexts["nodes"] as? [[String: Any]] else {
+            return state
+        }
+        let results = nodes.filter { !isCodeRabbitCheck($0) }.map(result(ofCheck:))
+        if results.contains(.failing) { return .failing }
+        // More checks than were read: GitHub's own summary of them all is the best left.
+        if (contexts["pageInfo"] as? [String: Any])?["hasNextPage"] as? Bool == true { return state }
+        if results.contains(.pending) { return .pending }
+        return results.contains(.passing) ? .passing : .none
+    }
+
+    static func codeRabbitDone(rollup: [String: Any]?) -> Bool? {
+        guard let nodes = (rollup?["contexts"] as? [String: Any])?["nodes"] as? [[String: Any]] else { return nil }
+        return nodes.contains { isCodeRabbitCheck($0) && result(ofCheck: $0) != .pending }
+    }
+
+    private static func isCodeRabbitCheck(_ node: [String: Any]) -> Bool {
+        let app = (node["checkSuite"] as? [String: Any])?["app"] as? [String: Any]
+        return [app?["slug"], node["name"], node["context"]].contains {
+            ($0 as? String)?.lowercased().hasPrefix("coderabbit") == true
+        }
+    }
+
+    /// One check run, or one commit status (which has a `state` instead).
+    private static func result(ofCheck node: [String: Any]) -> CIState {
+        if let state = node["state"] as? String { return ci(state) }
+        guard node["status"] as? String == "COMPLETED" else { return .pending }
+        switch node["conclusion"] as? String {
+        case "SUCCESS": return .passing
+        case "NEUTRAL", "SKIPPED", "STALE": return .none
+        default: return .failing
         }
     }
 

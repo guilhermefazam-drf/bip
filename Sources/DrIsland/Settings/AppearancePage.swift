@@ -5,6 +5,7 @@ struct AppearancePage: View {
     @AppStorage(SettingsKey.showBorder) private var showBorder = true
     @AppStorage(SettingsKey.borderThickness) private var thickness = 3.0
     @AppStorage(SettingsKey.borderAnimation) private var borderAnimation = true
+    @AppStorage(SettingsKey.musicAurora) private var musicAurora = true
     @AppStorage(SettingsKey.claudeUpdateAnimation) private var updateAnimation = true
     @AppStorage(SettingsKey.claudeNewSessionAnimation) private var newSessionAnimation = true
     @AppStorage(SettingsKey.notchWidthAdjust) private var widthAdjust = 0.0
@@ -28,10 +29,13 @@ struct AppearancePage: View {
             ThemeAndSizeSection()
             Section("Borda do notch") {
                 ToggleRow(
-                    "Mostrar a borda", detail: "Enche à medida que gastas a sessão do Claude e ganha cor com música.", isOn: $showBorder)
+                    "Mostrar a borda", detail: "Enche à medida que gastas a sessão do Claude.", isOn: $showBorder)
                 if showBorder {
                     SliderRow(title: "Espessura", value: "\(Int(thickness)) pt", number: $thickness, range: 1...8, step: 1)
-                    ToggleRow("Borda animada com música", detail: "As cores correm devagar enquanto toca.", isOn: $borderAnimation)
+                    ToggleRow("Aurora com música", detail: "Enquanto toca, a borda ganha cor e brilho, e no notch há luz por baixo.", isOn: $musicAurora)
+                    if musicAurora {
+                        ToggleRow("Aurora animada", detail: "As cores movem-se devagar.", isOn: $borderAnimation)
+                    }
                     ToggleRow("Brilho a cada leitura do Claude", isOn: $updateAnimation)
                     ToggleRow("Cometa quando começa uma sessão nova", isOn: $newSessionAnimation)
                 }

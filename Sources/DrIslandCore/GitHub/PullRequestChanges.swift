@@ -29,6 +29,8 @@ public struct PRFingerprint: Codable, Equatable, Sendable {
     public var teamReview: ReviewState?
     public var reviewPending: Bool?
     public var headCommit: String?
+    /// The latest commit CodeRabbit finished reviewing ("" when none yet).
+    public var codeRabbitDoneCommit: String?
     /// Last activity when it was read (`nil` when unknown or stored by an older version).
     public var updatedAt: Date?
 
@@ -41,6 +43,7 @@ public struct PRFingerprint: Codable, Equatable, Sendable {
         teamReview = pr.teamReview
         reviewPending = pr.reviewPending
         headCommit = pr.headCommit
+        codeRabbitDoneCommit = pr.codeRabbitDone.map { $0 ? pr.headCommit ?? "" : "" }
         id = pr.id
         title = pr.title
         authorInitials = Owner.label(name: pr.author, isMine: pr.isMine)
@@ -58,6 +61,8 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case newComment, mentioned, merged
         /// CodeRabbit asked for changes or left new comments on one of the user's PRs; `title` says which.
         case codeRabbit
+        /// CodeRabbit finished reviewing the latest commit of one of the user's PRs, with nothing else to say about it.
+        case codeRabbitReviewed
         /// New commits on a PR the user already reviewed (approved or rejected).
         case newCommits
         /// A PR of the user's that was not in the previous reading.
@@ -113,7 +118,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         switch kind {
         case .ciFailed, .offline, .codeRabbit, .sessionFailed: return .critical
         case .changesRequested, .conflicts, .sessionWaiting: return .warning
-        case .reviewRequested, .ciStarted, .prOpened: return .info
+        case .reviewRequested, .ciStarted, .prOpened, .codeRabbitReviewed: return .info
         case .approved, .reviewApproved, .ciPassed: return .success
         case .left: return .neutral
         case .merged, .claudeSession, .online, .sessionDone: return .success
@@ -137,6 +142,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .left: return "fechado"
         case .newComment, .jiraComment: return "comentário"
         case .codeRabbit: return "CodeRabbit"
+        case .codeRabbitReviewed: return "revisto"
         case .newCommits: return "novos commits"
         case .jiraApprovers: return "aprovadores"
         case .claudeSession: return "nova"
@@ -173,6 +179,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .left: return title.isEmpty ? "PR \(ref) saiu da lista" : "PR \(ref) de \(title) foi aceito"
         case .newComment: return "Novo comentário: \(ref)"
         case .codeRabbit: return "CodeRabbit \(title): \(ref)"
+        case .codeRabbitReviewed: return "CodeRabbit reviu: \(ref)"
         case .newCommits: return "Novos commits: \(ref)"
         case .mentioned: return "Mencionado em \(ref)"
         case .merged: return title.isEmpty ? "PR merged: \(ref)" : "PR merged: \(ref) \(title)"
@@ -206,6 +213,10 @@ public enum PullRequestDiff {
             var print = PRFingerprint(pr)
             if let now = print.approvers, let was = old[pr.id]?.approvers {
                 print.approvers = was + now.filter { !was.contains($0) }
+            }
+            // A second pass over a commit (after a reply) keeps the one already announced.
+            if print.codeRabbitDoneCommit?.isEmpty != false, let was = old[pr.id]?.codeRabbitDoneCommit, !was.isEmpty {
+                print.codeRabbitDoneCommit = was
             }
             return print
         }
@@ -318,6 +329,11 @@ public enum PullRequestDiff {
                 change(.codeRabbit, title: rabbitThreads == 1 ? "deixou 1 comentário" : "deixou \(rabbitThreads) comentários")
             }
             if newComment, rabbitThreads <= 0, !rabbitRejected { change(.newComment) }
+            if pr.codeRabbitDone == true, !pr.isDraft, let head = pr.headCommit, let was = before.codeRabbitDoneCommit, was != head,
+                !found.contains(where: { $0.kind == .codeRabbit || $0.kind == .approved || $0.title.contains("CodeRabbit") })
+            {
+                change(.codeRabbitReviewed)
+            }
             if pr.hasConflicts, !before.hasConflicts { change(.conflicts) }
         }
         for gone in old where !currentIDs.contains(gone.id) && !snapshot.unlistedOpenIDs.contains(gone.id) && gone.role != .mentioned {

@@ -66,7 +66,8 @@ struct CardsPage: View {
                 ToggleRow(
                     "Música com a ilha fechada",
                     detail: showMusic
-                        ? "Enquanto toca, a ilha cresce para a esquerda com o botão de pausa." : "Liga primeiro o card «Música», em cima.",
+                        ? "Só em ecrãs sem notch: enquanto toca, a ilha cresce para a esquerda com o botão de pausa."
+                        : "Liga primeiro o card «Música», em cima.",
                     isOn: $musicIndicator
                 )
                 .disabled(!showMusic)

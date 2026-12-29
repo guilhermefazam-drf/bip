@@ -26,6 +26,14 @@ import Testing
         #expect(DayBriefing.summary(digest) == "1 PRs · 1 Jira")
     }
 
+    @Test func eachItemSaysHowManyEventsItHad() {
+        let log = [
+            entry(.ciPassed, "a", at: at(24, 16)), entry(.ciStarted, "a", at: at(24, 15)), entry(.jiraStatus, "b", at: at(24, 14)),
+            entry(.changesRequested, "a", at: at(24, 8)),
+        ]
+        #expect(DayBriefing.eventCounts(log, since: at(24, 9)) == ["a": 2, "b": 1])
+    }
+
     @Test func changesNoticedTogetherAreOrderedByWhenTheyHappened() {
         let noticed = at(27, 14)
         let log = [

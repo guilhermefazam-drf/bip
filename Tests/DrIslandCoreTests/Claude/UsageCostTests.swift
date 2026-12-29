@@ -54,8 +54,9 @@ import Testing
         #expect(UsageCost.compactTokens(850) == "850")
         #expect(UsageCost.compactTokens(340_000) == "340 mil")
         #expect(UsageCost.compactTokens(1_300_000) == "1,3 M")
-        #expect(UsageCost.dollars(4.1) == "$4,10")
-        #expect(UsageCost.dollars(123.4) == "$123")
+        #expect(UsageCost.euros(dollars: 4.1, rate: 1) == "4,10 €")
+        #expect(UsageCost.euros(dollars: 10, rate: 0.93) == "9,30 €")
+        #expect(UsageCost.euros(dollars: 200, rate: 0.93) == "186 €")
     }
 
     @Test func parserFillsBreakdownAndModel() {

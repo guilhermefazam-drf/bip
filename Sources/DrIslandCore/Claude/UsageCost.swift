@@ -116,7 +116,12 @@ public enum UsageCost {
         }
     }
 
-    public static func dollars(_ cost: Double) -> String {
-        "$" + cost.formatted(.number.precision(.fractionLength(cost < 10 ? 2 : 0)).grouping(.never).locale(portuguese))
+    /// Euros per US dollar when the settings have none. Prices are published in dollars; the app does not look the rate up.
+    public static let defaultEuroRate = 0.93
+
+    /// A cost worked out in dollars, shown in euros at `rate` euros per dollar.
+    public static func euros(dollars: Double, rate: Double) -> String {
+        let cost = dollars * rate
+        return cost.formatted(.number.precision(.fractionLength(cost < 10 ? 2 : 0)).grouping(.never).locale(portuguese)) + " €"
     }
 }

@@ -17,7 +17,9 @@
 - Só PRs com `state` OPEN (o índice de pesquisa atrasa-se).
 
 **Campos**
-- CI: SUCCESS → passing; FAILURE/ERROR → failing; PENDING/EXPECTED → pending; resto none.
+- CI: os checks do último commit, **sem o do CodeRabbit** (senão um commit em que só ele correu lia-se como «CI passou»). Algum falhado → failing; senão algum por acabar → pending; senão algum com sucesso → passing; sem checks, ou só ignorados/neutros → none (`GitHubParser.ci(rollup:)`). Com mais de 50 checks e nada falhado, vale o resumo do GitHub.
+- Aviso «CodeRabbit reviu» (`codeRabbitReviewed`): o check do CodeRabbit acaba no último commit de um PR teu (nunca em drafts), uma vez por commit, e só se na mesma leitura não houver outro aviso do CodeRabbit nem a aprovação do PR.
+- Na mini ilha, no mesmo PR, o resultado do CI aparece antes das alterações pedidas, mesmo que chegue depois (`PeekRoute.merge`).
 - Review, rascunho, nº de comentários.
 - Conflitos: `mergeable` CONFLICTING; se UNKNOWN mantém o último estado conhecido para não oscilar.
 - Autor: a consulta GraphQL pede `author { login ... on User { name } }` em cada PR e `viewer{login}` sempre. `PullRequest.author` = nome (ou login se não houver nome); `PullRequest.isMine` = é PR meu (role authored ou login do autor == viewer).

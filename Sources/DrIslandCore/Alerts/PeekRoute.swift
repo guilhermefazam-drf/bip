@@ -26,9 +26,17 @@ public enum PeekRoute: Equatable, Sendable {
     }
 
     /// Adds `incoming` to the alerts already showing or waiting: one row per alert id (the newest wins), newest last,
-    /// at most `limit` rows.
+    /// at most `limit` rows. On the same PR, the CI result comes before the changes asked for, whichever arrived first.
     public static func merge(_ current: [PRChange], _ incoming: [PRChange], limit: Int) -> [PRChange] {
         let ids = Set(incoming.map(\.id))
-        return Array((current.filter { !ids.contains($0.id) } + incoming).suffix(limit))
+        var rows: [PRChange] = []
+        for row in current.filter({ !ids.contains($0.id) }) + incoming {
+            let verdict = ciKinds.contains(row.kind) ? rows.firstIndex { $0.prID == row.prID && verdictKinds.contains($0.kind) } : nil
+            rows.insert(row, at: verdict ?? rows.count)
+        }
+        return Array(rows.suffix(limit))
     }
+
+    private static let ciKinds: Set<PRChange.Kind> = [.ciStarted, .ciFailed, .ciPassed]
+    private static let verdictKinds: Set<PRChange.Kind> = [.changesRequested, .codeRabbit]
 }
