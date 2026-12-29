@@ -15,6 +15,7 @@ struct IslandView: View {
     let containersStore: ContainersStore
     let memoryStore: MemoryStore
     let sessionsStore: SessionsStore
+    let updateStore: UpdateStore
     var openSettings: () -> Void
     /// Height of the screen this island is on: the columns never grow past half of it, they scroll instead.
     var screenHeight: CGFloat = 900
@@ -51,6 +52,7 @@ struct IslandView: View {
     @State private var newSessionSparkle: Double = 0
     /// The comet and the flash follow the mini island's outline when it announces the session.
     @State private var newSessionOnMini = false
+    @AppStorage(SettingsKey.updateHighlight) private var highlightUpdate = true
     @AppStorage(SettingsKey.claudeNewSessionNotice) private var newSessionNotice = true
     /// Stays true for a minimum time after a refresh starts, because the request itself is often too quick to notice.
     @State private var syncing = false
@@ -2021,6 +2023,7 @@ struct IslandView: View {
             .overlay(alignment: .topTrailing) {
                 // Three groups, left to right: the connection's state, the alerts, and the island's actions.
                 HStack(alignment: .top, spacing: narrowHeader ? 3 : 6) {
+                    updateHighlight
                     liveBadge
                     alertsBell
                     headerDivider
@@ -2108,6 +2111,33 @@ struct IslandView: View {
             .padding(.horizontal, narrowHeader ? 2 : 4)
             .frame(height: metrics.height)
             .opacity(showContent ? 1 : 0)
+    }
+
+    /// A newer version, beside «ao vivo»: a button that opens its page on GitHub, there for as long as it is pending.
+    @ViewBuilder private var updateHighlight: some View {
+        if highlightUpdate, let release = updateStore.pending {
+            Button {
+                updateStore.openPage()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.down.circle.fill")
+                    // A narrow header has no room for the words beside the notch.
+                    if !narrowHeader { Text("Nova versão \(release.number)").lineLimit(1) }
+                }
+                .font(.system(size: islandMetrics.type(11), weight: .semibold))
+                .foregroundStyle(Color(islandPalette.accent))
+                .padding(.horizontal, narrowHeader ? 3 : 7)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(Color(islandPalette.accent).opacity(0.18)))
+                .frame(height: metrics.height)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .islandTip("Abrir a versão \(release.number) no GitHub")
+            .accessibilityLabel("Versão \(release.number) disponível: abrir no GitHub")
+            .opacity(showContent ? 1 : 0)
+            .allowsHitTesting(showContent)
+        }
     }
 
     /// «ao vivo» with a green dot while the readings are current; in amber, which source is old («GitHub há 40 min»);

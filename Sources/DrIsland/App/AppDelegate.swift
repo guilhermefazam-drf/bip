@@ -40,7 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let island = IslandController(
             store: store, prStore: prStore, jiraStore: jiraStore, musicStore: musicStore, costStore: costStore, focusStore: focusStore,
             managementStore: managementStore, containersStore: containersStore, memoryStore: memoryStore,
-            sessionsStore: sessionsStore
+            sessionsStore: sessionsStore, updateStore: updateStore
         ) { [weak self] in self?.openSettings() }
         island.start()
         self.island = island

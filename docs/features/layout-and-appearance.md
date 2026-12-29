@@ -32,6 +32,7 @@
 - Música ao centro do rodapé quando há algo a tocar (`FooterPlayer`): capa, título (só com 2 ou mais colunas), anterior, play/pausa e seguinte.
 - Largura: 1 coluna 400 pt (Compacto 340), 2 colunas 780 (620), 3 colunas 960 (800). `DR_ISLAND_STYLE=camadas|bento` força o estilo num arranque.
 - Rodapé (nos dois temas e nos dois estilos): atalhos pequenos à esquerda, em cinzento e com cor ao passar o rato; à direita, o logótipo do BIP (balão e nome, numa só cor), a versão que está a correr e o logótipo da Doutor Finanças.
+- Havendo versão nova, o topo da ilha mostra, ao lado do «ao vivo», um botão «Nova versão X» (num topo estreito, só o ícone) que abre a release no GitHub. Fica visível enquanto a versão estiver por instalar; desliga-se em Acerca → «Destacar a versão nova na ilha».
 
 ![Estilo Bento: números grandes em cima e listas por baixo](../images/island-bento.png)
 

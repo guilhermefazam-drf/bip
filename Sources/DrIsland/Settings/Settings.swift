@@ -62,6 +62,7 @@ enum Settings {
             SettingsKey.alertJira: true,
             SettingsKey.sessionAlerts: true,
             SettingsKey.updateCheckEnabled: true,
+            SettingsKey.updateHighlight: true,
             SettingsKey.prMutes: "[]",
             SettingsKey.showForecast: true,
             SettingsKey.shortcuts: "[]",
