@@ -4,6 +4,10 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+### Alterado
+- A app procura versões novas em cada arranque; o aviso continua a sair uma só vez por versão.
+- O botão «Nova versão» passa do topo para o rodapé da ilha.
+
 ## [1.8.2] — 2026-12-29
 
 ### Adicionado

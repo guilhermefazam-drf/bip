@@ -2,7 +2,7 @@ import AppKit
 import DrIslandCore
 import Observation
 
-/// Looks once a day for a new version of the app and says so once. It never downloads or installs anything.
+/// Looks for a new version of the app at every launch and then once a day, and says so once per version. It never downloads or installs anything.
 @MainActor
 @Observable
 final class UpdateStore {
@@ -54,16 +54,19 @@ final class UpdateStore {
         task = Task { [weak self] in
             // After the launch splash, so the alert does not cover it.
             try? await Task.sleep(for: .seconds(Self.fake == nil ? 20 : 8))
+            var atLaunch = true
             while !Task.isCancelled {
-                await self?.checkIfDue()
+                await self?.checkIfDue(atLaunch: atLaunch)
+                atLaunch = false
                 await ActivityGate.shared.sleep(for: UpdatePolicy.retryInterval)
             }
         }
     }
 
-    private func checkIfDue() async {
+    private func checkIfDue(atLaunch: Bool) async {
         await ActivityGate.shared.waitUntilActive()
-        guard Settings.updateCheckEnabled, UpdatePolicy.isDue(now: .now, checkedAt: checkedAt, triedAt: triedAt) else { return }
+        guard Settings.updateCheckEnabled, UpdatePolicy.isDue(now: .now, checkedAt: checkedAt, triedAt: triedAt, atLaunch: atLaunch)
+        else { return }
         await check(manual: false)
     }
 

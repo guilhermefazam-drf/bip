@@ -2023,7 +2023,6 @@ struct IslandView: View {
             .overlay(alignment: .topTrailing) {
                 // Three groups, left to right: the connection's state, the alerts, and the island's actions.
                 HStack(alignment: .top, spacing: narrowHeader ? 3 : 6) {
-                    updateHighlight
                     liveBadge
                     alertsBell
                     headerDivider
@@ -2111,33 +2110,6 @@ struct IslandView: View {
             .padding(.horizontal, narrowHeader ? 2 : 4)
             .frame(height: metrics.height)
             .opacity(showContent ? 1 : 0)
-    }
-
-    /// A newer version, beside «ao vivo»: a button that opens its page on GitHub, there for as long as it is pending.
-    @ViewBuilder private var updateHighlight: some View {
-        if highlightUpdate, let release = updateStore.pending {
-            Button {
-                updateStore.openPage()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "arrow.down.circle.fill")
-                    // A narrow header has no room for the words beside the notch.
-                    if !narrowHeader { Text("Nova versão \(release.number)").lineLimit(1) }
-                }
-                .font(.system(size: islandMetrics.type(11), weight: .semibold))
-                .foregroundStyle(Color(islandPalette.accent))
-                .padding(.horizontal, narrowHeader ? 3 : 7)
-                .padding(.vertical, 2)
-                .background(Capsule().fill(Color(islandPalette.accent).opacity(0.18)))
-                .frame(height: metrics.height)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .islandTip("Abrir a versão \(release.number) no GitHub")
-            .accessibilityLabel("Versão \(release.number) disponível: abrir no GitHub")
-            .opacity(showContent ? 1 : 0)
-            .allowsHitTesting(showContent)
-        }
     }
 
     /// «ao vivo» with a green dot while the readings are current; in amber, which source is old («GitHub há 40 min»);
@@ -2463,7 +2435,11 @@ struct IslandView: View {
                     // One column leaves little room between the shortcuts and the logo.
                     FooterPlayer(store: dockMusic, titleWidth: layout.columnCount >= 2 ? 150 : 0, height: Self.footerShortcutsHeight)
                 }
-                brandLogo.frame(maxWidth: .infinity, alignment: .trailing)
+                HStack(spacing: 8) {
+                    updateHighlight
+                    brandLogo
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .frame(height: bottomRowHeight)
             // The dock comes in with the last card.
@@ -2529,6 +2505,27 @@ struct IslandView: View {
             .frame(maxHeight: .infinity, alignment: floats ? .bottom : .top)
             .preferredColorScheme(islandPalette.isLight ? .light : .dark)
             .foregroundStyle(Color(islandPalette.text))
+    }
+
+    /// A newer version, beside the running one: a button that opens its page on GitHub, there for as long as it is pending.
+    @ViewBuilder private var updateHighlight: some View {
+        if highlightUpdate, let release = updateStore.pending {
+            Button {
+                updateStore.openPage()
+            } label: {
+                // One column leaves no room for the words.
+                Label(layout.columnCount >= 2 ? "Nova versão \(release.number)" : release.number, systemImage: "arrow.down.circle.fill")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(Color(islandPalette.accent))
+                    .padding(.horizontal, 6)
+                    .frame(height: Self.logoHeight + 2)
+                    .background(Capsule().fill(Color(islandPalette.accent).opacity(0.16)))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .islandTip("Abrir a versão \(release.number) no GitHub")
+            .accessibilityLabel("Versão \(release.number) disponível: abrir no GitHub")
+        }
     }
 
     /// BIP's logo, the running version and the Doutor Finanças logo, small and quiet, in the island's bottom-right corner.

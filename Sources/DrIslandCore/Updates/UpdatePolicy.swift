@@ -6,8 +6,9 @@ public enum UpdatePolicy {
     /// Also how long the app waits between looking at the clock.
     public static let retryInterval: TimeInterval = 3600
 
-    /// A day after the last reading that worked, and never twice within an hour.
-    public static func isDue(now: Date, checkedAt: Date?, triedAt: Date?) -> Bool {
+    /// At every launch; after that, a day after the last reading that worked, and never twice within an hour.
+    public static func isDue(now: Date, checkedAt: Date?, triedAt: Date?, atLaunch: Bool = false) -> Bool {
+        if atLaunch { return true }
         // A time in the future means the clock changed: it counts as never.
         func passed(_ interval: TimeInterval, since date: Date?) -> Bool {
             guard let date, date <= now else { return true }

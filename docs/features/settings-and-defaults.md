@@ -45,8 +45,8 @@ O que está em cada página: [Páginas das Definições](layout-and-appearance.m
 | `alertOnClose` | desligado |
 | `sessionAlerts` (avisos e anel das sessões do Claude Code) | ligado |
 | `claudeOfficialFallback` (valor oficial do Claude como reserva; só neste Mac) | desligado |
-| `updateCheckEnabled` (verificar uma vez por dia se há versão nova) | ligado |
-| `updateHighlight` (botão «Nova versão» no topo da ilha) | ligado |
+| `updateCheckEnabled` (verificar se há versão nova: no arranque e uma vez por dia) | ligado |
+| `updateHighlight` (botão «Nova versão» no rodapé da ilha) | ligado |
 | Horário silencioso | desligado, 22:00–08:00 |
 | Focus do macOS | ligado |
 | `expandOnHover` | ligado |
