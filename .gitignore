@@ -19,3 +19,5 @@ DrIsland.app/
 .superpowers/
 skills-lock.json
 docs/superpowers/
+.vscode/
+docs/design/
