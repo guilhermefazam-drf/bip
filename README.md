@@ -1,10 +1,10 @@
-# Dr Island
+# BIP
 
 App nativa para macOS que transforma o notch do MacBook (ou uma pílula, em ecrãs sem notch) numa central de controlo do dia de trabalho: mostra o uso do **Claude**, os teus **Pull Requests** (GitHub), as tasks e a sprint do **Jira**, música, um temporizador de foco e atalhos de apps. Com o rato por cima do notch (ou com o atalho global, ⌃⌥I por omissão), a ilha expande.
 
 Feita para a equipa de desenvolvimento da Doutor Finanças. A documentação detalhada de cada funcionalidade, com imagens, está em [docs/features.md](docs/features.md).
 
-**Release atual: [1.6.0](https://github.com/guilhermefazam-drf/dr-island/releases/tag/v1.6.0)** (29 de dezembro de 2026) · [descarregar o DMG](https://github.com/guilhermefazam-drf/dr-island/releases/download/v1.6.0/DrIsland-1.6.0.dmg) · [o que mudou](CHANGELOG.md)
+**Release atual: [1.7.0](https://github.com/guilhermefazam-drf/bip/releases/tag/v1.7.0)** (29 de dezembro de 2026) · [descarregar o DMG](https://github.com/guilhermefazam-drf/bip/releases/download/v1.7.0/BIP-1.7.0.dmg) · [o que mudou](CHANGELOG.md)
 
 **Neste guia:** [Requisitos](#requisitos) · [Instalar](#instalar) · [Primeiros passos](#primeiros-passos) · [Funcionalidades](#funcionalidades) · [Configurar](#configurar) · [Usar a ilha](#usar-a-ilha) · [Problemas comuns](#problemas-comuns) · [Desenvolvimento](#desenvolvimento)
 
@@ -24,8 +24,8 @@ Feita para a equipa de desenvolvimento da Doutor Finanças. A documentação det
 
 ### Com o DMG
 
-1. Descarrega o DMG da [release mais recente](https://github.com/guilhermefazam-drf/dr-island/releases/latest).
-2. Abre o DMG e arrasta a **DrIsland** para **Aplicações**.
+1. Descarrega o DMG da [release mais recente](https://github.com/guilhermefazam-drf/bip/releases/latest).
+2. Abre o DMG e arrasta a **BIP** para **Aplicações**.
 3. A app não está notarizada pela Apple, por isso o macOS bloqueia a primeira abertura:
    - **macOS 15 ou superior:** tenta abrir, depois vai a **Definições do Sistema → Privacidade e segurança** e escolhe **Abrir mesmo assim**.
    - **macOS 14:** clica com o botão direito na app e escolhe **Abrir**.
@@ -37,8 +37,8 @@ Traz o ramo `main`, que pode ter alterações ainda não publicadas (ver «Por p
 Precisas do Git e das Command Line Tools (`xcode-select --install`) com o SDK do macOS 26; o Xcode completo não é preciso.
 
 ```bash
-git clone https://github.com/guilhermefazam-drf/dr-island.git
-cd dr-island
+git clone https://github.com/guilhermefazam-drf/bip.git
+cd bip
 scripts/install.sh
 ```
 
@@ -241,7 +241,7 @@ scripts/test.sh --filter SprintTests
 - A verificação estrita de concorrência está ligada; a build mostra hoje alguns avisos de concorrência, não acrescentes novos.
 - Para depurar: `DR_ISLAND_SNAPSHOT=<png>` grava um render da ilha, `DR_ISLAND_FAKE=0..1` força a % do Claude sem rede e `DR_ISLAND_COLLAPSED` mantém-na fechada; `DR_ISLAND_THEME`, `DR_ISLAND_DENSITY`, `DR_ISLAND_STYLE`, `DR_ISLAND_COLUMNS` e `DR_ISLAND_SNAPSHOT_DELAY` forçam o tema, o tamanho, o estilo, as colunas e o atraso do render; `DR_ISLAND_NO_SPLASH=1` salta o splash do arranque (o `dev.sh` e o `screenshots.sh` já o usam).
 - `DR_ISLAND_DEMO=1` preenche todos os cards com dados fictícios (sem rede, sem tocar nas tuas definições guardadas).
-- **Iterar na interface:** `scripts/dev.sh` corre uma cópia de desenvolvimento (`.build/DrIsland-dev.app`, dados demo) e reconstrói-a e relança-a a cada alteração em `Sources/` ou `Packaging/`; aceita variáveis da app (`scripts/dev.sh DR_ISLAND_PAGE=management DR_ISLAND_FAKE_MANAGEMENT=1`) e `--real` para dados reais. Em alternativa, abre o `Package.swift` no Xcode: `Sources/DrIsland/Island/IslandPreviews.swift` tem previews da ilha aberta e fechada com dados demo.
+- **Iterar na interface:** `scripts/dev.sh` corre uma cópia de desenvolvimento (`.build/BIP-dev.app`, dados demo) e reconstrói-a e relança-a a cada alteração em `Sources/` ou `Packaging/`; aceita variáveis da app (`scripts/dev.sh DR_ISLAND_PAGE=management DR_ISLAND_FAKE_MANAGEMENT=1`) e `--real` para dados reais. Em alternativa, abre o `Package.swift` no Xcode: `Sources/DrIsland/Island/IslandPreviews.swift` tem previews da ilha aberta e fechada com dados demo.
 - **Imagens da documentação:** `scripts/screenshots.sh` faz a build, abre a app em modo demo em cada configuração (estilos, temas, cada tipo de aviso, Gestão), corta e guarda os PNG em `docs/images/`. Corre-o depois de mudar a interface.
 - A organização das pastas e as convenções (um tipo por ficheiro, pastas por domínio e por funcionalidade) estão no [CLAUDE.md](CLAUDE.md). Ao mudar comportamento, atualiza a página respetiva em [docs/features/](docs/features.md).
 

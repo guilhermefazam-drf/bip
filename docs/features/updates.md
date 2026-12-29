@@ -5,7 +5,7 @@
 A app pergunta uma vez por dia se há uma versão mais recente e avisa uma vez. Nunca descarrega, instala nem se substitui: quem atualiza és tu.
 
 **Verificação** (`UpdateStore`, `updateCheckEnabled`, ligada por omissão)
-- Um `GET` anónimo a `api.github.com/repos/guilhermefazam-drf/dr-island/releases/latest`, sem o `gh` nem conta. O pedido tem cabeçalhos fixos: não leva a versão da app, a do macOS, o idioma nem qualquer identificador.
+- Um `GET` anónimo a `api.github.com/repos/guilhermefazam-drf/bip/releases/latest`, sem o `gh` nem conta. O pedido tem cabeçalhos fixos: não leva a versão da app, a do macOS, o idioma nem qualquer identificador.
 - No máximo uma verificação com sucesso em 24 h, mesmo reiniciando a app. Depois de uma falha, tenta de novo passada 1 h.
 - A primeira começa 20 s depois do arranque. Não há pedidos com o ecrã desligado, o Mac a dormir ou a sessão bloqueada.
 - Só contam versões publicadas e finais, comparadas número a número (1.10.0 é mais recente do que 1.9.0).
@@ -13,7 +13,7 @@ A app pergunta uma vez por dia se há uma versão mais recente e avisa uma vez. 
 - Sem ligação, ou com o GitHub a recusar, não há aviso nem erro na ilha. Só uma resposta que a app não entenda fica no registo de erros.
 
 **Aviso**
-- A mini ilha desce com «Dr Island 1.5.0 disponível», se estiver ligada, uma só vez por versão. Segue os [canais](./alerts.md) e o «Não incomodar»; não entra no histórico nem no sino.
+- A mini ilha desce com «BIP 1.5.0 disponível», se estiver ligada, uma só vez por versão. Segue os [canais](./alerts.md) e o «Não incomodar»; não entra no histórico nem no sino.
 
 **O que fica**
 - Enquanto houver uma versão por instalar, o menu da barra tem «Versão 1.5.0 disponível…» no topo, que abre a página da versão.

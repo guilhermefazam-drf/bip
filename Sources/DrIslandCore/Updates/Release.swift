@@ -17,5 +17,5 @@ public struct Release: Equatable, Sendable {
     /// Built from the tag, never taken from the network.
     public var page: URL { URL(string: "https://github.com/\(Self.repository)/releases/tag/\(tag)")! }
 
-    static let repository = "guilhermefazam-drf/dr-island"
+    static let repository = "guilhermefazam-drf/bip"
 }

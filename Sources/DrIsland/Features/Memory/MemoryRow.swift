@@ -110,7 +110,7 @@ struct MemoryRow: View {
         let processes = "\(app.name) · " + (app.processes.count == 1 ? "1 processo" : "\(app.processes.count) processos")
         // Past 100 % is common: the percentage is of one core.
         let count = app.isPaused ? processes : [processes, cores].compactMap { $0 }.joined(separator: " · ")
-        if app.protection == .all { return "\(count) · faz parte do macOS ou do Dr Island: só para ver" }
+        if app.protection == .all { return "\(count) · faz parte do macOS ou do BIP: só para ver" }
         if app.isPaused, app.pausedCount < app.processes.count { return "\(count), \(app.pausedCount) em pausa" }
         if app.isPaused { return "\(count) · em pausa não responde nem gasta processador, mas a memória só volta ao fechar" }
         if app.protection == .pause { return "\(count) · lê o rato ou o teclado: pausar podia prender o cursor" }

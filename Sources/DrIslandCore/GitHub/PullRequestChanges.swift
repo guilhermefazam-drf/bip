@@ -95,7 +95,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
             case .claudeSession, .sessionWaiting, .sessionDone, .sessionFailed: return "CLAUDE"
             case .offline, .online: return "REDE"
             case .briefing: return "RESUMO"
-            case .splash, .appUpdate: return "DR ISLAND"
+            case .splash, .appUpdate: return "BIP"
             default: return "GIT"
             }
         }
@@ -201,7 +201,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .online: return "Ligação restabelecida"
         case .briefing: return title
         case .splash: return "Doutor Finanças"
-        case .appUpdate: return "Dr Island \(ref) disponível"
+        case .appUpdate: return "BIP \(ref) disponível"
         case .jiraApprovers: return title.isEmpty ? "Aprovadores de \(ref) removidos" : "Aprovadores de \(ref): \(title)"
         }
     }

@@ -25,7 +25,7 @@ enum PRAlerts {
 
     private static func notify(_ changes: [PRChange]) {
         let content = UNMutableNotificationContent()
-        content.title = changes.count == 1 ? "Dr Island" : "Dr Island · \(changes.count) alterações"
+        content.title = changes.count == 1 ? "BIP" : "BIP · \(changes.count) alterações"
         content.body = changes.prefix(3).map(\.message).joined(separator: "\n")
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request)

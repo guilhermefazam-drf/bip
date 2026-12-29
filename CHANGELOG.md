@@ -4,6 +4,11 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.7.0] — 2026-12-29
+
+### Alterado
+- A app passa a chamar-se **BIP** (antes Dr Island). As definições, o token do Jira e as cópias de segurança mantêm-se. Ao instalar pelo DMG, apaga a app «DrIsland» antiga de Aplicações.
+
 ## [1.6.0] — 2026-12-29
 
 ### Adicionado

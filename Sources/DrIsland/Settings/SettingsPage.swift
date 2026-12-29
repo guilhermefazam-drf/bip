@@ -16,7 +16,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
             case .sources: return "Fontes"
             case .tools: return "Ferramentas"
             case .alerts: return "Avisos"
-            case .about: return "Dr Island"
+            case .about: return "BIP"
             }
         }
     }

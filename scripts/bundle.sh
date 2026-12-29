@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds DrIsland.app (ad-hoc signed, menu-bar only). Usage: scripts/bundle.sh [debug|release]
+# Builds BIP.app (ad-hoc signed, menu-bar only). Usage: scripts/bundle.sh [debug|release]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,7 +21,7 @@ grep -v "ld: warning" "$LOG" || true
 BIN="$(swift build -c "$CONFIG" --sdk "$SDK" --show-bin-path 2>/dev/null)/DrIsland"
 [ -x "$BIN" ] || { echo "build failed: $BIN not found" >&2; exit 1; }
 
-APP="${APP_OVERRIDE:-DrIsland.app}"
+APP="${APP_OVERRIDE:-BIP.app}"
 # A copy built elsewhere must not take the login item from the real app (same identifier; see LoginItemOwner).
 TEST_COPY="$([ -n "${APP_OVERRIDE:-}" ] && echo true || echo false)"
 VERSION="$(cat VERSION 2>/dev/null || echo 0.1.0)"
@@ -38,8 +38,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleIdentifier</key><string>pt.doutorfinancas.dr-island</string>
-  <key>CFBundleName</key><string>Dr Island</string>
-  <key>CFBundleDisplayName</key><string>Dr Island</string>
+  <key>CFBundleName</key><string>BIP</string>
+  <key>CFBundleDisplayName</key><string>BIP</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   <key>NSHumanReadableCopyright</key><string>Doutor Finanças</string>
@@ -50,7 +50,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>DRTestCopy</key><$TEST_COPY/>
-  <key>NSAppleEventsUsageDescription</key><string>O Dr Island lê e controla o que estás a ouvir no Spotify ou na Música.</string>
+  <key>NSAppleEventsUsageDescription</key><string>O BIP lê e controla o que estás a ouvir no Spotify ou na Música.</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>
 PLIST

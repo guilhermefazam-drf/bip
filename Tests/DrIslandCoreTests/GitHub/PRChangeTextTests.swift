@@ -28,9 +28,9 @@ import Testing
 
     @Test(arguments: [
         (PRChange.Kind.jiraNew, "JIRA"), (.jiraStatus, "JIRA"), (.jiraComment, "JIRA"), (.jiraApprovers, "JIRA"),
-        (.claudeSession, "CLAUDE"), (.offline, "REDE"), (.online, "REDE"), (.briefing, "RESUMO"), (.splash, "DR ISLAND"),
+        (.claudeSession, "CLAUDE"), (.offline, "REDE"), (.online, "REDE"), (.briefing, "RESUMO"), (.splash, "BIP"),
         (.sessionWaiting, "CLAUDE"), (.sessionDone, "CLAUDE"), (.sessionFailed, "CLAUDE"),
-        (.appUpdate, "DR ISLAND"), (.approved, "GIT"), (.ciFailed, "GIT"), (.mentioned, "GIT"),
+        (.appUpdate, "BIP"), (.approved, "GIT"), (.ciFailed, "GIT"), (.mentioned, "GIT"),
     ])
     func originByKind(kind: PRChange.Kind, origin: String) {
         #expect(kind.origin == origin)
@@ -41,7 +41,7 @@ import Testing
         #expect(change(.ciFailed).message == "GIT - CI falhou: acme#1")
         #expect(change(.jiraComment).message == "JIRA - Novo comentário em acme#1")
         #expect(change(.offline).message == "REDE - Sem ligação à internet")
-        #expect(change(.splash).message == "DR ISLAND - Doutor Finanças")
+        #expect(change(.splash).message == "BIP - Doutor Finanças")
     }
 
     @Test func messagesCarryTheTitleWhenThereIsOne() {
@@ -68,7 +68,7 @@ import Testing
 
     @Test func aNewVersionSaysItsNumber() {
         let update = PRChange(prID: "app-update", ref: "1.5.0", title: "Versão nova disponível", kind: .appUpdate)
-        #expect(update.message == "DR ISLAND - Dr Island 1.5.0 disponível")
+        #expect(update.message == "BIP - BIP 1.5.0 disponível")
     }
 
     @Test func rowLabelsAreShortAndUnique() {

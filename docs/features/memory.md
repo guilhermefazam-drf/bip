@@ -15,7 +15,7 @@ Card «Memória» (`IslandBlock.memory`, `showMemory`, desligado por omissão): 
 **Pausar e retomar**
 - Para a app inteira (`SIGSTOP`/`SIGCONT`). Em pausa não gasta processador nem responde a cliques, **mas a memória continua ocupada**: só fechar a devolve.
 - Se só parte dos processos estiver em pausa (abriu outro `node` depois), a linha diz «1 de 3» e o botão retoma os que faltam.
-- O Dr Island retoma tudo o que pausou ao sair, ao desligar ou esconder o card e ao desligar a ilha. Depois de um crash ou de «Reiniciar Dr Island», retoma ao abrir (`pausedProcesses`: número e hora de início de cada processo).
+- O BIP retoma tudo o que pausou ao sair, ao desligar ou esconder o card e ao desligar a ilha. Depois de um crash ou de «Reiniciar BIP», retoma ao abrir (`pausedProcesses`: número e hora de início de cada processo).
 - No OrbStack, Docker, Rancher e Podman Desktop pede confirmação: os containers param também.
 - Um Spotify ou Música em pausa deixa de ser lido pelo card da Música, que ficaria à espera da resposta.
 
@@ -24,7 +24,7 @@ Card «Memória» (`IslandBlock.memory`, `showMemory`, desligado por omissão): 
 - Se ao fim de 10 s continuar aberta, a linha diz «Ainda aberta: quer guardar?».
 
 **O que não deixa fazer**
-- Sem botões: o Dr Island e o que ele lança, o Finder, a Dock e o resto do macOS (`/System`, `/usr/libexec`…). As apps que vêm com o Mac, como o Mail e o Safari, são como as outras.
+- Sem botões: o BIP e o que ele lança, o Finder, a Dock e o resto do macOS (`/System`, `/usr/libexec`…). As apps que vêm com o Mac, como o Mail e o Safari, são como as outras.
 - Sem «Pausar»: apps que intercetam o rato ou o teclado (como a da Logitech), porque o cursor podia ficar preso.
 
 **Leitura** (`MemoryStore`, `ProcessSampler`, `MemoryPolling`)

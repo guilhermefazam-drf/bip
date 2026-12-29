@@ -29,7 +29,7 @@ struct OfficialUsageSettings: View {
             Button("Cancelar", role: .cancel) {}
         } message: {
             Text(
-                "Em ~/.claude/settings.json, o teu comando passa a receber a mesma informação através de um pequeno script do Dr Island, "
+                "Em ~/.claude/settings.json, o teu comando passa a receber a mesma informação através de um pequeno script do BIP, "
                     + "que guarda só as percentagens e as horas. A status line continua igual e fica uma cópia do ficheiro. "
                     + "Desligar a opção repõe o que estava.")
         }
@@ -50,7 +50,7 @@ struct OfficialUsageSettings: View {
 
     private func state(now: Date) -> String {
         guard enabled else { return "Desligada" }
-        guard installer.isInstalled() else { return "A status line foi mudada fora do Dr Island" }
+        guard installer.isInstalled() else { return "A status line foi mudada fora do BIP" }
         guard let received = OfficialUsage.load(from: installer.usageFile)?.receivedAt else { return "À espera da primeira leitura" }
         let time = received.formatted(date: .omitted, time: .shortened)
         if Calendar.current.isDate(received, inSameDayAs: now) { return "Última leitura às \(time)" }
@@ -76,7 +76,7 @@ struct OfficialUsageSettings: View {
             failure =
                 removal == .restored
                 ? nil
-                : "A status line foi mudada fora do Dr Island, por isso ficou como está. A cópia anterior está em "
+                : "A status line foi mudada fora do BIP, por isso ficou como está. A cópia anterior está em "
                     + "\(short(installer.backupFile))."
         } catch {
             fail(error)

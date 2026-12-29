@@ -39,7 +39,7 @@ private final class FakeGitHub: URLProtocol {
         #expect(try await latest((200, #"{"tag_name":"v1.5.0"}"#))?.number == "1.5.0")
         let request = try #require(FakeGitHub.requests.first)
         #expect(FakeGitHub.requests.count == 1 && request.httpMethod == "GET" && request.httpBody == nil)
-        #expect(request.url?.absoluteString == "https://api.github.com/repos/guilhermefazam-drf/dr-island/releases/latest")
+        #expect(request.url?.absoluteString == "https://api.github.com/repos/guilhermefazam-drf/bip/releases/latest")
     }
 
     /// Fixed values: nothing about the user, the Mac, the app's version or the language.

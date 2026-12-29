@@ -32,7 +32,7 @@ extension MemoryApp {
         var bundlePath: String?
         var isProtected = false
 
-        static let island = Owner(id: "dr-island", name: "Dr Island", isProtected: true)
+        static let island = Owner(id: "dr-island", name: "BIP", isProtected: true)
     }
 
     /// This app or something it started (`gh`, `docker`, the Now Playing helper).

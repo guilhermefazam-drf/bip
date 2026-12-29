@@ -150,7 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let appItem = NSMenuItem()
         main.addItem(appItem)
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Sair do Dr Island", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "Sair do BIP", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
 
         let editItem = NSMenuItem()
@@ -170,7 +170,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "gauge.with.dots.needle.50percent", accessibilityDescription: "Dr Island")
+        item.button?.image = NSImage(systemSymbolName: "gauge.with.dots.needle.50percent", accessibilityDescription: "BIP")
         let menu = NSMenu()
         // Only while a newer version is waiting to be installed.
         let update = menu.addItem(withTitle: "", action: #selector(openUpdatePage), keyEquivalent: "")
@@ -195,13 +195,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         reset.tag = Self.resetPlacementTag
         reset.isHidden = !Settings.hasCustomPlacement
         menu.delegate = self
-        menu.addItem(withTitle: "Acerca do Dr Island", action: #selector(showAbout), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Acerca do BIP", action: #selector(showAbout), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Atividade…", action: #selector(openHistory), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Definições…", action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: "Registo de erros…", action: #selector(openLog), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Reiniciar Dr Island", action: #selector(restart), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Reiniciar BIP", action: #selector(restart), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Sair do Dr Island", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Sair do BIP", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         statusItem = item
         // The percentage next to the icon follows the usage and the setting.
@@ -323,7 +323,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settingsWindow == nil {
             let window = NSWindow(
                 contentViewController: NSHostingController(rootView: settingsView))
-            window.title = "Definições do Dr Island"
+            window.title = "Definições do BIP"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.setContentSize(NSSize(width: 780, height: 600))
             window.minSize = NSSize(width: 720, height: 480)

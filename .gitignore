@@ -9,6 +9,7 @@ xcuserdata/
 DerivedData/
 
 # Artefactos gerados por scripts/bundle.sh e scripts/dmg.sh (os DMG publicam-se nas Releases do GitHub, não no repo)
+BIP.app/
 DrIsland.app/
 *.dmg
 
