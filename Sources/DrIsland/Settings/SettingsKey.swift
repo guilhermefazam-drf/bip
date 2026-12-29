@@ -100,6 +100,7 @@ enum SettingsKey {
     static let showContainers = "showContainers"  // Docker containers card in the island
     static let containerRuntime = "containerRuntime"  // ContainerRuntimeChoice.rawValue: the app the card reads and opens
     static let updateCheckEnabled = "updateCheckEnabled"  // look once a day for a new version of the app
+    static let updateHighlight = "updateHighlight"  // the «Nova versão» button on the island's footer
     static let updateCheckedAt = "updateCheckedAt"  // Date of the last check that worked
     static let updateTriedAt = "updateTriedAt"  // Date of the last attempt
     static let updateLatestTag = "updateLatestTag"  // newest published version known

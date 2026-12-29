@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+- Botão de versão nova no topo da ilha, ao lado do «ao vivo», com interruptor em Acerca.
+
 ## v1.8.1 (29/dez/2026)
 
 - Novo logótipo e ícone (balão com um batimento), também no rodapé da ilha.

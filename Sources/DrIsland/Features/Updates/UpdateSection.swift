@@ -8,6 +8,7 @@ struct UpdateSection: View {
 
     let store: UpdateStore
     @AppStorage(SettingsKey.updateCheckEnabled) private var enabled = true
+    @AppStorage(SettingsKey.updateHighlight) private var highlight = true
     @State private var copied = false
 
     var body: some View {
@@ -33,6 +34,7 @@ struct UpdateSection: View {
                 status
             }
             Toggle("Verificar uma vez por dia", isOn: $enabled)
+            Toggle("Destacar a versão nova na ilha", isOn: $highlight)
             SectionNote("Pergunta ao GitHub qual é a última versão, sem enviar dados teus. A app nunca se atualiza sozinha.")
         }
     }

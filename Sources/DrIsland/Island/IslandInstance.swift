@@ -15,6 +15,7 @@ final class IslandInstance {
     private let containersStore: ContainersStore
     private let memoryStore: MemoryStore
     private let sessionsStore: SessionsStore
+    private let updateStore: UpdateStore
     private let openSettings: () -> Void
     private let state = IslandState()
     private var panel: IslandPanel?
@@ -68,7 +69,7 @@ final class IslandInstance {
     init(
         store: UsageStore, prStore: PullRequestStore, jiraStore: JiraStore, musicStore: MusicStore, costStore: CostStore,
         focusStore: FocusStore, managementStore: ManagementStore, containersStore: ContainersStore, memoryStore: MemoryStore,
-        sessionsStore: SessionsStore,
+        sessionsStore: SessionsStore, updateStore: UpdateStore,
         openSettings: @escaping () -> Void
     ) {
         self.store = store
@@ -81,6 +82,7 @@ final class IslandInstance {
         self.containersStore = containersStore
         self.memoryStore = memoryStore
         self.sessionsStore = sessionsStore
+        self.updateStore = updateStore
         self.openSettings = openSettings
         // The controls can come and go under a pointer that does not move: what takes clicks has to follow them.
         state.playingWidthChanged = { [weak self] in
@@ -149,7 +151,8 @@ final class IslandInstance {
         let view = IslandView(
             metrics: metrics, expandedSize: panelSize, state: state, store: store, prStore: prStore, jiraStore: jiraStore,
             musicStore: musicStore, costStore: costStore, focusStore: focusStore, managementStore: managementStore,
-            containersStore: containersStore, memoryStore: memoryStore, sessionsStore: sessionsStore, openSettings: openSettings,
+            containersStore: containersStore, memoryStore: memoryStore, sessionsStore: sessionsStore, updateStore: updateStore,
+            openSettings: openSettings,
             screenHeight: screen.frame.height, screenWidth: screen.frame.width, placement: placement,
             barOffset: barCentreX - frame.midX, sideBarY: sideBarY)
         let edge = placement?.edge ?? .top
