@@ -6,7 +6,7 @@ App nativa para macOS que transforma o notch do MacBook (ou uma pílula, em ecr�
 
 Feita para a equipa de desenvolvimento da Doutor Finanças. A documentação detalhada de cada funcionalidade, com imagens, está em [docs/features.md](docs/features.md).
 
-**Release atual: [1.8.2](https://github.com/guilhermefazam-drf/bip/releases/tag/v1.8.2)** (29 de dezembro de 2026) · [descarregar o DMG](https://github.com/guilhermefazam-drf/bip/releases/download/v1.8.2/BIP-1.8.2.dmg) · [o que mudou](CHANGELOG.md)
+**Release atual: [1.8.3](https://github.com/guilhermefazam-drf/bip/releases/tag/v1.8.3)** (29 de dezembro de 2026) · [descarregar o DMG](https://github.com/guilhermefazam-drf/bip/releases/download/v1.8.3/BIP-1.8.3.dmg) · [o que mudou](CHANGELOG.md)
 
 **Neste guia:** [Requisitos](#requisitos) · [Instalar](#instalar) · [Primeiros passos](#primeiros-passos) · [Funcionalidades](#funcionalidades) · [Configurar](#configurar) · [Usar a ilha](#usar-a-ilha) · [Problemas comuns](#problemas-comuns) · [Desenvolvimento](#desenvolvimento)
 

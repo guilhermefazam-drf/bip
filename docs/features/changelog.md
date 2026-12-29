@@ -4,6 +4,8 @@
 
 ## Por lançar
 
+## v1.8.3 (29/dez/2026)
+
 - Versões novas procuradas em cada arranque; o botão «Nova versão» passa para o rodapé.
 
 ## v1.8.2 (29/dez/2026)
