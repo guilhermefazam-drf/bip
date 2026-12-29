@@ -4,8 +4,13 @@
 
 ## Por lançar
 
-- «Bip» no arranque, desligado por omissão (liga-se em Geral), e logótipo do BIP no rodapé.
-- Arranque maior, de trás do logótipo do BIP sai «BIP», com a Doutor Finanças discreta no canto, e ele fecha com o «bip».
+## v1.8.1 (29/dez/2026)
+
+- Novo logótipo e ícone (balão com um batimento), também no rodapé da ilha.
+- Arranque: o BIP ao centro, com a Doutor Finanças discreta no canto, e o «bip» no fim; som «bip-bip» opcional, desligado por omissão (Geral).
+- Coelho verde quando o CodeRabbit aprovou e não há outro CI.
+- Anel das sessões à espera em âmbar (e a mão na barra fora do notch).
+
 ## v1.8.0 (29/dez/2026)
 
 - Logótipo do BIP (um balão com um batimento): novo ícone da app, e o arranque mostra «BIP by Doutor Finanças» com o logótipo animado.

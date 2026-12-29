@@ -4,11 +4,19 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.8.1] — 2026-12-29
+
 ### Adicionado
-- Um «bip-bip» de monitor de hospital no arranque (desligado por omissão; liga-se em Geral) e o logótipo do BIP no rodapé da ilha.
+- O logótipo do BIP (um balão com um batimento) no rodapé da ilha.
+- Um «bip-bip» de monitor de hospital no arranque, desligado por omissão; liga-se em Geral.
 
 ### Alterado
-- O arranque é maior: o logótipo do BIP desliza para o lado, de trás dele sai «BIP» e no fim faz o «bip»; a Doutor Finanças assina, discreta, no canto.
+- Novo logótipo e ícone: um balão de fala com um batimento.
+- Arranque maior: o BIP ao centro, com o «bip» no fim, e a Doutor Finanças discreta no canto.
+- O anel de sessão do Claude à tua espera passa de azul a amarelo.
+
+### Corrigido
+- O coelho fica verde quando o CodeRabbit aprovou e o PR não tem outro CI (antes ficava cinzento).
 
 ## [1.8.0] — 2026-12-29
 
