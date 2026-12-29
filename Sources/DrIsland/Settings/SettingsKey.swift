@@ -5,6 +5,7 @@ import Foundation
 enum SettingsKey {
     static let showBorder = "showBorder"
     static let expandOnHover = "expandOnHover"
+    static let launchBip = "launchBip"
     static let showOnAllScreens = "showOnAllScreens"
     static let disabledScreens = "disabledScreens"
     static let islandPlacements = "islandPlacements"  // JSON: screen stableID → where the island was dragged (screens without a notch)

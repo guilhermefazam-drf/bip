@@ -2501,10 +2501,11 @@ struct IslandView: View {
             .foregroundStyle(Color(islandPalette.text))
     }
 
-    /// The running version and the Doutor Finanças logo, small and quiet, in the island's bottom-right corner.
+    /// BIP's logo, the running version and the Doutor Finanças logo, small and quiet, in the island's bottom-right corner.
     @ViewBuilder private var brandLogo: some View {
         if let logo = Brand.logo {
             HStack(spacing: 6) {
+                BipLockup(height: Self.logoHeight)
                 if let version = Brand.version {
                     Text("v\(version)").font(.system(size: 9).monospacedDigit())
                         .accessibilityLabel("Versão \(version)")

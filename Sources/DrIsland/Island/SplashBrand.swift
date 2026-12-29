@@ -17,9 +17,9 @@ struct SplashBrand: View {
     @State private var faded = false
     @State private var wordsWidth: CGFloat = 0
 
-    private static let markSize: CGFloat = 56
+    private static let markSize: CGFloat = 38
     private static let logoHeight: CGFloat = 24
-    private static let gap: CGFloat = 18
+    private static let gap: CGFloat = 6
 
     var body: some View {
         HStack(spacing: Self.gap) {
@@ -43,7 +43,7 @@ struct SplashBrand: View {
 
     private var words: some View {
         HStack(spacing: 28) {
-            Text("BIP").font(.system(size: 32, weight: .bold)).foregroundStyle(ink)
+            Text("BIP").font(.system(size: 25, weight: .bold)).foregroundStyle(ink)
             HStack(spacing: 6) {
                 Text("by").font(.system(size: 16)).foregroundStyle(ink.opacity(0.55))
                 Image(nsImage: logo).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
@@ -54,12 +54,14 @@ struct SplashBrand: View {
     }
 
     private var mark: some View {
-        RoundedRectangle(cornerRadius: Self.markSize * 0.24, style: .continuous)
+        BubbleShape()
             .fill(Color(ThemeColor.brandBlue))
             .overlay {
+                // The heartbeat, centred on the bubble's body (above the tail).
                 PulseShape()
                     .trim(from: 0, to: reduceMotion ? 1 : drawn)
-                    .stroke(.white, style: StrokeStyle(lineWidth: Self.markSize / 15, lineCap: .round, lineJoin: .round))
+                    .stroke(.white, style: StrokeStyle(lineWidth: Self.markSize / 13, lineCap: .round, lineJoin: .round))
+                    .offset(y: -Self.markSize * 0.1)
             }
             .frame(width: Self.markSize, height: Self.markSize)
             .scaleEffect(reduceMotion ? 1 : markScale)
@@ -71,6 +73,7 @@ struct SplashBrand: View {
         if reduceMotion {
             slide = 1
             withAnimation(.easeOut(duration: 0.3)) { faded = true }
+            LaunchBip.play()
             return
         }
         drawn = 1
@@ -86,6 +89,7 @@ struct SplashBrand: View {
         withAnimation(.easeInOut(duration: 0.3)) { drawn = 1 }
         try? await Task.sleep(for: .milliseconds(230))
         withAnimation(.spring(response: 0.18, dampingFraction: 0.45)) { markScale = 1.22 }
+        LaunchBip.play()
         try? await Task.sleep(for: .milliseconds(150))
         // Gone just before the mini island closes (3.5 s after it opened).
         withAnimation(.easeIn(duration: 0.2)) { markScale = 0 }

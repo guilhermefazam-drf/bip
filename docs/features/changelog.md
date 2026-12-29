@@ -4,10 +4,11 @@
 
 ## Por lançar
 
+- «Bip» no arranque, com interruptor em Geral, e logótipo do BIP no rodapé.
 - Arranque maior, de trás do logótipo do BIP sai «BIP by Doutor Finanças», e ele fecha com o «bip».
 ## v1.8.0 (29/dez/2026)
 
-- Logótipo do BIP (um batimento): novo ícone da app, e o arranque mostra «BIP by Doutor Finanças» com o logótipo animado.
+- Logótipo do BIP (um balão com um batimento): novo ícone da app, e o arranque mostra «BIP by Doutor Finanças» com o logótipo animado.
 - A versão que está a correr aparece no rodapé da ilha, ao lado do logótipo da Doutor Finanças.
 ## v1.7.0 (29/dez/2026)
 
