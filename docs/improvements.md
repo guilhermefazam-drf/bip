@@ -64,7 +64,7 @@ Com os chips estreitos, a origem repetida ocupa o espaço da parte útil da mens
    - hora relativa discreta à direita.
 3. **Não repetir entre o tile e a lista.** Com a faixa ou o card visíveis, o tile «Avisos» mostra só a contagem do dia, sem «último: há N min», que já se vê ao lado.
 4. **Agrupar avisos iguais seguidos**, por exemplo vários «CI falhou» do mesmo PR: um chip com «×3».
-5. Desenhar primeiro no laboratório (`docs/design/island-redesign.html`), como nos outros componentes, e só depois passar para a app.
+5. Desenhar primeiro num protótipo, como nos outros componentes, e só depois passar para a app.
 
 ### A validar
 
