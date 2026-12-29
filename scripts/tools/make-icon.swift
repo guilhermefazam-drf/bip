@@ -1,21 +1,11 @@
-// Generates Packaging/Resources/AppIcon.icns: the Doutor Finanças speech bubble (taken from the logo SVG, with its
-// chart line cut out) in white on a diagonal DF-blue tile, with the notch island as a small black pill at the top.
+// Generates Packaging/Resources/AppIcon.icns: BIP's pulse (a heartbeat line, the same points as `PulseShape`) in white on
+// a diagonal DF-blue tile.
 // Usage: swift scripts/tools/make-icon.swift   (run once; bundle.sh copies the result into the app)
 import AppKit
 
 func rgb(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
     NSColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
 }
-
-/// The bubble: the logo's first path (its mark), alone in a view box that fits it.
-let bubble: NSImage = {
-    let svg = try! String(contentsOfFile: "Packaging/Resources/DoutorFinancasLogo.svg", encoding: .utf8)
-    let start = svg.range(of: "<path d=\"")!.upperBound
-    let d = svg[start...].prefix { $0 != "\"" }
-    let mark = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"544\" height=\"420\" viewBox=\"0 0 54.4 42\">"
-        + "<path d=\"\(d)\" fill=\"#FFFFFF\" fill-rule=\"evenodd\"/></svg>"
-    return NSImage(data: Data(mark.utf8))!
-}()
 
 func draw(size s: CGFloat) -> NSBitmapImageRep {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(s), pixelsHigh: Int(s), bitsPerSample: 8, samplesPerPixel: 4,
@@ -45,18 +35,20 @@ func draw(size s: CGFloat) -> NSBitmapImageRep {
     edge.lineWidth = max(s * 0.004, 0.5)
     NSColor.white.withAlphaComponent(0.22).setStroke(); edge.stroke()
 
-    // The island: a small black pill hanging just under the top edge.
-    let pill = CGRect(x: rect.midX - rect.width * 0.18, y: rect.maxY - rect.height * 0.15, width: rect.width * 0.36, height: rect.height * 0.095)
-    NSColor.black.withAlphaComponent(0.88).setFill()
-    NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2).fill()
-
-    // The bubble, centred a little low, with a soft shadow so it lifts off the tile.
-    let width = rect.width * 0.6
-    let height = width * 42 / 54.4
-    let frame = CGRect(x: rect.midX - width / 2, y: rect.midY - height / 2 - rect.height * 0.05, width: width, height: height)
+    // The pulse, with a soft shadow so it lifts off the tile. Points in a 90×90 box, top-left origin.
+    let points: [(CGFloat, CGFloat)] = [(11, 48), (29, 48), (37, 26), (49, 70), (58, 38), (64, 48), (79, 48)]
+    let pulse = NSBezierPath()
+    for (index, point) in points.enumerated() {
+        let p = CGPoint(x: rect.minX + point.0 / 90 * rect.width, y: rect.maxY - point.1 / 90 * rect.height)
+        if index == 0 { pulse.move(to: p) } else { pulse.line(to: p) }
+    }
+    pulse.lineWidth = rect.width / 15
+    pulse.lineCapStyle = .round
+    pulse.lineJoinStyle = .round
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.012), blur: s * 0.03, color: rgb(0x00395A, 0.35).cgColor)
-    bubble.draw(in: frame)
+    NSColor.white.setStroke()
+    pulse.stroke()
     ctx.restoreGState()
 
     NSGraphicsContext.restoreGraphicsState()

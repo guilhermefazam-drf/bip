@@ -15,6 +15,11 @@ extension Brand {
 }
 
 extension Brand {
+    /// The running app's version; nil when running outside the `.app`.
+    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+}
+
+extension Brand {
     /// Usage colours from the island's palette: green, then amber and red past the user's thresholds (percentages, 0–100).
     static func color(forFraction fraction: Double, amber: Double, red: Double, palette: IslandPalette) -> Color {
         switch UsageLevel.level(forFraction: fraction, amber: amber, red: red) {

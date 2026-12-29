@@ -1285,11 +1285,10 @@ struct IslandView: View {
         if change.kind == .splash { splashRow } else { alertRow(change) }
     }
 
-    /// The Doutor Finanças logo, centred, for the launch splash.
+    /// BIP and Doutor Finanças, centred, for the launch splash.
     @ViewBuilder private var splashRow: some View {
         if let logo = Brand.logo {
-            SplashLogo(image: logo)
-                .frame(height: 28)
+            SplashBrand(logo: logo, ink: Color(notchPalette.text))
                 .frame(maxWidth: .infinity)
                 .frame(height: IslandLayout.splashRowHeight)
         }
@@ -2498,15 +2497,21 @@ struct IslandView: View {
             .foregroundStyle(Color(islandPalette.text))
     }
 
-    /// The Doutor Finanças logo, small and quiet, in the island's bottom-right corner (next to the dock).
+    /// The running version and the Doutor Finanças logo, small and quiet, in the island's bottom-right corner.
     @ViewBuilder private var brandLogo: some View {
         if let logo = Brand.logo {
-            Image(nsImage: logo).renderingMode(.template).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                .foregroundStyle(Color(islandPalette.textSecondary))
-                .frame(height: Self.logoHeight)
-                .opacity(0.7)
-                .accessibilityHidden(true)
-                .allowsHitTesting(false)
+            HStack(spacing: 6) {
+                if let version = Brand.version {
+                    Text("v\(version)").font(.system(size: 9).monospacedDigit())
+                        .accessibilityLabel("Versão \(version)")
+                }
+                Image(nsImage: logo).renderingMode(.template).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .frame(height: Self.logoHeight)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Color(islandPalette.textSecondary))
+            .opacity(0.7)
+            .allowsHitTesting(false)
         }
     }
 

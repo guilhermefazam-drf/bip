@@ -97,7 +97,7 @@
 
 **Logo na ilha**: o logo da Doutor Finanças aparece pequeno, a branco (60 % de opacidade) no canto superior esquerdo da ilha aberta, à altura do notch, como marca de água (`IslandView.watermark`), sem interceptar cliques.
 
-**Splash no arranque**: ~1s depois de abrir, a mini ilha mostra o logo da Doutor Finanças (`Packaging/Resources/DoutorFinancasLogo.svg`, copiado pelo `bundle.sh`; fora do `.app` não aparece), mesmo com o banner de avisos desligado, com a animação descrita em [Layout e aparência](./layout-and-appearance.md). A borda do notch e os pontos de atenção/novidades/sincronização só aparecem depois do splash terminar (`IslandState.splashPending`; se o splash não chegar a tocar, são libertados ao fim de 8s). Nos primeiros 15s após o arranque, as mudanças de rede não abrem a mini ilha ("Offline"/"Online"), mas a borda vermelha e o refresh ao voltar a rede mantêm-se.
+**Splash no arranque**: ~1s depois de abrir, a mini ilha mostra «BIP by Doutor Finanças» (o logo `Packaging/Resources/DoutorFinancasLogo.svg`, copiado pelo `bundle.sh`; fora do `.app` não aparece), mesmo com o banner de avisos desligado, com a animação descrita em [Layout e aparência](./layout-and-appearance.md). A borda do notch e os pontos de atenção/novidades/sincronização só aparecem depois do splash terminar (`IslandState.splashPending`; se o splash não chegar a tocar, são libertados ao fim de 8s). Nos primeiros 15s após o arranque, as mudanças de rede não abrem a mini ilha ("Offline"/"Online"), mas a borda vermelha e o refresh ao voltar a rede mantêm-se.
 
 ## Resumo rápido
 

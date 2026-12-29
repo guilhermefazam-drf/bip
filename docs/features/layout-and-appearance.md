@@ -31,7 +31,7 @@
 - Por baixo, as listas: os blocos do layout menos os que estão noutro sítio (Claude e Foco nos números, Música no rodapé; os Avisos estão sempre no sino), cada um na coluna e na posição que o utilizador escolheu, como em Camadas (`BentoLayout.listColumns`, DrIslandCore). Uma coluna só com blocos mostrados noutro sítio fica vazia.
 - Música ao centro do rodapé quando há algo a tocar (`FooterPlayer`): capa, título (só com 2 ou mais colunas), anterior, play/pausa e seguinte.
 - Largura: 1 coluna 400 pt (Compacto 340), 2 colunas 780 (620), 3 colunas 960 (800). `DR_ISLAND_STYLE=camadas|bento` força o estilo num arranque.
-- Rodapé (nos dois temas e nos dois estilos): atalhos pequenos à esquerda, em cinzento e com cor ao passar o rato; o logótipo da Doutor Finanças à direita.
+- Rodapé (nos dois temas e nos dois estilos): atalhos pequenos à esquerda, em cinzento e com cor ao passar o rato; à direita, a versão que está a correr e o logótipo da Doutor Finanças.
 
 ![Estilo Bento: números grandes em cima e listas por baixo](../images/island-bento.png)
 
@@ -74,13 +74,13 @@
 - Com «Reduzir movimento», nada se desloca, cresce ou afunda; ficam o realce e as transições de opacidade.
 - Quando a mola passa do tamanho final, o fundo acompanha e os cantos continuam redondos (`Overshoot` limita o excesso à folga da janela).
 
-**Splash no arranque** (`SplashLogo`, inspirado no preloader da Doutor Finanças; ~3,2 s, dentro dos 3,5 s da mini ilha)
+**Splash no arranque** (`SplashBrand`; ~3,2 s, dentro dos 3,5 s da mini ilha): «BIP by Doutor Finanças». O logótipo do BIP (um batimento, `PulseShape`) desenha-se, bate uma vez, e sai no fim com o resto. Por baixo, o logo da Doutor Finanças (`SplashLogo`, inspirado no preloader):
 1. O balão do logo aparece ao centro, passa um pouco do tamanho final e assenta.
 2. Desliza para a esquerda e «doutorfinanças» sai de trás dele para a direita, com um ligeiro desfoque de movimento.
 3. O logo completo fica parado cerca de 1 s.
 4. O nome recolhe-se para dentro do balão, que volta ao centro e encolhe até desaparecer.
 
-Com «Reduzir movimento», o logo só aparece em fade. Quando e onde o splash toca está em [Avisos e alertas](./alerts.md).
+Com «Reduzir movimento», os logótipos só aparecem em fade. Quando e onde o splash toca está em [Avisos e alertas](./alerts.md).
 
 **Ícone da app**: fundo azul da Doutor Finanças em diagonal, com brilho suave em cima e borda fina; o balão do logo em branco, com a linha do gráfico recortada; uma pequena pílula preta (a ilha) no topo. As margens seguem a grelha de ícones do macOS. Como a app não aparece na Dock, o ícone vê-se no Finder, nos itens de início de sessão e no DMG. Gerado por `scripts/tools/make-icon.swift` a partir de `Packaging/Resources/DoutorFinancasLogo.svg` para `Packaging/Resources/AppIcon.icns`.
 
