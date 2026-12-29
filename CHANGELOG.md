@@ -4,6 +4,9 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+### Corrigido
+- O coelho fica verde quando o CodeRabbit aprovou e o PR não tem outro CI (antes ficava cinzento).
+
 ## [1.8.0] — 2026-12-29
 
 ### Adicionado
