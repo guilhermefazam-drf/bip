@@ -10,7 +10,10 @@ struct ManagementCharts: View {
 
     var body: some View {
         let gap = CGFloat(metrics.cardGap)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap, alignment: .top), count: columns >= 3 ? 4 : max(columns, 1)), spacing: gap) {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: gap, alignment: .top), count: columns >= 3 ? 4 : max(columns, 1)),
+            spacing: gap
+        ) {
             BurndownCard(store: store)
             FlowCard(store: store)
             BugsCard(side: store.side)
