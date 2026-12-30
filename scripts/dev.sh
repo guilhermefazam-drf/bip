@@ -17,7 +17,7 @@ ENVS=(DR_ISLAND_DEMO=1 DR_ISLAND_NO_SPLASH=1)
 if [ "${1:-}" = "--real" ]; then ENVS=(); shift; fi
 ENVS+=("$@")
 
-stop() { [ -n "$PID" ] && kill "$PID" 2>/dev/null; PID=""; }
+stop() { if [ -n "$PID" ]; then kill "$PID" 2>/dev/null || true; fi; PID=""; }  # it may have quit by itself
 trap 'stop; rm -f "$STAMP"; exit 0' INT TERM
 
 launch() {
