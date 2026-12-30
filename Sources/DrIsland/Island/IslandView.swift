@@ -190,8 +190,6 @@ struct IslandView: View {
                             .animation(nil, value: state.arriving)
                             .environment(\.islandMetrics, designMetrics)  // it keeps its size: it must not cover the menu bar
                         Group {
-                            // After the mini island: folded away it is a black pill the size of the bar, which would cover it.
-                            islandBar
                             attentionDot
                             newsDot
                             sessionDot
@@ -1505,7 +1503,7 @@ struct IslandView: View {
     }
 
     /// A ring, so it does not pass for one of the dots it follows. It stays for as long as a session waits, whether or not
-    /// the island is opened. Off-centre the bar has its own mark for it.
+    /// the island is opened. Off-centre the bar shows nothing for it.
     @ViewBuilder private var sessionDot: some View {
         if sessionsWaiting > 0, placement == nil, !state.expanded, !state.fullscreen, !state.splashPending {
             let before = (prStore.attention != .none ? 1 : 0) + (showsNewsDot ? 1 : 0)
@@ -1735,14 +1733,12 @@ struct IslandView: View {
             sideCard
                 .offset(x: besideBarX(width: sideCardWidth), y: sideCentreY(height: sideCardHeight) - sideCardHeight / 2)
             sidePeek
-            TimelineView(.periodic(from: .now, by: focusStore.timer.isRunning ? 1 : 60)) { context in
-                IslandSideBar(
-                    parts: barParts(now: context.date), claudeColor: statusColor,
-                    claudeFraction: store.hasValue ? store.sessionFraction : nil, palette: notchPalette, leftEdge: leftEdge,
-                    thickness: CGFloat(thickness), pulseColor: alertColor,
-                    pulseOpacity: alertOnMini || state.expanded ? 0 : alertOpacity, lifted: state.lifted,
-                    shape: state.arriving ? state.shape : nil)
-            }
+            IslandSideBar(
+                claudeColor: statusColor, claudeFraction: store.hasValue ? store.sessionFraction : nil,
+                leftEdge: leftEdge, thickness: CGFloat(thickness), pulseColor: alertColor,
+                pulseOpacity: alertOnMini || state.expanded ? 0 : alertOpacity, lifted: state.lifted,
+                shape: state.arriving ? state.shape : nil
+            )
             .modifier(LiquidEffect(stretch: state.stretch, lift: state.lift, centreY: nil))
             .offset(x: leftEdge ? 0 : expandedSize.width - bar.width, y: sideBarY - bar.height / 2)
             .opacity(state.fullscreen ? 0 : 1)
@@ -1859,36 +1855,6 @@ struct IslandView: View {
         .opacity(state.expanded ? 0 : min(peekOpacity, Double(min(max(peekProgress, 0), 1))))
         .offset(x: besideBarX(width: width), y: sideCentreY(height: height) - height / 2)
         .allowsHitTesting(false)
-    }
-
-    // MARK: Bar (off-centre)
-
-    /// Off-centre, the closed island shows the day's numbers in a line; it gives way to the island and the mini island.
-    @ViewBuilder private var islandBar: some View {
-        if placement != nil, !isSide {
-            let shown = !state.expanded && state.peek.isEmpty
-            TimelineView(.periodic(from: .now, by: focusStore.timer.isRunning ? 1 : 60)) { context in
-                IslandBar(parts: barParts(now: context.date), claudeColor: statusColor, palette: notchPalette)
-            }
-            .islandUpright()
-            .frame(width: metrics.width, height: metrics.height)
-            .opacity(shown ? 1 : 0)
-            .animation(shown ? .easeIn(duration: 0.2).delay(0.3) : nil, value: shown)
-            .allowsHitTesting(false)
-        }
-    }
-
-    private func barParts(now: Date) -> [IslandBarPart] {
-        let jiraOn = jiraStore.status != .disabled && jiraStore.status != .notConfigured
-        let track = musicStore.nowPlaying.map { $0.artist.isEmpty ? $0.title : "\($0.artist) – \($0.title)" }
-        return IslandBarSummary.parts(
-            claudeFraction: store.hasValue ? store.sessionFraction : nil,
-            prCount: prStore.snapshot.authored.count + prStore.snapshot.reviewRequested.count,
-            prAttention: prStore.attention,
-            jira: jiraOn ? (jiraStore.tasks.count, jiraStore.approvals.count) : nil,
-            sessionsWaiting: sessionsWaiting,
-            focusRemaining: focusStore.timer.isRunning ? focusStore.timer.remaining(now: now, focusStore.config) : nil,
-            nowPlaying: track)
     }
 
     // MARK: Collapsed ring
