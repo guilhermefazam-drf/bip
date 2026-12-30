@@ -87,7 +87,7 @@ Com «Reduzir movimento», os logótipos só aparecem em fade (o «bip» toca na
 
 **Notch e ecrãs**
 - Medida detetada do sistema (`safeAreaInsets` + áreas auxiliares, com desvio do centro). Ajuste fino: largura ±20pt, altura ±10pt (só em notch real).
-- Ecrãs: "Com notch (automático)" ou "Principal"; mostrar em todos os ecrãs ligado, com opção de desligar ecrãs individuais.
+- Ecrãs: "Com notch (automático)" ou "Principal"; mostrar em todos os ecrãs ligado, com opção de desligar ecrãs individuais, nas Definições ou no menu **«Monitores»** da barra de menus (um visto por monitor ligado; a escolha mantém-se quando o monitor é desligado e volta a ligar).
 - Esconde a borda/ilha quando uma app está em ecrã inteiro nesse ecrã (deteção do Space de tipo 4 via CoreGraphics privada; se falhar, não esconde nada). Verifica ao mudar de Space e, durante os 4 s seguintes, 5 vezes por segundo (o sistema só marca o Space no fim da transição); fora disso não há poll.
 - Com a ilha fechada, os relógios, barras de progresso, o texto a deslizar e o pulso dos gráficos do conteúdo expandido ficam em pausa (`islandContentHidden`).
 - Com os ecrãs a dormir, o Mac a dormir ou a sessão bloqueada, nenhuma fonte lê (Claude, GitHub, Jira, custo, música e cópia no gist): a espera entre leituras não termina enquanto durar (`ActivityGate`, alimentado por `ActivityMonitor`). 3 s depois de voltar, todas leem logo, em vez de esperarem pelo fim do intervalo. O temporizador de foco continua a contar.

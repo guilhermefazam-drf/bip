@@ -268,6 +268,14 @@ final class IslandController {
         return m
     }
 
+    /// The monitors the settings put the island on.
+    static func shownScreenIDs() -> Set<String> {
+        if Settings.showOnAllScreens {
+            return Set(NSScreen.screens.map(\.stableID)).subtracting(Settings.disabledScreens)
+        }
+        return Set(targetScreen().map { [$0.stableID] } ?? [])
+    }
+
     private func islandScreens() -> [NSScreen] {
         // The assistant needs its island even when it is switched off.
         let assisting = assistant == nil ? nil : Self.targetScreen()

@@ -294,7 +294,7 @@ func assistant(_ t: Double) {
 
 /// The island dragged from the notch to the side of a screen, opening there and then from the bottom.
 func anywhere(_ t: Double) {
-    title("Leva-a para onde quiseres", "Qualquer borda do ecrã, com ou sem notch", t, orange)
+    title("Leva-a para onde quiseres", "Em todos os monitores, em qualquer borda, com ou sem notch", t, orange)
     let screen = CGRect(x: 70, y: 138 + mix(500, 0, spring(t - 0.05)), width: canvas.width - 140, height: 440)
     fill(screen, rgb(0x4A2C1C), radius: 22)
     context.saveGState()
@@ -333,6 +333,7 @@ func anywhere(_ t: Double) {
     chip("No notch", at: CGPoint(x: 175, y: 215), color: orange, t: min(t - 0.3, 1.3 - t), angle: -0.06)
     chip("Numa lateral", at: CGPoint(x: 520, y: 260), color: orange, t: min(t - 1.75, 3.0 - t), angle: 0.05)
     chip("Em baixo", at: CGPoint(x: 450, y: 300), color: orange, t: t - 3.5, angle: -0.04)
+    chip("Em todos os monitores", at: CGPoint(x: 450, y: 210), color: green, t: t - 3.8, angle: 0.04)
 }
 
 func outro(_ t: Double) {

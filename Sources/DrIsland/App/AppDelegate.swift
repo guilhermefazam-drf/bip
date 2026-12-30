@@ -218,6 +218,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         reset.target = self
         reset.tag = Self.resetPlacementTag
         reset.isHidden = !Settings.hasCustomPlacement
+        // One tick per connected monitor, filled in menuNeedsUpdate.
+        let screens = menu.addItem(withTitle: "Monitores", action: nil, keyEquivalent: "")
+        screens.submenu = NSMenu()
+        screens.tag = Self.screensTag
         menu.delegate = self
         menu.addItem(withTitle: "Acerca do BIP", action: #selector(showAbout), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Atividade…", action: #selector(openHistory), keyEquivalent: "").target = self
@@ -301,6 +305,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let muteTag = 101
     private static let resetPlacementTag = 102
     private static let updateTag = 103
+    private static let screensTag = 104
 
     /// The checkmark follows the setting, which can also be changed from the settings window.
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -310,6 +315,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         update?.title = updateStore.pending.map { "Versão \($0.number) disponível…" } ?? ""
         menu.item(withTag: Self.muteTag)?.state = UserDefaults.standard.bool(forKey: SettingsKey.quietMuted) ? .on : .off
         menu.item(withTag: Self.resetPlacementTag)?.isHidden = !Settings.hasCustomPlacement
+        if let screens = menu.item(withTag: Self.screensTag) {
+            screens.isHidden = !Settings.showIsland
+            fillScreens(screens.submenu)
+        }
+    }
+
+    private func fillScreens(_ menu: NSMenu?) {
+        menu?.removeAllItems()
+        let shown = IslandController.shownScreenIDs()
+        var seen: [String: Int] = [:]
+        for screen in NSScreen.screens {
+            let name = screen.localizedName
+            seen[name, default: 0] += 1
+            // Two monitors of the same model would otherwise read the same.
+            let title = seen[name] == 1 ? name : "\(name) (\(seen[name] ?? 0))"
+            let item = menu?.addItem(withTitle: title, action: #selector(toggleScreen(_:)), keyEquivalent: "")
+            item?.target = self
+            item?.representedObject = screen.stableID
+            item?.state = shown.contains(screen.stableID) ? .on : .off
+        }
+    }
+
+    @objc private func toggleScreen(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String else { return }
+        let list = ScreenChoice.toggling(
+            id, connected: NSScreen.screens.map(\.stableID), shown: IslandController.shownScreenIDs(),
+            disabled: UserDefaults.standard.string(forKey: SettingsKey.disabledScreens) ?? "")
+        // The list first: it only counts once the island is on «all screens».
+        UserDefaults.standard.set(list, forKey: SettingsKey.disabledScreens)
+        UserDefaults.standard.set(true, forKey: SettingsKey.showOnAllScreens)
     }
 
     @objc private func resetPlacements() { Settings.resetAllPlacements() }

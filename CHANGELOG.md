@@ -7,6 +7,7 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 ## [1.10.0] — 2026-12-30
 
 ### Adicionado
+- Menu «Monitores» na barra de menus, para desligar a ilha num monitor e deixá-la nos outros.
 - Sete cards de gestão: objetivo da sprint, âmbito que entrou, onde se espera, tempo de ciclo, repetentes, higiene e bugs antigos.
 - Na «Gestão», os botões «Copiar resumo para a daily» e «Copiar balanço da sprint (retro)».
 - Aviso «Sprint em risco», uma vez por dia útil: a previsão não fecha, entra âmbito ou há tasks bloqueadas ou paradas. Desliga-se em «Avisos».
