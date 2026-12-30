@@ -10,19 +10,27 @@ struct ManagementPage: View {
     let gridHeight: CGFloat
     @Environment(\.islandMetrics) private var metrics
 
-    /// Everything above the cards: the strip and the gap under it.
+    /// Everything above the cards: the strip, the tabs and the gap under each.
     nonisolated static func topHeight(metrics m: IslandMetrics) -> CGFloat {
-        IslandLayout.managementHeader(m) + CGFloat(m.cardGap)
+        2 * (IslandLayout.managementHeader(m) + CGFloat(m.cardGap))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(metrics.cardGap)) {
             ManagementHeader(store: store)
+            ManagementTabs(store: store)
+            content.frame(height: gridHeight, alignment: .top)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch store.tab {
+        case .sprint:
             ScrollView(.vertical, showsIndicators: false) {
                 ManagementCharts(store: store, columns: columns)
             }
-            .frame(height: gridHeight, alignment: .top)
+        case .daily: DailyTab(store: store, height: gridHeight)
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }

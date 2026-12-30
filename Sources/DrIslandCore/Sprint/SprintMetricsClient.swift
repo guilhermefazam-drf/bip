@@ -24,7 +24,7 @@ enum SprintMetricsRequests {
     static func sprintIssuesURL(site: URL, sprintID: Int, sprintField: String, pointsField: String?, pageToken: String?) -> URL? {
         var components = URLComponents(url: site.appendingPathComponent("rest/api/3/search/jql"), resolvingAgainstBaseURL: false)
         let fields =
-            ["status", "issuetype", "created", "resolutiondate", JiraConfig.flaggedField] + (pointsField.map { [$0] } ?? []) + [sprintField]
+            ["status", "issuetype", "summary", "created", "resolutiondate", JiraConfig.flaggedField] + (pointsField.map { [$0] } ?? []) + [sprintField]
         var items = [
             URLQueryItem(name: "jql", value: sprintIssuesJQL(sprintField: sprintField, sprintID: sprintID)),
             URLQueryItem(name: "fields", value: fields.joined(separator: ",")),

@@ -4,7 +4,7 @@ import Foundation
 /// chart and an old sprint's burndown open without asking Jira again. The file name carries a format version, so a
 /// change to `SprintSnapshot` simply misses the old files.
 public struct SprintSnapshotFileCache: SprintMetricsCache {
-    static let version = 1
+    static let version = 2
     let directory: URL
 
     public init(directory: URL) {

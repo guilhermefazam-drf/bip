@@ -15,7 +15,7 @@ import Testing
         return Data(
             """
             {"issues":[
-              {"key":"A-1","fields":{"status":{"name":"Em curso","id":"2"},"issuetype":{"name":"Task"},
+              {"key":"A-1","fields":{"summary":"Entrar na app","status":{"name":"Em curso","id":"2"},"issuetype":{"name":"Task"},
                 "customfield_10016":\(points),"customfield_10006":\(flagged),
                 "created":"2026-10-12T08:00:00.000+0000","resolutiondate":"2026-10-20T10:15:00.000+0000"},
                "changelog":{"total":\(totalValue),"histories":[\(histories)]}},
@@ -106,5 +106,11 @@ import Testing
             {"id":"1","created":"2026-10-16T09:30:00.000+0000","items":[{"field":"Sprint","fieldId":"customfield_99999","from":"1","to":"2"}]}
             """
         #expect(try parse(json(histories: histories)).issues[0].events.isEmpty)
+    }
+
+    @Test func readsTheTaskTitle() throws {
+        let json = #"{"issues":[{"key":"A-1","fields":{"summary":"Entrar na app","created":"2026-10-01T09:00:00.000Z"}}]}"#
+        let page = try ChangelogParser.issues(from: Data(json.utf8), sprintField: "customfield_1", pointsField: nil)
+        #expect(page.issues.first?.summary == "Entrar na app")
     }
 }

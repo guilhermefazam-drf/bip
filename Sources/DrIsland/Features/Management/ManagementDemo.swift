@@ -47,8 +47,18 @@ enum ManagementDemo {
             open("TEP-8", points: 2, status: "Por fazer", id: "1"),
             open("TEP-9", points: nil, since: 1), open("TEP-10", points: 5, status: "Por fazer", id: "1"),
         ]
+        let titles = [
+            "Entrar com a chave móvel", "Marcação de consultas em grupo", "Corrigir o fuso nos lembretes", "Exportar faturas",
+            "Pesquisa de clínicas por distância", "Pagamento em prestações", "Sincronizar a agenda externa",
+            "Texto do email de confirmação", "Limpar código antigo do checkout", "Histórico de consultas",
+        ]
         return SprintSnapshot(
-            sprint: sprint, issues: issues, statusCategories: ["1": "new", "2": "indeterminate", "3": "done"], fetchedAt: now,
+            sprint: sprint,
+            issues: zip(issues, titles).map { issue, title in
+                var named = issue
+                named.summary = title
+                return named
+            }, statusCategories: ["1": "new", "2": "indeterminate", "3": "done"], fetchedAt: now,
             statusNames: ["1": "Por fazer", "2": "Em curso", "3": "Concluído"])
     }
 
