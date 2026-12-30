@@ -6,8 +6,8 @@ public enum SprintPRSearch {
     public enum Kind: Equatable, Sendable {
         /// Open PRs that are not drafts.
         case open
-        /// Every PR opened since then, for the time until the first review.
-        case createdSince(Date)
+        /// Every PR opened in that time (nil = until now), for the time until the first review.
+        case created(since: Date, until: Date?)
     }
 
     static let pageSize = 100
@@ -26,11 +26,14 @@ public enum SprintPRSearch {
 
     static func arguments(_ kind: Kind, qualifiers: String, after: String?) -> [String] {
         let filter: String
+        // Oldest first for the queue: cut short, what is left out is what has waited least.
+        var sort = "created-asc"
         switch kind {
         case .open: filter = "is:pr is:open draft:false archived:false"
-        case .createdSince(let date):
-            let day = date.formatted(.iso8601.year().month().day())
-            filter = "is:pr archived:false created:>=\(day)"
+        case .created(let since, let until):
+            func day(_ date: Date) -> String { date.formatted(.iso8601.year().month().day()) }
+            filter = "is:pr archived:false created:" + (until.map { "\(day(since))..\(day($0))" } ?? ">=\(day(since))")
+            sort = "updated-desc"
         }
         let query = """
             query($q:String!,$n:Int!,$after:String){ search(query:$q,type:ISSUE,first:$n,after:$after){
@@ -39,12 +42,12 @@ public enum SprintPRSearch {
                 number title url isDraft createdAt reviewDecision
                 author{login} repository{nameWithOwner}
                 latestOpinionatedReviews(first:30){nodes{state author{login}}}
-                reviews(first:30){nodes{submittedAt author{login}}}
+                reviews(first:30){nodes{submittedAt author{__typename login}}}
                 timelineItems(first:30,itemTypes:[REVIEW_REQUESTED_EVENT]){nodes{...on ReviewRequestedEvent{createdAt}}}
               }}
             }}
             """
-        var args = ["api", "graphql", "-f", "q=\(filter) sort:updated-desc \(qualifiers)", "-F", "n=\(pageSize)"]
+        var args = ["api", "graphql", "-f", "q=\(filter) sort:\(sort) \(qualifiers)", "-F", "n=\(pageSize)"]
         if let after { args += ["-f", "after=\(after)"] }
         return args + ["-f", "query=\(query)"]
     }
@@ -67,7 +70,9 @@ public enum SprintPRSearch {
             let url = (node["url"] as? String).flatMap(URL.init(string:)), let created = date(node["createdAt"])
         else { return nil }
         let author = login(node)
-        let first = list("reviews").filter { !login($0).isEmpty && login($0) != author && !ApprovalRule.isCodeRabbit(login($0)) }
+        func isBot(_ item: [String: Any]) -> Bool { (item["author"] as? [String: Any])?["__typename"] as? String == "Bot" }
+        let first = list("reviews")
+            .filter { !login($0).isEmpty && login($0) != author && !isBot($0) && !ApprovalRule.isCodeRabbit(login($0)) }
             .compactMap { date($0["submittedAt"]) }.min()
         return SprintPR(
             number: number, title: title, url: url,

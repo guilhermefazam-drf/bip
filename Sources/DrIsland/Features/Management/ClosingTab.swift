@@ -6,10 +6,11 @@ struct ClosingTab: View {
     let store: ManagementStore
     let height: CGFloat
     @Environment(\.islandPalette) private var palette
+    @Environment(\.islandContentHidden) private var contentHidden
     @Environment(\.islandMetrics) private var metrics
 
     var body: some View {
-        let snapshot = store.snapshot.flatMap { $0.sprint.boardID == store.selectedBoard ? $0 : nil }
+        let snapshot = store.shownSnapshot
         let read = store.side.sprintBugs.flatMap { $0.sprintID == snapshot?.sprint.id ? $0 : nil }
         let unit = store.effectiveUnit
         let closing = snapshot.map {
@@ -36,7 +37,7 @@ struct ClosingTab: View {
                 ListNote(text: ManagementStateMessage.text(for: store))
             }
         }
-        .task(id: snapshot?.sprint.id) { store.loadClosingBugs() }
+        .task(id: "\(snapshot?.sprint.id ?? 0) \(contentHidden)") { if !contentHidden { store.loadClosingBugs() } }
     }
 
     private func line(_ text: String) -> some View {

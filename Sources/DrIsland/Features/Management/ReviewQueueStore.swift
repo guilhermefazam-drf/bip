@@ -19,6 +19,8 @@ final class ReviewQueueStore {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var readAt: Date?
     @ObservationIgnored private var readScope: String?
+    /// The sprint and scope of the read in flight.
+    @ObservationIgnored private var loading: String?
     private static let freshFor: TimeInterval = 300
 
     func load(_ snapshot: SprintSnapshot) {
@@ -31,6 +33,9 @@ final class ReviewQueueStore {
             return fail("Indica a organização ou os repositórios em Definições → GitHub → Âmbito.")
         }
         if let readAt, readScope == qualifiers, Date().timeIntervalSince(readAt) < Self.freshFor { return }
+        // A second view or a quick tab flip must not start the same searches again.
+        if isLoading, loading == "\(sprint.id) \(qualifiers)" { return }
+        loading = "\(sprint.id) \(qualifiers)"
         task?.cancel()
         isLoading = true
         error = nil
@@ -39,7 +44,7 @@ final class ReviewQueueStore {
         task = Task { [weak self, client] in
             do {
                 async let open = client.fetchSprintPRs(options, kind: .open, qualifiers: qualifiers)
-                async let recent = client.fetchSprintPRs(options, kind: .createdSince(start), qualifiers: qualifiers)
+                async let recent = client.fetchSprintPRs(options, kind: .created(since: start, until: sprint.state == "closed" ? sprint.completedAt ?? sprint.end : nil), qualifiers: qualifiers)
                 let (waiting, since) = try await (open, recent)
                 guard let self, !Task.isCancelled else { return }
                 queue = ReviewQueue.build(

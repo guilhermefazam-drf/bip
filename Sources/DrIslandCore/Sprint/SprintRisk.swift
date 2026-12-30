@@ -66,15 +66,17 @@ public enum SprintRisk {
     /// What will be left at the end at the pace so far, in points, or in tasks for a sprint without points.
     private static func forecast(_ snapshot: SprintSnapshot, now: Date, calendar: Calendar) -> (left: Double, unit: MetricUnit)? {
         let sprint = snapshot.sprint
+        // As of the end of yesterday: in the morning nothing is done yet, and counting today would understate the pace.
+        let asOf = calendar.startOfDay(for: now).addingTimeInterval(-1)
         guard let start = sprint.start, let firstFullDay = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: start)),
             let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)),
             SprintPace.workdays(from: firstFullDay, through: yesterday, calendar) >= forecastAfterWorkdays
         else { return nil }
         for unit in [MetricUnit.points, .tasks] {
-            let burndown = Burndown.compute(snapshot, unit: unit, now: now, calendar: calendar)
+            let burndown = Burndown.compute(snapshot, unit: unit, now: asOf, calendar: calendar)
             guard
                 let pace = SprintPace.compute(
-                    burndown, start: sprint.start, end: sprint.end, closed: sprint.state == "closed", now: now, calendar: calendar),
+                    burndown, start: sprint.start, end: sprint.end, closed: sprint.state == "closed", now: asOf, calendar: calendar),
                 pace.scope > 0
             else { continue }
             guard let left = pace.forecastLeft, left >= 0.5 else { return nil }

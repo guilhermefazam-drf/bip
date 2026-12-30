@@ -101,9 +101,9 @@
 
 ## Sprint em risco
 
-`SprintRiskMonitor` olha para as sprints ativas **uma vez por dia útil, a partir das 09:00** (ao arrancar, ao acordar o Mac ou na verificação de 30 em 30 minutos, que também é a nova tentativa depois de uma falha). São os quadros escolhidos nas definições do Jira ou, sem escolha, os das sprints onde a pessoa tem tasks. Só lê do Jira. `SprintRisk` avisa quando:
+`SprintRiskMonitor` olha para as sprints ativas **uma vez por dia útil, a partir das 09:00** (ao arrancar, ao acordar o Mac ou na verificação de 30 em 30 minutos, que também é a nova tentativa depois de uma falha). São os quadros escolhidos nas definições do Jira ou, sem escolha, os das sprints onde a pessoa tem tasks. Só lê do Jira. Um quadro ou sprint que falhe fica no registo de erros e não impede os avisos dos outros. `SprintRisk` avisa quando:
 
-- a previsão deixa de fechar (só depois de dois dias úteis completos);
+- a previsão deixa de fechar (só depois de dois dias úteis completos, e contada até ao fim de ontem, para não dar atraso logo de manhã);
 - entra uma task depois do início;
 - há tasks abertas bloqueadas, ou paradas há 3 dias ou mais no mesmo estado.
 

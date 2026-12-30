@@ -48,6 +48,15 @@ import Testing
         #expect(check([issue("A-1", status: "3")]).changes.isEmpty)
     }
 
+    @Test func aSprintOnPaceSaysNothingInTheMorningBeforeTodaysWork() {
+        // Ten tasks in ten working days, one finished on each of the three days gone by.
+        let done = ["12", "13", "14"].enumerated().map {
+            issue("A-\($0.offset)", status: "3", since: "2026-10-\($0.element)T15:00:00.000Z")
+        }
+        let open = (3...9).map { issue("A-\($0)", status: "1", since: "2026-10-14T15:00:00.000Z") }
+        #expect(check(done + open).changes.isEmpty)
+    }
+
     @Test func newScopeFlaggedAndStuckTasksEachAlertOnce() {
         let issues = [
             issue("A-1", status: "3"), issue("A-2", status: "3", joined: "2026-10-14T10:00:00.000Z"),

@@ -311,6 +311,7 @@ struct IslandView: View {
         .onChange(of: showManagement) { _, shown in if !shown { state.go(to: .overview) } }
         .onChange(of: prStore.alertTick) { _, _ in playAlertPulse() }
         .onChange(of: alertsOpen) { _, open in if !open { markAlertsRead() } }
+        .onReceive(NotificationCenter.default.publisher(for: .openManagement)) { _ in alertsOpen = false }
         .onChange(of: BellRing.seen(unread: unreadCount, open: showContent)) { previous, seen in
             if BellRing.rings(from: previous, to: seen, reduceMotion: reduceMotion) { bellRings += 1 }
         }

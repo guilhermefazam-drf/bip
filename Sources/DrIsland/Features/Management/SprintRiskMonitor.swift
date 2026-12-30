@@ -66,21 +66,39 @@ final class SprintRiskMonitor {
         if boards.isEmpty {
             boards = Set(try await client.fetchActiveSprints(config, field: sprintField).sprints.compactMap(\.boardID))
         }
+        // One board or sprint that cannot be read must not silence the others.
         var active: [SprintRecord] = []
+        var failure: Error?
+        var allListed = true, checked = 0
         for board in boards.sorted() {
-            active += try await client.fetchBoardSprints(config, boardID: board).filter { $0.state == "active" }
+            do {
+                active += try await client.fetchBoardSprints(config, boardID: board).filter { $0.state == "active" }
+            } catch {
+                failure = error
+                allListed = false
+                ErrorLog.record("Jira", "Sprint em risco (quadro \(board)): \(error)")
+            }
         }
         var announced = Set(UserDefaults.standard.stringArray(forKey: Self.announcedKey) ?? [])
-        announced = SprintRisk.prune(announced, active: Set(active.map(\.id)))
+        // Forgetting needs the whole list: a board that failed may still have its sprint running.
+        if allListed { announced = SprintRisk.prune(announced, active: Set(active.map(\.id))) }
         var changes: [PRChange] = []
         var seen = Set<Int>()
         for sprint in active where seen.insert(sprint.id).inserted {
-            let snapshot = try await client.fetchSprintSnapshot(
-                config, sprint: sprint, sprintField: sprintField, points: fields.points, statuses: statuses)
-            let result = SprintRisk.check(snapshot, announced: announced, now: now, calendar: calendar)
-            changes += result.changes
-            announced = result.announced
+            do {
+                let snapshot = try await client.fetchSprintSnapshot(
+                    config, sprint: sprint, sprintField: sprintField, points: fields.points, statuses: statuses)
+                let result = SprintRisk.check(snapshot, announced: announced, now: now, calendar: calendar)
+                changes += result.changes
+                announced = result.announced
+                checked += 1
+            } catch {
+                failure = error
+                ErrorLog.record("Jira", "Sprint em risco (\(sprint.name)): \(error)")
+            }
         }
+        // Nothing at all could be read: try again later.
+        if checked == 0, let failure { throw failure }
         UserDefaults.standard.set(announced.sorted(), forKey: Self.announcedKey)
         if !changes.isEmpty { onAlert?(changes) }
         return true

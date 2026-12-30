@@ -130,12 +130,17 @@ final class ManagementStore {
 
     /// The bugs of the selected sprint's weeks, for the «Fecho» tab.
     func loadClosingBugs() {
-        guard let config, let sprint = snapshot?.sprint, let board = selectedBoard, sprint.boardID == board else { return }
+        guard let config, let sprint = shownSnapshot?.sprint, let board = selectedBoard else { return }
         side.loadSprintBugs(config: config, boardID: board, sprint: sprint)
     }
 
+    /// The snapshot of the chosen stream and sprint; nil while another one's is still the last read.
+    var shownSnapshot: SprintSnapshot? {
+        snapshot.flatMap { $0.sprint.boardID == selectedBoard && $0.sprint.id == selectedSprint ? $0 : nil }
+    }
+
     func loadReviews() {
-        guard let snapshot, snapshot.sprint.boardID == selectedBoard else { return }
+        guard let snapshot = shownSnapshot else { return }
         if ProcessInfo.processInfo.environment["DR_ISLAND_FAKE_MANAGEMENT"] != nil { return }
         reviews.load(snapshot)
     }
@@ -145,7 +150,9 @@ final class ManagementStore {
         generation += 1
         let mine = generation
         loadTask?.cancel()
-        side.cancelAll()  // the old board's velocity and bugs are of no use any more
+        // The old board's velocity and bugs are of no use any more; the current board's chip reads them again as needed.
+        side.cancelAll()
+        if board != selectedBoard { side.clear() }
         loadTask = Task { [weak self] in await self?.loadBoard(board, config: config, generation: mine) }
     }
 

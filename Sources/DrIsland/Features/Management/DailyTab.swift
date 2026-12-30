@@ -8,7 +8,7 @@ struct DailyTab: View {
     @Environment(\.islandPalette) private var palette
 
     var body: some View {
-        let snapshot = store.snapshot.flatMap { $0.sprint.boardID == store.selectedBoard ? $0 : nil }
+        let snapshot = store.shownSnapshot
         let closed = snapshot?.sprint.state == "closed"
         let daily = snapshot.flatMap { closed ? nil : SprintDigest.daily($0, now: Date(), calendar: .current) }
         ReportCard(

@@ -11,7 +11,7 @@ struct BurndownCard: View {
         // `burndown` recomputes on every read (it uses `Date()`): read it once per render.
         let snapshot = store.snapshot
         let burndown = store.burndown
-        let boardMismatch = snapshot.map { $0.sprint.boardID != store.selectedBoard } ?? false
+        let boardMismatch = snapshot != nil && store.shownSnapshot == nil
         let ready =
             snapshot != nil && burndown != nil && !boardMismatch
             && !(burndown?.points.isEmpty ?? true) && !(burndown?.points.allSatisfy { $0.scope == 0 } ?? true)

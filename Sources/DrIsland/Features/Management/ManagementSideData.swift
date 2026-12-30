@@ -60,12 +60,12 @@ final class ManagementSideData {
     /// Every bug opened or resolved since the sprint started. Kept a few minutes; an older sprint than a year, or more
     /// bugs than one read brings, cannot be counted and comes back as unread.
     func loadSprintBugs(config: JiraConfig, boardID: Int, sprint: SprintRecord) {
+        sprintBugsTask?.cancel()  // a read for another sprint must not replace what is kept
         if let kept = sprintBugs, kept.sprintID == sprint.id, kept.records != nil,
             Date().timeIntervalSince(kept.readAt) < Self.bugsFreshFor
         {
             return
         }
-        sprintBugsTask?.cancel()
         let weeks = sprint.start.map { Int(Date().timeIntervalSince($0) / (7 * 86_400)) + 1 }
         guard let weeks, weeks <= 52 else {
             sprintBugs = SprintBugs(sprintID: sprint.id, records: nil, readAt: Date())
@@ -95,6 +95,14 @@ final class ManagementSideData {
         sprintBugsTask?.cancel()
         if bugsPhase == .loading { bugsPhase = .idle }
         if velocityPhase == .loading { velocityPhase = .idle }
+    }
+
+    /// Another board was chosen: nothing of the previous one may stay on screen.
+    func clear() {
+        bugs = nil
+        bugsBoard = nil
+        velocitySnapshots = []
+        sprintBugs = nil
     }
 
     /// The bugs of `boardID` only (its filter is the stream), not of the whole Jira project the board lives in.

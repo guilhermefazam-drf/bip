@@ -7,7 +7,7 @@ struct FlowCard: View {
 
     var body: some View {
         let snapshot = store.snapshot
-        let boardMismatch = snapshot.map { $0.sprint.boardID != store.selectedBoard } ?? false
+        let boardMismatch = snapshot != nil && store.shownSnapshot == nil
         let result = snapshot.flatMap { boardMismatch ? nil : FlowMetrics.compute($0, unit: store.effectiveUnit, now: Date()) }
         let headline = result.flatMap { SprintHeadline.flow($0, unit: store.effectiveUnit) }
         ManagementCardFrame(title: "Fluxo", icon: "arrow.triangle.branch", headline: headline) {

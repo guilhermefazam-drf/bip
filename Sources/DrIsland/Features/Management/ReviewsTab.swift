@@ -7,10 +7,11 @@ struct ReviewsTab: View {
     let store: ManagementStore
     let height: CGFloat
     @Environment(\.islandPalette) private var palette
+    @Environment(\.islandContentHidden) private var contentHidden
     @Environment(\.islandMetrics) private var metrics
 
     var body: some View {
-        let snapshot = store.snapshot.flatMap { $0.sprint.boardID == store.selectedBoard ? $0 : nil }
+        let snapshot = store.shownSnapshot
         let reviews = store.reviews
         let queue = reviews.sprintID == snapshot?.sprint.id ? reviews.queue : nil
         ReportCard(title: "Reviews", icon: "arrow.triangle.pull", text: nil, height: height) {
@@ -29,7 +30,8 @@ struct ReviewsTab: View {
                 ListNote(text: "A carregar…")
             }
         }
-        .task(id: snapshot?.sprint.id) { store.loadReviews() }
+        // Again each time the page is shown: the store keeps what it read for a few minutes.
+        .task(id: "\(snapshot?.sprint.id ?? 0) \(contentHidden)") { if !contentHidden { store.loadReviews() } }
     }
 
     private func detail(_ text: String) -> some View {
