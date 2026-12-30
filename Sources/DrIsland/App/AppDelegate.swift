@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
     private let managementStore = ManagementStore()
+    private let sprintRisk = SprintRiskMonitor()
     private var nap: NSObjectProtocol?
     private let hotKey = HotKeyManager()
     private var cancellables = Set<AnyCancellable>()
@@ -86,6 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         sessionsStore.onAlert = { [weak self] changes in self?.prStore.announceEphemeral(changes) }
         updateStore.onAlert = { [weak self] changes in self?.prStore.announceEphemeral(changes) }
         jiraStore.onAlert = { [weak self] changes, silent in self?.prStore.register(changes, silent: silent) }
+        sprintRisk.onAlert = { [weak self] changes in self?.prStore.register(changes) }
         jiraStore.onSecondReviewKeys = { [weak self] keys in self?.prStore.applySecondReviewKeys(keys) }
         ProfileStore.checkStored()
         hotKey.start()
@@ -158,6 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         memoryStore.start()
         sessionsStore.start()
         updateStore.start()
+        sprintRisk.start()
         if launchPlan == .firstRun || launchPlan == .resume { openOnboarding(firstRun: true) }
     }
 

@@ -3,12 +3,13 @@ import Foundation
 /// One alert that was shown, kept for a while so the user can look back at what happened.
 public struct AlertEntry: Codable, Equatable, Identifiable, Sendable {
     public enum Source: String, CaseIterable, Sendable {
-        case pullRequests, jira
+        case pullRequests, jira, sprint
 
         public var title: String {
             switch self {
             case .pullRequests: return "PRs"
             case .jira: return "Jira"
+            case .sprint: return "Sprint"
             }
         }
     }
@@ -68,6 +69,7 @@ extension PRChange.Kind {
     public var alertSource: AlertEntry.Source {
         switch self {
         case .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers: return .jira
+        case .sprintRisk: return .sprint
         default: return .pullRequests
         }
     }

@@ -8,6 +8,7 @@ struct AlertEventsSections: View {
     @AppStorage(SettingsKey.alertOnClose) private var onClose = false
     @AppStorage(SettingsKey.alertCIStarted) private var ciStarted = false
     @AppStorage(SettingsKey.alertJira) private var jira = true
+    @AppStorage(SettingsKey.alertSprintRisk) private var sprintRisk = true
     @AppStorage(SettingsKey.claudeNewSessionNotice) private var newSession = true
     @AppStorage(SettingsKey.sessionAlerts) private var sessions = true
     private var cards = CardSwitches()
@@ -30,6 +31,9 @@ struct AlertEventsSections: View {
             ToggleRow("CI a começar", detail: "A cada push num PR teu.", isOn: $ciStarted)
             ToggleRow("PRs que saem da lista", detail: "Fechados sem merge, ou um review que deixa de ser pedido.", isOn: $onClose)
             ToggleRow("Mudanças no Jira", detail: "Tasks novas, estados, comentários e aprovadores.", isOn: $jira)
+            ToggleRow(
+                "Sprint em risco",
+                detail: "Uma vez por dia útil: a previsão não fecha, entra âmbito ou há tasks bloqueadas ou paradas.", isOn: $sprintRisk)
             ToggleRow("Sessão nova do Claude", isOn: $newSession)
             ToggleRow(
                 "Sessões do Claude Code",

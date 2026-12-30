@@ -51,6 +51,7 @@ enum SettingsKey {
     static let alertPeekFullscreen = "alertPeekFullscreen"  // the mini island also comes down over an app in full screen
     static let alertPeekAllScreens = "alertPeekAllScreens"  // the mini island comes down on every screen, not just the pointer's
     static let alertJira = "alertJira"  // Jira task changes
+    static let alertSprintRisk = "alertSprintRisk"  // an active sprint at risk
     static let sessionAlerts = "sessionAlerts"  // Claude Code sessions that wait for the user or end (alerts and dot)
     static let prMutes = "prMutes"  // JSON list of PRMute
     static let alertOnClose = "alertOnClose"  // also report PRs that left the list (merged/closed)

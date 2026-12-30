@@ -28,3 +28,5 @@
 - **Fecho** (`SprintDigest.closing`), para a retro, da sprint escolhida: planeado contra concluído, o que entrou depois do início, o que **transitou** (ou o «Por concluir», numa sprint aberta) e os **bugs** criados e resolvidos durante a sprint. Uma sprint fechada é contada como estava ao fechar; numa aberta o fecho diz «provisório». Se os bugs não se lerem (ou a sprint tiver mais de um ano) o resto aparece na mesma. «Copiar» como na daily. Tasks retiradas da sprint antes do fim não são lidas, por isso o planeado pode ficar aquém.
 - Estados: «A carregar…», erro em português (mantém o último gráfico), «Sem boards», «Sem sprints neste board», «Sem tasks nesta sprint», «Sem pontos nesta sprint».
 - Teste sem Jira: `DR_ISLAND_FAKE_MANAGEMENT=1` com `DR_ISLAND_PAGE=management` e `DR_ISLAND_SNAPSHOT=<png>`.
+
+Quando uma sprint ativa entra em risco há também um aviso diário: ver [avisos](alerts.md#sprint-em-risco).

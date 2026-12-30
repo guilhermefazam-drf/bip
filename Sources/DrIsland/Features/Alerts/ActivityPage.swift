@@ -126,7 +126,7 @@ struct ActivityPage: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if let url = entry.destination { Button("Abrir") { NSWorkspace.shared.open(url) } }
+            if let open = entry.open { Button("Abrir", action: open) }
         }
     }
 }

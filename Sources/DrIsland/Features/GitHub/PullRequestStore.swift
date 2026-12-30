@@ -181,6 +181,11 @@ final class PullRequestStore {
         if let forced, [.sessionWaiting, .sessionDone, .sessionFailed].contains(forced) {
             return announce([PRChange(prID: "sample", ref: "app-web", title: "Sessão de exemplo", kind: forced)])
         }
+        if forced == .sprintRisk {
+            return announce([
+                PRChange(prID: "sample", ref: "Sprint de exemplo", title: "ao ritmo atual sobram ~7 pts", kind: .sprintRisk)
+            ])
+        }
         let kind = forced ?? kinds[sampleIndex % kinds.count]
         if forced == nil { sampleIndex += 1 }
         // A review request is about someone else's PR, so it goes on the first one waiting for my review.

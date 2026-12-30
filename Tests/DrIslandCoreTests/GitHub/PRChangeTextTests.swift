@@ -28,7 +28,7 @@ import Testing
 
     @Test(arguments: [
         (PRChange.Kind.jiraNew, "JIRA"), (.jiraStatus, "JIRA"), (.jiraComment, "JIRA"), (.jiraApprovers, "JIRA"),
-        (.claudeSession, "CLAUDE"), (.offline, "REDE"), (.online, "REDE"), (.briefing, "RESUMO"), (.splash, "BIP"),
+        (.claudeSession, "CLAUDE"), (.sprintRisk, "SPRINT"), (.offline, "REDE"), (.online, "REDE"), (.briefing, "RESUMO"), (.splash, "BIP"),
         (.sessionWaiting, "CLAUDE"), (.sessionDone, "CLAUDE"), (.sessionFailed, "CLAUDE"),
         (.appUpdate, "BIP"), (.approved, "GIT"), (.ciFailed, "GIT"), (.mentioned, "GIT"),
     ])
@@ -92,6 +92,6 @@ extension PRChange.Kind {
         .reviewRequested, .prOpened, .ciStarted, .ciFailed, .ciPassed, .approved, .changesRequested, .conflicts, .left, .reviewApproved,
         .newComment, .mentioned, .merged, .codeRabbit, .newCommits, .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers,
         .claudeSession, .offline, .online, .briefing, .splash, .sessionWaiting, .sessionDone, .sessionFailed,
-        .appUpdate,
+        .appUpdate, .sprintRisk,
     ]
 }

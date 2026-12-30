@@ -116,6 +116,13 @@ final class IslandController {
         // The daily briefing: what changed since the island was last seen, once a day, once GitHub and Jira have both read
         // successfully today, so what changed overnight is already in the log. A failed reading (no network right after
         // a wake) does not count; a source failing for half an hour is given up on (`DayBriefing.readingCounts`).
+        NotificationCenter.default.addObserver(forName: .openManagement, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let point = NSEvent.mouseLocation
+                (self.instances.values.first { $0.containsMouse(point) } ?? self.instances.values.first)?.openManagement()
+            }
+        }
         NotificationCenter.default.addObserver(forName: .sourceRefreshed, object: nil, queue: .main) { [weak self] note in
             let source = note.object as? String
             MainActor.assumeIsolated {
