@@ -19,8 +19,6 @@ final class ManagementStore {
     private(set) var status: Status = .idle
     /// The bugs and velocity charts' data.
     let side: ManagementSideData
-    /// The «Reviews» tab's data.
-    let reviews = ReviewQueueStore()
 
     /// False when the site has no story-points field: only «tasks» makes sense then.
     var hasPointsField: Bool { points != nil }
@@ -69,7 +67,6 @@ final class ManagementStore {
         snapshot = ManagementDemo.snapshot()
         status = .ok
         side.loadDemo()
-        reviews.loadDemo(ManagementDemo.reviewQueue(), sprintID: snapshot?.sprint.id ?? 0)
     }
 
     func start() {
@@ -135,12 +132,6 @@ final class ManagementStore {
     /// The snapshot of the chosen stream and sprint; nil while another one's is still the last read.
     var shownSnapshot: SprintSnapshot? {
         snapshot.flatMap { $0.sprint.boardID == selectedBoard && $0.sprint.id == selectedSprint ? $0 : nil }
-    }
-
-    func loadReviews() {
-        guard let snapshot = shownSnapshot else { return }
-        if ProcessInfo.processInfo.environment["DR_ISLAND_FAKE_MANAGEMENT"] != nil { return }
-        reviews.load(snapshot)
     }
 
     func select(board: Int) {

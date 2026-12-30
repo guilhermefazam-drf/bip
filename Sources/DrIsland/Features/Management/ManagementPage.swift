@@ -2,7 +2,7 @@ import DrIslandCore
 import SwiftUI
 
 /// The island's second page: the sprint's numbers on top, then its charts, the project's bugs and the board's velocity, each with its conclusion,
-/// and under them the daily, the review queue and the sprint's closing. Jira and GitHub are read-only.
+/// and under them the buttons that copy the daily and the sprint's closing. Jira is read-only.
 struct ManagementPage: View {
     let store: ManagementStore
     let columns: Int
@@ -22,7 +22,7 @@ struct ManagementPage: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: CGFloat(metrics.cardGap)) {
                     ManagementCharts(store: store, columns: columns)
-                    ManagementReports(store: store, columns: columns)
+                    ManagementCopyButtons(store: store)
                 }
             }
             .frame(height: gridHeight, alignment: .top)

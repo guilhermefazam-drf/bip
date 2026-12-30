@@ -5,7 +5,7 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 ## [Por publicar]
 
 ### Adicionado
-- Na «Gestão», por baixo dos gráficos, os cards «Daily» (resumo para copiar), «Reviews» (PRs da sprint à espera, do mais antigo para o mais recente) e «Fecho» (balanço para a retro).
+- Na «Gestão», os botões «Copiar daily» e «Copiar fecho» (balanço para a retro).
 - Aviso «Sprint em risco», uma vez por dia útil: a previsão não fecha, entra âmbito ou há tasks bloqueadas ou paradas. Desliga-se em «Avisos».
 
 ### Alterado
