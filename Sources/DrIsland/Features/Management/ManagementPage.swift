@@ -21,10 +21,7 @@ struct ManagementPage: View {
             ManagementHeader(store: store)
             ManagementKPIs(store: store, columns: columns)
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: CGFloat(metrics.cardGap)) {
-                    ManagementCharts(store: store, columns: columns)
-                    ManagementInsights(store: store, columns: columns)
-                }
+                ManagementCards(store: store, columns: columns)
             }
             .frame(height: gridHeight, alignment: .top)
             // Under the scroll, so they are always in reach.

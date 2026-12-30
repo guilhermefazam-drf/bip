@@ -25,22 +25,25 @@ enum IslandLayout {
     static func managementHeader(_ m: IslandMetrics) -> CGFloat { m.room(24) }
     /// A «Gestão» card's conclusion: the big sentence and the detail line under it.
     static func managementHeadline(_ m: IslandMetrics) -> CGFloat { m.room(36) }
-    /// The plot of a «Gestão» card.
-    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 84 : 72) }
     /// A report card's content (header and list, which scrolls inside), under the charts.
     /// The row of copy buttons under the cards.
     static func managementActions(_ m: IslandMetrics) -> CGFloat { m.room(24) }
-    static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
-        CGFloat(m.cardHeader) + 8 + managementHeadline(m) + 8 + managementChart(m)
-    }
     static func managementInsightContent(_ m: IslandMetrics) -> CGFloat {
         CGFloat(m.cardHeader) + 8 + managementHeadline(m)
     }
-    /// The chart cards and the seven insight cards. Three columns: charts three to a row, insights four.
-    /// Two: charts 2×2, insights two to a row. Narrow: one under the other.
+    /// A chart card is exactly as tall as two insight cards and the gap between them, so they line up side by side.
+    static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
+        2 * managementInsightContent(m) + CGFloat(m.card(0)) + CGFloat(m.cardGap)
+    }
+    /// The plot of a chart card: what its header and conclusion leave.
+    static func managementChart(_ m: IslandMetrics) -> CGFloat {
+        managementCardContent(m) - CGFloat(m.cardHeader) - 8 - managementHeadline(m) - 8
+    }
+    /// The cards of the page as `ManagementCards` lays them out. Three columns: two rows of charts' height and one of
+    /// insights. Two: two rows of charts, four of insights. Narrow: one under the other.
     static func managementGrid(columns: Int, metrics m: IslandMetrics) -> CGFloat {
-        let charts: CGFloat = columns >= 2 ? 2 : 4  // rows: three or two to a row both take two
-        let insights: CGFloat = columns >= 3 ? 2 : columns == 2 ? 4 : 7
+        let charts: CGFloat = columns >= 2 ? 2 : 4
+        let insights: CGFloat = columns >= 3 ? 1 : columns == 2 ? 4 : 7
         return charts * CGFloat(m.card(Double(managementCardContent(m))))
             + insights * CGFloat(m.card(Double(managementInsightContent(m)))) + (charts + insights - 1) * CGFloat(m.cardGap)
     }

@@ -10,7 +10,7 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 - Aviso «Sprint em risco», uma vez por dia útil: a previsão não fecha, entra âmbito ou há tasks bloqueadas ou paradas. Desliga-se em «Avisos».
 
 ### Alterado
-- Cada card da «Gestão» diz a sua conclusão em grande e os gráficos passaram ao estilo «Brilho»: área no burndown, anel no fluxo, colunas coloridas nos bugs e na velocity.
+- Cada card da «Gestão» diz a sua conclusão em grande e os gráficos passaram ao estilo «Brilho»: área no burndown, barras no fluxo, colunas coloridas nos bugs e na velocity.
 
 ## [1.9.0] — 2026-12-30
 
