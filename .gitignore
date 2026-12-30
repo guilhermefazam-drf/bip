@@ -12,6 +12,7 @@ DerivedData/
 BIP.app/
 DrIsland.app/
 *.dmg
+.tasks/
 
 # Só fazem sentido para desenvolvimento (agentes de IA, skills, planos e specs)
 .claude/
