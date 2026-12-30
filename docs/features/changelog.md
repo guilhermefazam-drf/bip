@@ -4,6 +4,13 @@
 
 ## Por lançar
 
+- [Ilha arrastável](./draggable-island.md): pega no topo da ilha aberta para a arrastar sem ⌘.
+- [Ilha arrastável](./draggable-island.md): fora do notch a barrinha fechada deixa de ter números e passa a metade do comprimento (160 pt; 110 pt nas laterais).
+- Rodapé maior (28 pt), a crescer com o tamanho do texto.
+- [Música](./music.md): o player do rodapé ganha a onda e um brilho com as cores da aurora; a aurora do notch passa a meia intensidade.
+- O sino dos avisos balança quando há avisos por ler ao abrir a ilha, ou quando chega um com ela aberta.
+- [Uso do Claude](./claude-usage.md): o card passa a «Uso do Claude · 14 dias», em linha com área.
+
 ## v1.8.3 (29/dez/2026)
 
 - Versões novas procuradas em cada arranque; o botão «Nova versão» passa para o rodapé.

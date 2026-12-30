@@ -31,7 +31,7 @@
 - Cada linha é a mesma do histórico (`EntryRow`): um ponto na cor do tipo de aviso, a mensagem completa («GIT - CI passou: #2649») e há quanto tempo. As já lidas ficam esbatidas.
 - Clicar numa linha abre o PR ou a task; «Ver histórico» abre o histórico completo.
 - Fecha ao clicar fora dela (noutro ponto da ilha, que só fecha a lista, ou noutra app), ao clicar de novo no sino, em «Ver histórico» ou ao fechar a ilha.
-- Com avisos por ler, o sino fica cheio e na cor de destaque, e dá um salto ao abrir a ilha e a cada aviso que chega com ela aberta (sem salto com «reduzir movimento»). Fechar a lista, ou a ilha, marca-os como lidos (`alertsReadAt`): o número desaparece, as linhas da lista ficam esbatidas e as etiquetas das linhas limpam-se.
+- Com avisos por ler, o sino fica cheio e na cor de destaque, e balança, com o número a crescer, ao abrir a ilha e a cada aviso que chega com ela aberta (`BellRing`; parado com «reduzir movimento»). Fechar a lista, ou a ilha, marca-os como lidos (`alertsReadAt`): o número desaparece, as linhas da lista ficam esbatidas e as etiquetas das linhas limpam-se.
 - Não é um popover do sistema: a ilha é uma janela que não fica ativa, e um popover fecharia sozinho.
 
 **Exemplos na mini ilha**
