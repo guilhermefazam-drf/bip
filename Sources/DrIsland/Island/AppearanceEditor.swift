@@ -32,8 +32,12 @@ struct AppearanceEditor: View {
         let radius = min(CGFloat(metrics.cardRadius), 10)
         VStack(spacing: CGFloat(AppearancePanel.rowGap)) {
             ForEach(AppearancePanel.rows(columns: columns), id: \.self) { row in
-                HStack(spacing: CGFloat(metrics.columnGap)) {
-                    ForEach(row, id: \.self) { control($0).frame(maxWidth: .infinity) }
+                HStack(spacing: 8) {
+                    ForEach(row, id: \.self) { item in
+                        // The choices spread over the row; the actions stay together at its end.
+                        if item != row.first && item != .restore && item != .settings { Spacer(minLength: 0) }
+                        control(item)
+                    }
                 }
                 .frame(height: rowHeight)
             }
@@ -48,33 +52,39 @@ struct AppearanceEditor: View {
     @ViewBuilder private func control(_ control: AppearancePanel.Control) -> some View {
         switch control {
         case .columns:
-            labelled("Colunas") {
-                ChipPicker(
-                    group: "Colunas", options: (1...IslandLayoutConfig.maxColumns).map { (value: $0, title: "\($0)") },
-                    selection: columns, select: setColumns)
-            }
+            ChipPicker(
+                group: "Colunas",
+                options: (1...IslandLayoutConfig.maxColumns).map { (value: $0, title: $0 == 1 ? "1 coluna" : "\($0) colunas") },
+                selection: columns, select: setColumns, icons: [1: "rectangle", 2: "rectangle.split.2x1", 3: "rectangle.split.3x1"]
+            )
+            .help("Colunas")
         case .theme:
-            labelled("Tema") {
-                ChipPicker(
-                    group: "Tema", options: IslandTheme.allCases.map { (value: $0, title: $0.title) }, selection: theme,
-                    select: setTheme)
-            }
+            ChipPicker(
+                group: "Tema", options: IslandTheme.allCases.map { (value: $0, title: $0.title) }, selection: theme,
+                select: setTheme
+            )
+            .help("Tema")
         case .style:
-            labelled("Estilo") {
-                ChipPicker(
-                    group: "Estilo", options: IslandStyle.allCases.map { (value: $0, title: $0.title) }, selection: style,
-                    select: setStyle)
-            }
+            ChipPicker(
+                group: "Estilo", options: IslandStyle.allCases.map { (value: $0, title: $0.title) }, selection: style,
+                select: setStyle
+            )
+            .help("Estilo")
         case .density:
-            labelled("Tamanho") {
-                ChipPicker(
-                    group: "Tamanho", options: IslandDensity.allCases.map { (value: $0, title: $0.title) }, selection: density,
-                    select: setDensity)
-            }
+            ChipPicker(
+                group: "Tamanho", options: IslandDensity.allCases.map { (value: $0, title: $0.title) }, selection: density,
+                select: setDensity
+            )
+            .help("Tamanho")
         case .textSize:
-            labelled("Letra") { textStepper }
+            textStepper.help("Tamanho da letra")
         case .glass:
-            labelled(IslandGlass.isAvailable ? "Liquid Glass" : "Liquid Glass (macOS 26+)") { glassSwitch }
+            HStack(spacing: 4) {
+                Text("Glass").font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.textSecondary))
+                    .fixedSize().accessibilityHidden(true)
+                glassSwitch
+            }
+            .help(IslandGlass.isAvailable ? "Liquid Glass" : "Liquid Glass: precisa do macOS 26 ou mais recente")
         case .arrange:
             button("Arrumar", help: "Põe os cards na disposição recomendada, sem ligar nem desligar nenhum", action: arrange)
         case .restore:
@@ -82,27 +92,26 @@ struct AppearanceEditor: View {
                 .disabled(!canRestore)
                 .opacity(canRestore ? 1 : 0.4)
         case .settings:
-            button("Definições…", help: "Abre Definições → Aparência", action: openSettings)
-        }
-    }
-
-    private func labelled<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: 8) {
-            Text(title).font(.system(size: CGFloat(metrics.bodySize))).foregroundStyle(Color(palette.textSecondary))
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .accessibilityHidden(true)  // each control names its group
-            Spacer(minLength: 4)
-            content()
+            Button(action: openSettings) {
+                Image(systemName: "gearshape").font(.system(size: metrics.type(12), weight: .medium))
+                    .foregroundStyle(Color(palette.accent))
+                    .frame(width: CGFloat(AppearancePanel.minimumRow), height: rowHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.islandPress)
+            .help("Abre Definições → Aparência")
+            .accessibilityLabel("Definições de aparência")
         }
     }
 
     private var textStepper: some View {
-        HStack(spacing: 4) {
-            step("minus", by: -1, enabled: textPercent > IslandTextScale.range.lowerBound)
+        HStack(spacing: 0) {
+            step("A−", by: -1, enabled: textPercent > IslandTextScale.range.lowerBound)
             Text("\(Int(textPercent)) %").font(.system(size: CGFloat(metrics.metaSize))).monospacedDigit().lineLimit(1)
                 .fixedSize()
-            step("plus", by: 1, enabled: textPercent < IslandTextScale.range.upperBound)
+            step("A+", by: 1, enabled: textPercent < IslandTextScale.range.upperBound)
         }
+        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Color(palette.border), lineWidth: 0.5))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Tamanho da letra")
         .accessibilityValue("\(Int(textPercent)) %")
@@ -111,13 +120,12 @@ struct AppearanceEditor: View {
         }
     }
 
-    private func step(_ icon: String, by steps: Int, enabled: Bool) -> some View {
+    private func step(_ title: String, by steps: Int, enabled: Bool) -> some View {
         Button {
             setTextPercent(IslandTextScale.stepped(textPercent, by: steps))
         } label: {
-            Image(systemName: icon).font(.system(size: metrics.type(10), weight: .semibold))
+            Text(title).font(.system(size: metrics.type(11), weight: .semibold))
                 .frame(width: CGFloat(AppearancePanel.minimumRow), height: rowHeight)
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color(palette.border), lineWidth: 0.5))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.islandPress)
@@ -147,11 +155,9 @@ struct AppearanceEditor: View {
     private func button(_ title: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.system(size: CGFloat(metrics.metaSize), weight: .medium)).foregroundStyle(Color(palette.accent))
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity)
-                .frame(height: rowHeight)
-                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color(palette.accent).opacity(0.12)))
+                .lineLimit(1).fixedSize()
+                .padding(.horizontal, 2)
+                .frame(minWidth: CGFloat(AppearancePanel.minimumRow), minHeight: rowHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.islandPress)

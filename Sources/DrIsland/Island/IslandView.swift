@@ -285,7 +285,11 @@ struct IslandView: View {
             }
         }
         .onChange(of: state.page) { _, page in if page == .management { managementStore.refreshIfNeeded() } }
-        .onChange(of: state.editingLayout, initial: true) { _, editing in layoutBeforeEditing = editing ? layout : nil }
+        .onChange(of: state.editingLayout, initial: true) { _, editing in
+            editSnapshot = editing ? currentSnapshot() : nil
+            confirmingDiscard = false
+            if editing { alertsOpen = false }
+        }
         .onChange(of: showManagement) { _, shown in if !shown { state.go(to: .overview) } }
         .onChange(of: prStore.alertTick) { _, _ in playAlertPulse() }
         .onChange(of: alertsOpen) { _, open in if !open { markAlertsRead() } }
@@ -1010,19 +1014,76 @@ struct IslandView: View {
         if !DemoData.isOn { storedGlass = on } else { sessionGlass = on }
     }
 
-    /// The cards' arrangement when «Editar» was entered, for «Repor»: fewer columns join them, and more do not put
-    /// them back where they were.
-    @State private var layoutBeforeEditing: IslandLayoutConfig?
+    /// How things were when «Editar» was entered, for «Cancelar» and «Repor» (fewer columns join the cards, and
+    /// more do not put them back where they were).
+    @State private var editSnapshot: EditSnapshot?
+    /// «Cancelar» was pressed with changes to lose, and waits for the answer.
+    @State private var confirmingDiscard = false
+
+    private func currentSnapshot() -> EditSnapshot {
+        let options = IslandBlock.allCases.compactMap { block in cardOptions.value(block).map { (block, $0) } }
+        return EditSnapshot(
+            layout: layout, cardOptions: Dictionary(uniqueKeysWithValues: options), theme: islandTheme, style: islandStyle,
+            density: islandDensity, textPercent: shownTextPercent, glass: glassOn)
+    }
+
+    /// «Cancelar»: leaves at once when nothing changed, else asks first.
+    private func cancelEditing() {
+        if let editSnapshot, editSnapshot != currentSnapshot() { confirmingDiscard = true } else { toggleEditing() }
+    }
+
+    /// Puts everything back as it was and leaves «Editar».
+    private func discardChanges() {
+        if let before = editSnapshot {
+            restoreCards(before)
+            if before.theme != islandTheme { setTheme(before.theme) }
+            if before.style != islandStyle { setStyle(before.style) }
+            if before.density != islandDensity { setDensity(before.density) }
+            if before.textPercent != shownTextPercent { setTextPercent(before.textPercent) }
+            if before.glass != glassOn { setGlass(before.glass) }
+        }
+        toggleEditing()
+    }
+
+    /// The arrangement and which cards are on, as they were.
+    private func restoreCards(_ before: EditSnapshot) {
+        if before.layout != layout { saveLayout(before.layout) }
+        for (block, on) in before.cardOptions where savesLayout && cardOptions.value(block) != on { cardOptions.set(block, on) }
+    }
+
+    private func toggleEditing() {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.9)) { state.editingLayout.toggle() }
+    }
+
+    /// «Cancelar», in red beside «Guardar».
+    private var cancelButton: some View {
+        Button(action: cancelEditing) {
+            Text("Cancelar").font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Color(notchPalette.toneColor(.critical)))
+                .padding(.horizontal, 8)
+                .frame(height: 24)
+                .background(RoundedRectangle(cornerRadius: 7).fill(Color(notchPalette.toneColor(.critical)).opacity(0.18)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.islandPress)
+        .islandTip("Sair e repor como estava")
+        .padding(.top, (metrics.height - 24) / 2)
+        .opacity(showContent ? 1 : 0)
+        .allowsHitTesting(showContent)
+    }
 
     private var editPanel: some View {
         AppearanceEditor(
             columns: layout.columnCount, theme: islandTheme, style: islandStyle, density: islandDensity,
-            textPercent: shownTextPercent, glass: glassOn, canRestore: layoutBeforeEditing.map { $0 != layout } ?? false,
+            textPercent: shownTextPercent, glass: glassOn,
+            canRestore: editSnapshot.map {
+                $0.layout != layout || $0.cardOptions != currentSnapshot().cardOptions
+            } ?? false,
             width: layoutWidth - 2 * sidePadding,
             setColumns: { saveLayout(layout.resized(to: $0)) }, setTheme: setTheme, setStyle: setStyle, setDensity: setDensity,
             setTextPercent: setTextPercent, setGlass: setGlass,
             arrange: { saveLayout(layout.arranged(like: .preset(columns: layout.columnCount))) },
-            restore: { if let layoutBeforeEditing { saveLayout(layoutBeforeEditing) } },
+            restore: { if let editSnapshot { restoreCards(editSnapshot) } },
             openSettings: openAppearanceSettings)
     }
 
@@ -2104,13 +2165,19 @@ struct IslandView: View {
             .overlay(alignment: .topTrailing) {
                 // Three groups, left to right: the connection's state, the alerts, and the island's actions.
                 HStack(alignment: .top, spacing: narrowHeader ? 3 : 6) {
-                    liveBadge
-                    alertsBell
-                    headerDivider
-                    if !state.editingLayout { managementButton }
-                    if state.page == .overview { editButton }
-                    refreshButton
-                    gearButton
+                    if state.editingLayout {
+                        // Only the way out: the rest comes back with «Guardar» or «Cancelar».
+                        cancelButton
+                        editButton.padding(.trailing, 20)
+                    } else {
+                        liveBadge
+                        alertsBell
+                        headerDivider
+                        managementButton
+                        if state.page == .overview { editButton }
+                        refreshButton
+                        gearButton
+                    }
                 }
                 .islandUpright()
             }
@@ -2243,12 +2310,10 @@ struct IslandView: View {
     /// Enters and leaves the «Editar» mode, where the blocks become tiles that are dragged to a new place.
     private var editButton: some View {
         let editing = state.editingLayout
-        return Button(action: {
-            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.9)) { state.editingLayout.toggle() }
-        }) {
+        return Button(action: toggleEditing) {
             Group {
                 if editing {
-                    Text("Concluído").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(notchPalette.accent))
+                    Text("Guardar").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(notchPalette.accent))
                         .padding(.horizontal, 8)
                 } else {
                     Image(systemName: "pencil").font(.system(size: 12, weight: .medium)).foregroundStyle(headerInk.opacity(0.65))
@@ -2260,7 +2325,7 @@ struct IslandView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.islandPress)
-        .islandTip(editing ? "Terminar a edição" : "Editar layout")
+        .islandTip(editing ? "Guardar e sair" : "Editar layout")
         .padding(.top, (metrics.height - 24) / 2)
         .scaleEffect(showContent || reduceMotion ? 1 : 0.5)
         .opacity(showContent ? 1 : 0)
@@ -2463,7 +2528,9 @@ struct IslandView: View {
                 counts: DayBriefing.eventCounts(alertHistory, since: Date(timeIntervalSince1970: briefingSince)),
                 since: Date(timeIntervalSince1970: briefingSince), dismiss: { Briefing.dismiss() },
                 shown: cardsIn, speed: speed)
-        case .timeline: TimelineBlock(counts: todayCounts, showBriefing: { Briefing.activate() }, openDetails: { SettingsPage.openActivity(today: true) })
+        case .timeline:
+            TimelineBlock(
+                counts: todayCounts, showBriefing: { Briefing.activate() }, openDetails: { SettingsPage.openActivity(today: true) })
         case .containers: ContainersBlock(store: containersStore, state: state)
         case .memory: MemoryBlock(store: memoryStore, state: state)
         case .sessions: SessionsBlock(store: sessionsStore)
@@ -2477,6 +2544,16 @@ struct IslandView: View {
                 editTiles.modifier(entrance(1, of: 2))
             } else {
                 overviewContent
+            }
+        }
+        // Over the editor, which waits: a click beside the question does nothing.
+        .overlay(alignment: floats ? .bottom : .top) {
+            if confirmingDiscard {
+                ZStack(alignment: floats ? .bottom : .top) {
+                    Color.black.opacity(0.45).contentShape(Rectangle()).onTapGesture {}
+                    DiscardConfirmation(keep: { confirmingDiscard = false }, discard: discardChanges)
+                        .padding(.vertical, 24)
+                }
             }
         }
         .padding(.horizontal, sidePadding)
