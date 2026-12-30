@@ -9,7 +9,7 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 - Aviso «Sprint em risco», uma vez por dia útil: a previsão não fecha, entra âmbito ou há tasks bloqueadas ou paradas. Desliga-se em «Avisos».
 
 ### Alterado
-- Cada card da «Gestão» diz a sua conclusão em grande; os cards ficaram mais baixos e saíram os quatro números do topo, o brilho e as legendas dos gráficos.
+- Cada card da «Gestão» diz a sua conclusão em grande; os cards ficaram mais baixos e saíram o brilho e as legendas dos gráficos.
 
 ## [1.9.0] — 2026-12-30
 
