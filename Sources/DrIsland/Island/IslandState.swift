@@ -6,6 +6,15 @@ import SwiftUI
 @Observable
 final class IslandState {
     var expanded = false
+    /// The setup assistant, while it runs on this island: it stays open and shows it instead of the cards.
+    var assistant: OnboardingStore?
+    /// Set aside to use the Mac: the island behaves as usual and a tab under it offers to go back.
+    var assistantMinimized = false
+    /// The assistant when it is the one on screen.
+    var shownAssistant: OnboardingStore? { assistantMinimized ? nil : assistant }
+    /// Set by `IslandInstance`: the island's own controls set the assistant aside and bring it back.
+    @ObservationIgnored var minimizeAssistant: (() -> Void)?
+    @ObservationIgnored var resumeAssistant: (() -> Void)?
     /// The pointer is on the closed notch and the island is about to open: it grows a little.
     var noticing = false
     /// Counts clicks that landed outside the app's windows; whatever is popped up inside the island closes on one.

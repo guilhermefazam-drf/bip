@@ -171,7 +171,7 @@ public struct GistSyncClient: Sendable {
 
     /// `nil` when `gh` is not installed. Gists need the user's own `gh` login (fine-grained tokens do not cover them).
     public init?(ghPath: String? = nil) {
-        guard let gh = GitHubClient.locateGh(override: ghPath) else { return nil }
+        guard !TestCopy.isOn, let gh = GitHubClient.locateGh(override: ghPath) else { return nil }
         self.gh = gh
     }
 

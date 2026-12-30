@@ -179,3 +179,12 @@ public struct GitHubClient: Sendable {
 }
 
 private final class DataBox: @unchecked Sendable { var data = Data() }
+
+extension GitHubClient {
+    /// Whether `gh` has a session and, with `gists`, can list them. Reads only; throws what the first failure says.
+    public static func checkAccess(ghPath: String? = nil, gists: Bool = true) throws {
+        guard let gh = locateGh(override: ghPath) else { throw GitHubError.notInstalled }
+        _ = try run(gh, ["api", "user", "--jq", ".login"])
+        if gists { _ = try run(gh, ["api", "gists?per_page=1"]) }
+    }
+}

@@ -140,6 +140,8 @@ enum SettingsKey {
     static let jiraBacklogEnabled = "jiraBacklogEnabled"  // "Backlog" block: the team backlog grouped by future sprint
     static let jiraBacklogProject = "jiraBacklogProject"  // project key; empty = the one most of my tasks belong to
     static let jiraBacklogJQL = "jiraBacklogJQL"  // empty = Backlog.defaultJQL(project:)
+    static let onboardingDone = "onboardingDone"
+    static let onboardingPending = "onboardingPending"
     static let profiles = "profiles"  // JSON ProfileList; empty until the first profile is made
     static let profileHotKey = "profileHotKey"  // HotKeyOption.rawValue that turns on the next profile
     static let gitOpenTab = "gitOpenTab"  // tab the Git card opens on: "auto" | "first" | "second"

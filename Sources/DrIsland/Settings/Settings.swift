@@ -5,11 +5,39 @@ enum Settings {
     /// The app was called "Token Island" until 0.2: copy its preferences once, so shortcuts, PR cache and options survive the new bundle id.
     static func migrateLegacyDefaults() {
         let d = UserDefaults.standard
-        guard !d.bool(forKey: "migratedFromTokenIsland") else { return }
+        guard !TestCopy.isOn, !d.bool(forKey: "migratedFromTokenIsland") else { return }
         if let old = d.persistentDomain(forName: "com.fazam.token-island") {
             for (key, value) in old { d.set(value, forKey: key) }
         }
         d.set(true, forKey: "migratedFromTokenIsland")
+    }
+
+    /// Decides what the setup assistant does, before anything registers or writes preferences. A new installation keeps
+    /// everything on this Mac until the person chooses otherwise (the registered default stays the gist, so that
+    /// installations that never touched it keep their backup).
+    static func prepareOnboarding() -> LaunchPlan {
+        let defaults = UserDefaults.standard
+        if TestCopy.isOn, defaults.object(forKey: SettingsKey.historySyncMode) != nil {
+            defaults.set(HistorySyncMode.local.rawValue, forKey: SettingsKey.historySyncMode)
+        }
+        let persisted = Bundle.main.bundleIdentifier.flatMap(defaults.persistentDomain(forName:)) ?? [:]
+        let plan = LaunchPlan.of(
+            persisted: persisted.keys, done: defaults.bool(forKey: SettingsKey.onboardingDone),
+            pending: defaults.bool(forKey: SettingsKey.onboardingPending))
+        switch plan {
+        case .firstRun:
+            defaults.set(HistorySyncMode.local.rawValue, forKey: SettingsKey.historySyncMode)
+            defaults.set(true, forKey: SettingsKey.onboardingPending)
+            // A new installation starts with every card on, for the person to hide what they do not want. Written
+            // here, not registered as a default, so that existing installations keep their island as it is.
+            for key in [
+                SettingsKey.showFocus, SettingsKey.showHistory, SettingsKey.showTimeline, SettingsKey.showContainers,
+                SettingsKey.showMemory, SettingsKey.showSessions,
+            ] { defaults.set(true, forKey: key) }
+        case .markDone: defaults.set(true, forKey: SettingsKey.onboardingDone)
+        case .resume, .nothing: break
+        }
+        return plan
     }
 
     static func registerDefaults() {
@@ -72,7 +100,7 @@ enum Settings {
             SettingsKey.quietEnd: 8 * 60,
             SettingsKey.quietFocus: true,
             SettingsKey.quietMuted: false,
-            
+
             SettingsKey.alertHistory: "[]",
             SettingsKey.historySyncMode: HistorySyncMode.gist.rawValue,
             SettingsKey.historyClearedAt: 0.0,
@@ -372,4 +400,6 @@ extension Notification.Name {
     static let openSettingsWindow = Notification.Name("openSettingsWindow")
     /// Posted after the Jira API token is saved or removed so the store re-reads the Keychain.
     static let jiraTokenChanged = Notification.Name("jiraTokenChanged")
+    /// Asks the app delegate to open the setup assistant again.
+    static let openOnboarding = Notification.Name("openOnboarding")
 }

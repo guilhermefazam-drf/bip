@@ -19,6 +19,7 @@ final class IslandController {
     private let openSettings: () -> Void
     private var instances: [CGDirectDisplayID: IslandInstance] = [:]
     private var monitors: [Any] = []
+    private var assistant: OnboardingStore?
     /// When each alert source last finished a reading, for the daily briefing.
     private var lastRefresh: [String: Date] = [:]
     /// When each briefing source began failing (cleared by a reading that works).
@@ -43,6 +44,28 @@ final class IslandController {
         self.sessionsStore = sessionsStore
         self.updateStore = updateStore
         self.openSettings = openSettings
+    }
+
+    /// The setup assistant runs on one island; a second call while it is up only brings it back to the front.
+    func showAssistant(_ store: OnboardingStore) {
+        let running = assistant ?? store
+        assistant = running
+        running.finish = { [weak self] in self?.finishAssistant() }
+        sync()
+        assistantInstance?.showAssistant(running)
+    }
+
+    func minimizeAssistant() { assistantInstance?.minimizeAssistant() }
+
+    private var assistantInstance: IslandInstance? { Self.targetScreen()?.displayID.flatMap { instances[$0] } }
+
+    /// Finished or closed, it counts as done: what was already chosen stays.
+    private func finishAssistant() {
+        UserDefaults.standard.set(true, forKey: SettingsKey.onboardingDone)
+        UserDefaults.standard.set(false, forKey: SettingsKey.onboardingPending)
+        instances.values.forEach { $0.endAssistant() }
+        assistant = nil
+        sync()
     }
 
     func start() {
@@ -239,7 +262,9 @@ final class IslandController {
     }
 
     private func islandScreens() -> [NSScreen] {
-        guard Settings.showIsland else { return [] }
+        // The assistant needs its island even when it is switched off.
+        let assisting = assistant == nil ? nil : Self.targetScreen()
+        guard Settings.showIsland else { return assisting.map { [$0] } ?? [] }
         if Settings.showOnAllScreens {
             let off = Settings.disabledScreens
             return NSScreen.screens.filter { !off.contains($0.stableID) }
@@ -260,7 +285,9 @@ final class IslandController {
                     memoryStore: memoryStore, sessionsStore: sessionsStore, updateStore: updateStore,
                     openSettings: openSettings)
             instances[id] = instance
-            let placement = Self.placement(for: screen)
+            var placement = Self.placement(for: screen)
+            // A side island is too narrow for the assistant: it runs at the top and goes back afterwards.
+            if assistant != nil, placement?.isSide == true { placement = nil }
             instance.update(screen: screen, metrics: Self.currentMetrics(for: screen, placement: placement), placement: placement)
         }
         for (id, instance) in instances where !seen.contains(id) {

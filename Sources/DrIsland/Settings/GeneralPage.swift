@@ -49,6 +49,11 @@ struct GeneralPage: View {
                 hotKeyPicker("Trocar entre Normal e Compacto", selection: $densityHotKey, taken: [hotKey, profileHotKey])
             }
             BackupSection(sync: sync)
+            Section("Assistente de arranque") {
+                LabeledContent("Voltar a percorrer a configuração inicial") {
+                    Button("Abrir o assistente") { NotificationCenter.default.post(name: .openOnboarding, object: nil) }
+                }
+            }
         }
         .formStyle(.grouped)
     }

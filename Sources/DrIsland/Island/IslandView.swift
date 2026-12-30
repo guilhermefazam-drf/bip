@@ -204,6 +204,12 @@ struct IslandView: View {
                         alertRing
                         newSessionSparkles
                         openNotice
+                        if state.assistant != nil, state.assistantMinimized, !state.expanded, state.peek.isEmpty, !state.arriving {
+                            AssistantReminder(metrics: metrics, collapsedRadius: notchCornerRadius, isRound: isRound) {
+                                state.resumeAssistant?()
+                            }
+                            .environment(\.islandMetrics, designMetrics)  // the size of the alerts' mini island
+                        }
                     }
                     .modifier(LiquidEffect(stretch: state.stretch, lift: state.lift, centreY: metrics.height / 2))
                     .offset(x: barOffset, y: floats ? IslandPlacement.bottomGap : 0)
@@ -290,6 +296,10 @@ struct IslandView: View {
             }
         }
         .onChange(of: state.page) { _, page in if page == .management { managementStore.refreshIfNeeded() } }
+        // The assistant's cards step is the «Editar» mode itself, so choices are seen as they are made.
+        .onChange(of: state.shownAssistant?.step, initial: true) { _, step in
+            if let step { state.editingLayout = step == .cards }
+        }
         .onChange(of: state.editingLayout, initial: true) { _, editing in
             editSnapshot = editing ? currentSnapshot() : nil
             confirmingDiscard = false
@@ -881,6 +891,13 @@ struct IslandView: View {
         return IslandOverrides.columns.map { saved.resized(to: $0) } ?? saved
     }
     private var layoutWidth: CGFloat {
+        let width = cardsWidth
+        guard let assistant = state.shownAssistant else { return width }
+        let wanted = assistant.step == .cards ? max(width, OnboardingIslandView.width) : OnboardingIslandView.width
+        return min(wanted, CGFloat(IslandLayout.availableWidth(screenWidth)))
+    }
+
+    private var cardsWidth: CGFloat {
         isStrip
             ? max(stripWidth, singleColumnWidth)
             : CGFloat(
@@ -893,7 +910,7 @@ struct IslandView: View {
 
     /// Off-centre the open island is a low strip: every card side by side (the columns read left to right, top to
     /// bottom), Bento's numbers first. «Editar» keeps the usual column editor.
-    private var isStrip: Bool { placement != nil && !state.editingLayout }
+    private var isStrip: Bool { placement != nil && !state.editingLayout && state.shownAssistant == nil }
     private var stripBlocks: [IslandBlock] { visibleColumns.flatMap { $0 } }
     /// One column of the density's width, wider with bigger text: the side card, and each card of the strip.
     private var singleColumnWidth: CGFloat {
@@ -1102,7 +1119,7 @@ struct IslandView: View {
             setTextPercent: setTextPercent, setGlass: setGlass,
             arrange: { saveLayout(layout.arranged(like: .preset(columns: layout.columnCount))) },
             restore: { if let editSnapshot { restoreCards(editSnapshot) } },
-            openSettings: openAppearanceSettings)
+            openSettings: openAppearanceSettings, showsSettings: state.shownAssistant == nil)
     }
 
     private var editPanelHeight: CGFloat {
@@ -1113,7 +1130,8 @@ struct IslandView: View {
     }
     /// The tiles under the panel: all of them, or what fits on the screen, scrolling the rest.
     private var visibleTilesHeight: CGFloat {
-        let chrome = metrics.height + 6 + editPanelHeight + CGFloat(islandMetrics.sectionSpacing) + 10
+        let footer = state.shownAssistant == nil ? 0 : OnboardingFooter.height + CGFloat(islandMetrics.sectionSpacing)
+        let chrome = metrics.height + 6 + editPanelHeight + CGFloat(islandMetrics.sectionSpacing) + footer + 10
         return CGFloat(ColumnHeight.visible(natural: Double(tilesHeight), screen: Double(screenHeight), chrome: Double(chrome)))
     }
 
@@ -1315,8 +1333,10 @@ struct IslandView: View {
     private var overviewHeight: CGFloat {
         let top = metrics.height + 6, bottom: CGFloat = 10
         if state.editingLayout {
-            return top + editPanelHeight + CGFloat(islandMetrics.sectionSpacing) + visibleTilesHeight + bottom
+            let footer = state.shownAssistant == nil ? 0 : OnboardingFooter.height + CGFloat(islandMetrics.sectionSpacing)
+            return top + editPanelHeight + CGFloat(islandMetrics.sectionSpacing) + visibleTilesHeight + footer + bottom
         }
+        if state.shownAssistant != nil { return top + OnboardingIslandView.height + bottom }
         return top + kpiExtra + columnsHeight + dockExtra + bottom
     }
 
@@ -2183,7 +2203,7 @@ struct IslandView: View {
             }
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 8) {
-                    if !state.editingLayout { profileButton }
+                    if !state.editingLayout, state.shownAssistant == nil { profileButton }
                     watermark
                 }
                 .islandUpright()
@@ -2193,7 +2213,9 @@ struct IslandView: View {
             .overlay(alignment: .topTrailing) {
                 // Three groups, left to right: the connection's state, the alerts, and the island's actions.
                 HStack(alignment: .top, spacing: narrowHeader ? 3 : 6) {
-                    if state.editingLayout {
+                    if let assistant = state.shownAssistant {
+                        assistantClose(assistant)
+                    } else if state.editingLayout {
                         // Only the way out: the rest comes back with «Guardar» or «Cancelar».
                         cancelButton
                         editButton.padding(.trailing, 20)
@@ -2243,6 +2265,29 @@ struct IslandView: View {
                 }
             }
             .rotation3DEffect(.degrees(hinge), axis: (x: 1, y: 0, z: 0), anchor: .top, perspective: 0.5)
+    }
+
+    private func assistantClose(_ assistant: OnboardingStore) -> some View {
+        HStack(spacing: 2) {
+            assistantButton("minus.circle.fill", "Minimizar e continuar depois") { state.minimizeAssistant?() }
+            assistantButton("xmark.circle.fill", "Fechar o assistente; o que já escolheste fica", action: assistant.finish)
+        }
+        .padding(.top, (metrics.height - 24) / 2)
+        .padding(.trailing, 20)
+        .opacity(showContent ? 1 : 0)
+        .allowsHitTesting(showContent)
+    }
+
+    private func assistantButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 15))
+                .foregroundStyle(headerInk.opacity(0.65))
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.islandPress)
+        .accessibilityLabel(label)
+        .islandTip(label)
     }
 
     private var alertsBell: some View {
@@ -2574,6 +2619,9 @@ struct IslandView: View {
             if state.editingLayout {
                 editPanel.modifier(entrance(0, of: 2))
                 editTiles.modifier(entrance(1, of: 2))
+                if let assistant = state.shownAssistant { OnboardingFooter(store: assistant) }
+            } else if let assistant = state.shownAssistant {
+                OnboardingIslandView(store: assistant).modifier(entrance(0, of: 1))
             } else {
                 overviewContent
             }
@@ -2739,7 +2787,7 @@ struct IslandView: View {
             if layout.columnCount >= 2 && islandMetrics.rowHasMeta { greeting }
         }
         .frame(height: metrics.height)
-        .padding(.leading, shownProfiles == nil || state.editingLayout ? sidePadding : 0)
+        .padding(.leading, shownProfiles == nil || state.editingLayout || state.shownAssistant != nil ? sidePadding : 0)
         .allowsHitTesting(false)
     }
 
