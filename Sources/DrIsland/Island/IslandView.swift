@@ -1917,7 +1917,7 @@ struct IslandView: View {
         if metrics.hasNotch, placement == nil, showBorder, musicAurora, !state.fullscreen {
             AuroraGlow(colors: notchPalette.glow.map { Color($0) }, moves: borderMoves)
                 .frame(width: metrics.width + 2 * AuroraGlow.spread, height: metrics.height + AuroraGlow.reach)
-                .opacity(musicStore.isPlaying && !ringHidden && !state.lifted ? 1 : 0)
+                .opacity(musicStore.isPlaying && !ringHidden && !state.lifted ? 0.5 : 0)
                 .animation(.easeInOut(duration: 0.5), value: musicStore.isPlaying)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -2642,7 +2642,9 @@ struct IslandView: View {
                 if let dockMusic {
                     // One column leaves little room between the shortcuts and the logo.
                     FooterPlayer(
-                        store: dockMusic, titleWidth: detail == .full && layout.columnCount >= 2 ? 150 : 0, height: footerHeight)
+                        store: dockMusic, titleWidth: detail == .full && layout.columnCount >= 2 ? 150 : 0, height: footerHeight,
+                        showsWave: detail < .noWave, aurora: musicAurora,
+                        auroraMoves: borderAnimation && !reduceMotion && state.expanded, reduceMotion: reduceMotion)
                 }
             }
             HStack(spacing: 8) {

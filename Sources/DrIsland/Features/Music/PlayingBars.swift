@@ -54,7 +54,7 @@ final class PlayingBarsView: NSView {
         for (index, bar) in bars.enumerated() {
             if index < colors.count { bar.backgroundColor = colors[index].cgColor }
             bar.opacity = motion == .paused ? 0.6 : 1
-            bar.bounds.size.height = motion == .paused ? PlayingWing.barWidth : bounds.height * Self.waves[index].steps[0]
+            bar.bounds.size.height = motion == .paused ? PlayingWing.barWidth : PlayingWing.bars.height * Self.waves[index].steps[0]
         }
         CATransaction.commit()
         animate()
@@ -71,7 +71,7 @@ final class PlayingBarsView: NSView {
             guard motion == .moving, window != nil else { bar.removeAnimation(forKey: Self.animationKey); continue }
             guard bar.animation(forKey: Self.animationKey) == nil else { continue }
             let animation = CAKeyframeAnimation(keyPath: "bounds.size.height")
-            animation.values = wave.steps.map { $0 * bounds.height }
+            animation.values = wave.steps.map { $0 * PlayingWing.bars.height }
             animation.duration = wave.duration
             animation.calculationMode = .cubic
             animation.repeatCount = .infinity
