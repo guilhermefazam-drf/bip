@@ -17,12 +17,17 @@ struct FlowSegmentBar: View {
                     let width = max(room * group.amount / total, 6)
                     RoundedRectangle(cornerRadius: 2.5, style: .continuous).fill(group.color(palette))
                         .frame(width: width)
-                        .islandTip("\(group.name): \(SprintNumber.format(group.amount))")
+                        .islandTip(tip(group))
                 }
             }
         }
         .frame(height: height)
         .accessibilityElement()
         .accessibilityLabel(shown.map { "\($0.name) \(SprintNumber.format($0.amount))" }.joined(separator: ", "))
+    }
+
+    private func tip(_ group: FlowGroup) -> String {
+        let base = "\(group.name): \(SprintNumber.format(group.amount))"
+        return group.days.map { base + " · ~\(SprintNumber.format($0)) d em média" } ?? base
     }
 }

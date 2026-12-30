@@ -2,9 +2,9 @@ import Charts
 import DrIslandCore
 import SwiftUI
 
-/// In the «Brilho» style (`ChartGlow`): each sprint as a faint wide bar for what was planned with a slim one inside for
-/// what was finished, so the gap reads at a glance; only the latest sprint (or the hovered one) is fully lit and glows; the average is a hairline labelled past the bars and the latest sprint carries its value. Hovering a
-/// sprint shows its numbers.
+/// Each sprint as what was planned with what was finished drawn over it, in grey, so the gap reads at a glance; the
+/// latest sprint (or the hovered one) is drawn in the text colour. The average is a dashed line labelled past the bars and
+/// the latest sprint carries its value. Hovering a sprint shows its numbers.
 struct VelocityChart: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -13,28 +13,24 @@ struct VelocityChart: View {
 
     var body: some View {
         let scale = ChartScale.nice(maxValue: result.sprints.map { max($0.planned, $0.completed) }.max() ?? 0)
-        let accent = Color(palette.accent)
         let selected = hovered.flatMap { name in result.sprints.first { $0.shortName == name } }
         let latest = result.sprints.last
         Chart {
             ForEach(result.sprints) { sprint in
-                let focus = selected?.id ?? latest?.id
-                let dimmed = selected != nil && selected?.id != sprint.id
-                let lit = sprint.id == focus
+                let lit = sprint.id == (selected?.id ?? latest?.id)
                 // Explicit start and end: two marks on one x would otherwise stack instead of overlapping.
                 BarMark(
                     x: .value("Sprint", sprint.shortName), yStart: .value("Base", 0), yEnd: .value("Planeado", sprint.planned),
                     width: .fixed(20)
                 )
-                .foregroundStyle(Color(palette.text).opacity(dimmed ? 0.06 : 0.11))
-                .cornerRadius(5)
+                .foregroundStyle(Color(palette.surfaceRaised))
+                .cornerRadius(4)
                 BarMark(
                     x: .value("Sprint", sprint.shortName), yStart: .value("Base", 0), yEnd: .value("Concluído", sprint.completed),
-                    width: .fixed(10)
+                    width: .fixed(20)
                 )
-                .foregroundStyle(accent.opacity(lit ? 1 : dimmed ? 0.3 : ChartGlow.dimmed + 0.15))
+                .foregroundStyle(Color(lit ? palette.text : palette.textTertiary))
                 .cornerRadius(4)
-                .glow(accent, palette, radius: lit ? 5 : 0)
                 .annotation(position: .top, spacing: 3) {
                     if sprint.id == latest?.id, selected == nil, sprint.completed >= sprint.planned {
                         Text(VelocityChart.format(sprint.completed)).font(.system(size: metrics.type(10.5), weight: .semibold))
@@ -66,8 +62,8 @@ struct VelocityChart: View {
                         ChartTooltip(
                             title: sprint.name,
                             lines: [
-                                .init(label: "Planeado", value: Self.format(sprint.planned), color: Color(palette.text).opacity(0.3)),
-                                .init(label: "Concluído", value: Self.format(sprint.completed), color: accent),
+                                .init(label: "Planeado", value: Self.format(sprint.planned), color: Color(palette.surfaceRaised)),
+                                .init(label: "Concluído", value: Self.format(sprint.completed), color: Color(palette.text)),
                                 .init(
                                     label: "Cumprido",
                                     value: sprint.planned > 0 ? "\(Int((sprint.completed / sprint.planned * 100).rounded()))%" : "—",

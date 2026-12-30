@@ -1,8 +1,8 @@
 import DrIslandCore
 import SwiftUI
 
-/// A task that is flagged or has sat in one status for a while, as a row of the island's lists: the icon, the key,
-/// the status and a pill with the days.
+/// A task that is flagged or has sat in one status for a while, as a row of the island's lists: a dot, the key, the
+/// status and the days.
 struct FlowStuckRow: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -14,15 +14,15 @@ struct FlowStuckRow: View {
     var body: some View {
         let tone = task.isFlagged ? Color(palette.red) : Color(palette.amber)
         HStack(spacing: 8) {
-            Image(systemName: task.isFlagged ? "flag.fill" : "clock").font(.system(size: metrics.type(11))).foregroundStyle(tone).frame(
-                width: metrics.type(14))
+            Circle().fill(tone).frame(width: 6, height: 6).frame(width: metrics.type(14))
             Text(task.key).font(.system(size: CGFloat(metrics.metaSize), weight: .medium, design: .monospaced))
                 .foregroundStyle(Color(palette.textTertiary))
             Text(task.statusName + (task.isFlagged ? " · bloqueada" : ""))
                 .font(.system(size: CGFloat(metrics.bodySize))).foregroundStyle(Color(palette.text))
                 .lineLimit(1).truncationMode(.tail)
             Spacer(minLength: 4)
-            Pill("\(Int(task.days.rounded())) d", tone)
+            Text("\(Int(task.days.rounded())) d").font(.system(size: CGFloat(metrics.metaSize)).monospacedDigit())
+                .foregroundStyle(Color(palette.textSecondary))
         }
         .frame(height: Self.height(metrics))
         .accessibilityElement(children: .combine)

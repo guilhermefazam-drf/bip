@@ -2,10 +2,9 @@ import Charts
 import DrIslandCore
 import SwiftUI
 
-/// Bugs created rising above the line (warm) and resolved hanging below it (cool), week by week, on one scale: each
-/// week's balance reads as the difference in length. Red against blue stays apart for colour-blind readers.
-/// In the «Brilho» style (`ChartGlow`): the latest week (or the hovered one) is fully lit and glows, the others dimmed.
-/// Hovering a week shows its numbers.
+/// Bugs created rising above the line and resolved hanging below it, week by week, on one scale and in grey: each week's
+/// balance reads as the difference in length. The latest week (or the hovered one) is brighter. Hovering a week shows its
+/// numbers.
 struct BugsChart: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -19,24 +18,21 @@ struct BugsChart: View {
         Chart {
             ForEach(weeks) { week in
                 let lit = week.id == (selected?.id ?? weeks.last?.id)
-                let fade = lit ? 1 : selected != nil ? 0.3 : ChartGlow.dimmed + 0.15
                 if week.created > 0 {
                     BarMark(
                         x: .value("Semana", week.start, unit: .weekOfYear), yStart: .value("Base", gap),
-                        yEnd: .value("Criados", Double(week.created) + gap), width: .ratio(0.26)
+                        yEnd: .value("Criados", Double(week.created) + gap), width: .fixed(10)
                     )
-                    .foregroundStyle(Self.createdColor(palette).opacity(fade))
-                    .cornerRadius(4)
-                    .glow(Self.createdColor(palette), palette, radius: lit ? 5 : 0)
+                    .foregroundStyle(Self.createdColor(palette, lit: lit))
+                    .cornerRadius(3)
                 }
                 if week.resolved > 0 {
                     BarMark(
                         x: .value("Semana", week.start, unit: .weekOfYear), yStart: .value("Base", -gap),
-                        yEnd: .value("Resolvidos", -Double(week.resolved) - gap), width: .ratio(0.26)
+                        yEnd: .value("Resolvidos", -Double(week.resolved) - gap), width: .fixed(10)
                     )
-                    .foregroundStyle(Self.resolvedColor(palette).opacity(fade))
-                    .cornerRadius(4)
-                    .glow(Self.resolvedColor(palette), palette, radius: lit ? 5 : 0)
+                    .foregroundStyle(Self.resolvedColor(palette, lit: lit))
+                    .cornerRadius(3)
                 }
             }
             RuleMark(y: .value("Base", 0)).foregroundStyle(Color(palette.text).opacity(0.14)).lineStyle(StrokeStyle(lineWidth: 1))
@@ -50,8 +46,8 @@ struct BugsChart: View {
                         ChartTooltip(
                             title: "Semana de " + week.start.formatted(.dateTime.day().month(.abbreviated)),
                             lines: [
-                                .init(label: "Criados", value: "\(week.created)", color: Self.createdColor(palette)),
-                                .init(label: "Resolvidos", value: "\(week.resolved)", color: Self.resolvedColor(palette)),
+                                .init(label: "Criados", value: "\(week.created)", color: Self.createdColor(palette, lit: true)),
+                                .init(label: "Resolvidos", value: "\(week.resolved)", color: Self.resolvedColor(palette, lit: true)),
                                 .init(
                                     label: "Saldo", value: (week.created > week.resolved ? "+" : "") + "\(week.created - week.resolved)",
                                     color: Color(palette.textTertiary)),
@@ -81,8 +77,12 @@ struct BugsChart: View {
         .accessibilityLabel("Bugs criados e resolvidos por semana, nas últimas \(weeks.count) semanas")
     }
 
-    static func createdColor(_ palette: IslandPalette) -> Color { Color(palette.red) }
-    static func resolvedColor(_ palette: IslandPalette) -> Color { Color(palette.accent) }
+    private static func createdColor(_ palette: IslandPalette, lit: Bool) -> Color {
+        Color(lit ? palette.text : palette.textSecondary)
+    }
+    private static func resolvedColor(_ palette: IslandPalette, lit: Bool) -> Color {
+        lit ? Color(palette.textSecondary) : Color(palette.textTertiary).opacity(0.5)
+    }
 
     private var midWeek: Date {
         guard let first = weeks.first?.start, let last = weeks.last?.start else { return Date() }
