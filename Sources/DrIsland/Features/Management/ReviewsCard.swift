@@ -18,7 +18,7 @@ struct ReviewsCard: View {
             if let queue {
                 if queue.truncated { Pill("Lista incompleta: aperta o âmbito em Definições → GitHub", Color(palette.amber)) }
                 if let median = queue.medianFirstReview {
-                    detail("Primeira review em \(ReviewQueue.duration(median)), em mediana, nos PRs desta sprint")
+                    detail("1.ª review em \(ReviewQueue.duration(median)) (mediana)")
                 }
                 ReportSection(title: "À espera de review", isEmpty: queue.waiting.isEmpty) {
                     ForEach(queue.waiting) { row($0) }

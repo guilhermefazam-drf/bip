@@ -2,9 +2,8 @@ import Charts
 import DrIslandCore
 import SwiftUI
 
-/// Each sprint as what was planned with what was finished drawn over it, in grey, so the gap reads at a glance; the
-/// latest sprint (or the hovered one) is drawn in the text colour. The average is a dashed line labelled past the bars and
-/// the latest sprint carries its value. Hovering a sprint shows its numbers.
+/// A small chart without axes: each sprint as what was planned with what was finished drawn over it, in grey, the latest
+/// (or the hovered one) in the text colour, and the average as a dashed line. Hovering a sprint shows its numbers.
 struct VelocityChart: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -21,43 +20,27 @@ struct VelocityChart: View {
                 // Explicit start and end: two marks on one x would otherwise stack instead of overlapping.
                 BarMark(
                     x: .value("Sprint", sprint.shortName), yStart: .value("Base", 0), yEnd: .value("Planeado", sprint.planned),
-                    width: .fixed(20)
+                    width: .fixed(14)
                 )
                 .foregroundStyle(Color(palette.surfaceRaised))
                 .cornerRadius(4)
                 BarMark(
                     x: .value("Sprint", sprint.shortName), yStart: .value("Base", 0), yEnd: .value("Concluído", sprint.completed),
-                    width: .fixed(20)
+                    width: .fixed(14)
                 )
                 .foregroundStyle(Color(lit ? palette.text : palette.textTertiary))
                 .cornerRadius(4)
-                .annotation(position: .top, spacing: 3) {
-                    if sprint.id == latest?.id, selected == nil, sprint.completed >= sprint.planned {
-                        Text(VelocityChart.format(sprint.completed)).font(.system(size: metrics.type(10.5), weight: .semibold))
-                            .foregroundStyle(
-                                Color(palette.text))
-                    }
-                }
             }
             RuleMark(y: .value("Média", result.averageCompleted))
                 .foregroundStyle(Color(palette.textSecondary).opacity(0.75))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                .annotation(position: .trailing, alignment: .center, spacing: 4) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("média").font(.system(size: metrics.type(9))).foregroundStyle(Color(palette.textSecondary))
-                        Text(VelocityChart.format(result.averageCompleted.rounded())).font(
-                            .system(size: metrics.type(10.5), weight: .semibold)
-                        )
-                        .foregroundStyle(Color(palette.text))
-                    }
-                }
             if let sprint = selected {
                 let index = result.sprints.firstIndex { $0.id == sprint.id } ?? 0
                 RuleMark(x: .value("Sprint", sprint.shortName))
                     .foregroundStyle(.clear)
                     .annotation(
                         position: index < result.sprints.count / 2 ? .trailing : .leading, alignment: .center, spacing: 16,
-                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
                         ChartTooltip(
                             title: sprint.name,
@@ -73,25 +56,9 @@ struct VelocityChart: View {
             }
         }
         .chartYScale(domain: 0...scale.top)
-        .chartPlotStyle { plot in plot.padding(.trailing, metrics.type(32)) }  // the average's label sits past the bars
         .chartLegend(.hidden)
-        .chartXAxis {
-            AxisMarks { value in
-                AxisValueLabel {
-                    if let name = value.as(String.self) {
-                        Text(name).fontWeight(name == latest?.shortName ? .semibold : .regular)
-                            .foregroundStyle(name == latest?.shortName ? Color(palette.text) : Color(palette.textTertiary))
-                    }
-                }
-                .font(.system(size: metrics.type(9)))
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .leading, values: scale.ticks) {
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ChartGlow.grid(palette))
-                AxisValueLabel().font(.system(size: metrics.type(9))).foregroundStyle(Color(palette.textTertiary))
-            }
-        }
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
         .chartHover($hovered)
         .accessibilityElement()
         .accessibilityLabel("Velocity das últimas \(result.sprints.count) sprints, média \(Self.format(result.averageCompleted))")

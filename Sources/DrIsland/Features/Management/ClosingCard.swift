@@ -26,18 +26,26 @@ struct ClosingCard: View {
             if let closing {
                 ReportSection(title: "Balanço", isEmpty: false) {
                     ForEach(SprintReportText.balance(closing, unit: unit), id: \.self) { line($0) }
+                    line(read == nil ? "A ler os bugs…" : "Bugs: " + SprintReportText.bugs(closing))
                 }
                 ReportSection(title: SprintReportText.carriedTitle(closing), isEmpty: closing.carried.isEmpty) {
-                    ForEach(closing.carried) { ReportTaskRow(item: $0) }
-                }
-                ReportSection(title: "Bugs durante a sprint", isEmpty: false) {
-                    line(read == nil ? "A ler os bugs…" : SprintReportText.bugs(closing))
+                    ForEach(closing.carried.prefix(2)) { ReportTaskRow(item: $0) }
+                    if closing.carried.count > 2 {
+                        more(closing.carried.dropFirst(2).map(\.key))
+                    }
                 }
             } else {
                 ListNote(text: ManagementStateMessage.text(for: store))
             }
         }
         .task(id: "\(snapshot?.sprint.id ?? 0) \(contentHidden)") { if !contentHidden { store.loadClosingBugs() } }
+    }
+
+    /// The text «Copiar» takes has them all.
+    private func more(_ keys: [String]) -> some View {
+        Text("+\(keys.count) \(keys.count == 1 ? "task" : "tasks")")
+            .font(.system(size: CGFloat(metrics.metaSize))).foregroundStyle(Color(palette.textTertiary))
+            .help(keys.joined(separator: ", "))
     }
 
     private func line(_ text: String) -> some View {

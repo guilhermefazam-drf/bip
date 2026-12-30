@@ -41,7 +41,7 @@ struct BugsChart: View {
                     .foregroundStyle(.clear)
                     .annotation(
                         position: week.start < midWeek ? .trailing : .leading, alignment: .center, spacing: 14,
-                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
                         ChartTooltip(
                             title: "Semana de " + week.start.formatted(.dateTime.day().month(.abbreviated)),
@@ -57,21 +57,8 @@ struct BugsChart: View {
         }
         .chartYScale(domain: -(top + gap)...(top + gap))
         .chartLegend(.hidden)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .weekOfYear, count: 2)) {
-                AxisValueLabel(format: .dateTime.day().month(.twoDigits)).font(.system(size: metrics.type(9))).foregroundStyle(
-                    Color(palette.textTertiary))
-            }
-        }
-        .chartYAxis {
-            // Only the two ends, signed, so «criados» above and «resolvidos» below read without a lone 0 between them.
-            AxisMarks(position: .leading, values: [-top, top]) { value in
-                AxisValueLabel {
-                    if let v = value.as(Double.self) { Text((v > 0 ? "+" : "−") + "\(Int(abs(v)))") }
-                }
-                .font(.system(size: metrics.type(9))).foregroundStyle(Color(palette.textTertiary))
-            }
-        }
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
         .chartHover($hovered)
         .accessibilityElement()
         .accessibilityLabel("Bugs criados e resolvidos por semana, nas últimas \(weeks.count) semanas")

@@ -2,8 +2,8 @@ import Charts
 import DrIslandCore
 import SwiftUI
 
-/// Remaining work as a plain line over a dotted ideal, the days still to come shaded, «hoje» marked in the accent and a
-/// dashed forecast to the sprint's last day, amber when work would be left over and green otherwise. The scope is drawn
+/// A small chart without axes: remaining work as a line over a dotted ideal, the days still to come shaded, «hoje» marked
+/// in the accent and a dashed forecast to the sprint's last day, amber when work would be left over and green otherwise. The scope is drawn
 /// only when it changed during the sprint. Hovering a day shows its numbers.
 struct BurndownChart: View {
     @Environment(\.islandPalette) private var palette
@@ -69,26 +69,16 @@ struct BurndownChart: View {
                         .symbol {
                             Circle().strokeBorder(tone, lineWidth: 1.5).background(Circle().fill(plot)).frame(width: 7, height: 7)
                         }
-                        .annotation(position: .trailing, spacing: 3) {
-                            Text("~" + Self.format(forecast.rounded())).font(.system(size: metrics.type(9))).foregroundStyle(tone)
-                        }
                 }
             }
             if today >= first, today <= lastDay {
                 RuleMark(x: .value("Hoje", today))
                     .foregroundStyle(accent.opacity(0.5))
                     .lineStyle(StrokeStyle(lineWidth: 1))
-                    .annotation(position: .top, alignment: .center, spacing: 1) {
-                        Text("hoje").font(.system(size: metrics.type(9), weight: .semibold)).foregroundStyle(accent)
-                    }
             }
             if let last, selected == nil {
                 PointMark(x: .value("Dia", last.date), y: .value("Por fazer", last.remaining))
                     .symbol { dot(accent, ring: plot) }
-                    .annotation(position: .topTrailing, spacing: 2) {
-                        Text("\(Self.format(last.remaining))").font(.system(size: metrics.type(10.5), weight: .semibold)).foregroundStyle(
-                            Color(palette.text))
-                    }
             }
             if let point = selected {
                 RuleMark(x: .value("Dia", point.date))
@@ -96,7 +86,7 @@ struct BurndownChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1))
                     .annotation(
                         position: point.date < midpoint(first, lastDay) ? .trailing : .leading, alignment: .center, spacing: 8,
-                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
                         ChartTooltip(
                             title: point.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)),
@@ -110,22 +100,11 @@ struct BurndownChart: View {
                     .symbol { dot(ink, ring: plot) }
             }
         }
-        // Room for the «hoje» label above and the forecast's label on the right. It is part of the scales: padding the plot
-        // itself moved the marks but not the axes, so every value was drawn below its label.
-        .chartXScale(domain: first...lastDay, range: .plotDimension(startPadding: 0, endPadding: metrics.type(22)))
-        .chartYScale(domain: 0...scale.top, range: .plotDimension(startPadding: 0, endPadding: metrics.type(10)))
-        .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) {
-                AxisValueLabel(format: .dateTime.day().month(.twoDigits)).font(.system(size: metrics.type(9))).foregroundStyle(
-                    Color(palette.textTertiary))
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .leading, values: scale.ticks) {
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ChartGlow.grid(palette))
-                AxisValueLabel().font(.system(size: metrics.type(9))).foregroundStyle(Color(palette.textTertiary))
-            }
-        }
+        // A little air so the dots at either end are not cut.
+        .chartXScale(domain: first...lastDay, range: .plotDimension(startPadding: 4, endPadding: 4))
+        .chartYScale(domain: 0...scale.top, range: .plotDimension(startPadding: 4, endPadding: 4))
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
         .chartHover($hovered)
         .accessibilityElement()
         .accessibilityLabel("Burndown da sprint: \(BurndownSummary.doneText(result)), \(BurndownSummary.flaggedText(result))")

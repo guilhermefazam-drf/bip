@@ -19,13 +19,9 @@ struct ManagementPage: View {
         VStack(alignment: .leading, spacing: CGFloat(metrics.cardGap)) {
             ManagementHeader(store: store)
             ScrollView(.vertical, showsIndicators: false) {
-                if columns >= 3 {
-                    ManagementColumns(store: store)
-                } else {
-                    VStack(spacing: CGFloat(metrics.cardGap)) {
-                        ManagementCharts(store: store, columns: columns)
-                        ManagementReports(store: store, columns: columns)
-                    }
+                VStack(spacing: CGFloat(metrics.cardGap)) {
+                    ManagementCharts(store: store, columns: columns)
+                    ManagementReports(store: store, columns: columns)
                 }
             }
             .frame(height: gridHeight, alignment: .top)

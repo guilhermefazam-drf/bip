@@ -11,11 +11,10 @@ struct ReportCard<Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
-    @Environment(\.reportHeight) private var height
     @State private var copied = false
 
     var body: some View {
-        let inner = height ?? IslandLayout.managementReportContent(metrics)
+        let inner = IslandLayout.managementReportContent(metrics)
         VStack(alignment: .leading, spacing: 8) {
             CardHeader(title: title, icon: icon, source: .sprint) {
                 if let text {
@@ -42,16 +41,6 @@ struct ReportCard<Content: View>: View {
             copied = false
         }
         .onChange(of: text) { copied = false }
-    }
-}
-
-private struct ReportHeightKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
-
-extension EnvironmentValues {
-    /// A taller report card than the usual one (nil = `IslandLayout.managementReportContent`).
-    var reportHeight: CGFloat? {
-        get { self[ReportHeightKey.self] }
-        set { self[ReportHeightKey.self] = newValue }
     }
 }
 

@@ -18,17 +18,19 @@ struct DailyCard: View {
             if let daily {
                 section("Concluído \(daily.sinceLabel)", daily.done)
                 section("Em curso", daily.inProgress)
-                section("Parado há 3 ou mais dias", daily.stuck, tone: Color(palette.amber))
-                section("Bloqueado", daily.blocked, tone: Color(palette.red))
+                ReportSection(title: "Precisa de atenção", isEmpty: daily.blocked.isEmpty && daily.stuck.isEmpty) {
+                    ForEach(daily.blocked) { ReportTaskRow(item: $0, tone: Color(palette.red)) }
+                    ForEach(daily.stuck) { ReportTaskRow(item: $0, tone: Color(palette.amber)) }
+                }
             } else {
                 ListNote(text: closed ? "Sprint fechada: a daily é da sprint ativa" : ManagementStateMessage.text(for: store))
             }
         }
     }
 
-    private func section(_ title: String, _ items: [SprintDigest.Item], tone: Color? = nil) -> some View {
+    private func section(_ title: String, _ items: [SprintDigest.Item]) -> some View {
         ReportSection(title: title, isEmpty: items.isEmpty) {
-            ForEach(items) { ReportTaskRow(item: $0, tone: tone) }
+            ForEach(items) { ReportTaskRow(item: $0) }
         }
     }
 }
