@@ -26,14 +26,15 @@ enum IslandLayout {
     /// A «Gestão» card's conclusion: the big sentence and the detail line under it.
     static func managementHeadline(_ m: IslandMetrics) -> CGFloat { m.room(36) }
     /// The plot of a «Gestão» card.
-    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 84 : 64) }
+    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 92 : 70) }
     /// A report card's content (header and list, which scrolls inside), under the charts.
-    static func managementReportContent(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 204 : 156) }
+    static func managementReportContent(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 180 : 140) }
     /// A «Gestão» card's content: the header, the conclusion and the chart, 8 pt apart.
     static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
         CGFloat(m.cardHeader) + 8 + managementHeadline(m) + 8 + managementChart(m)
     }
-    /// The cards of the «Gestão» page: the charts two by two over the three reports, or all in one column when narrow.
+    /// The cards of the «Gestão» page. Wide: two charts over a report in each of two columns, the daily down the third.
+    /// Two columns: the charts two by two over the three reports. Narrow: everything in one column.
     static func managementGrid(columns: Int, metrics m: IslandMetrics) -> CGFloat {
         let charts: CGFloat = columns >= 2 ? 2 : 4
         let reports: CGFloat = columns >= 2 ? 1 : 3

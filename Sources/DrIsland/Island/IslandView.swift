@@ -1342,7 +1342,7 @@ struct IslandView: View {
     }
 
     /// Cards side by side from two columns on; capped like the overview's columns, and they scroll beyond it.
-    private var managementColumns: Int { layout.columnCount >= 2 ? 2 : 1 }
+    private var managementColumns: Int { min(max(layout.columnCount, 1), 3) }
     private var managementGridHeight: CGFloat {
         min(IslandLayout.managementGrid(columns: managementColumns, metrics: islandMetrics), maxColumnHeight)
     }
