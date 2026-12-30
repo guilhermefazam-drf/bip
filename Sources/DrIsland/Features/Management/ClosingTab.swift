@@ -20,8 +20,9 @@ struct ClosingTab: View {
         let text = closing.flatMap { closing in
             read == nil ? nil : SprintReportText.closing(closing, unit: unit, sprint: snapshot?.sprint.name ?? "")
         }
-        ReportCard(title: closing?.isProvisional == true ? "Fecho (provisório)" : "Fecho", icon: "flag.checkered", text: text, height: height)
-        {
+        ReportCard(
+            title: closing?.isProvisional == true ? "Fecho (provisório)" : "Fecho", icon: "flag.checkered", text: text, height: height
+        ) {
             if case .error(let message) = store.status { Pill(message, Color(palette.red)) }
             if let closing {
                 ReportSection(title: "Balanço", isEmpty: false) {

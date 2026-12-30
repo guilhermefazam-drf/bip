@@ -44,7 +44,9 @@ final class ReviewQueueStore {
         task = Task { [weak self, client] in
             do {
                 async let open = client.fetchSprintPRs(options, kind: .open, qualifiers: qualifiers)
-                async let recent = client.fetchSprintPRs(options, kind: .created(since: start, until: sprint.state == "closed" ? sprint.completedAt ?? sprint.end : nil), qualifiers: qualifiers)
+                async let recent = client.fetchSprintPRs(
+                    options, kind: .created(since: start, until: sprint.state == "closed" ? sprint.completedAt ?? sprint.end : nil),
+                    qualifiers: qualifiers)
                 let (waiting, since) = try await (open, recent)
                 guard let self, !Task.isCancelled else { return }
                 queue = ReviewQueue.build(

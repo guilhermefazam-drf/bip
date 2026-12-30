@@ -31,7 +31,8 @@ import Testing
         #expect(items["expand"] == "changelog")
         let fields = Set((items["fields"] ?? "").split(separator: ",").map(String.init))
         for field in [
-            "status", "issuetype", "summary", "created", "resolutiondate", JiraConfig.flaggedField, "customfield_10016", "customfield_10000",
+            "status", "issuetype", "summary", "created", "resolutiondate", JiraConfig.flaggedField, "customfield_10016",
+            "customfield_10000",
         ] {
             #expect(fields.contains(field), "missing \(field)")
         }
