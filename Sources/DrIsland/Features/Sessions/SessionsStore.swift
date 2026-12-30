@@ -46,6 +46,7 @@ final class SessionsStore {
     }
 
     private func followSettings() {
+        guard !ProfileStore.isApplying else { return }  // half a profile: the write after the last one comes here too
         let isNeeded = Settings.readsSessions
         guard isNeeded != (loop != nil) else { return }
         if isNeeded { startLoop() } else { stop() }

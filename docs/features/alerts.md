@@ -102,3 +102,7 @@
 ## Resumo rápido
 
 Ver [Avisos e alertas](./alerts.md) para canais e regras, e a tabela de tons em [Pull Requests](./github-pull-requests.md).
+
+## Perfis
+
+Os acontecimentos e os canais são de cada perfil. O que está desligado no ativo mas ligado noutro entra no histórico em silêncio, sem contar no sino (ver [Perfis](./profiles.md)).

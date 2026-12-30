@@ -8,6 +8,7 @@ struct GeneralPage: View {
     @AppStorage(SettingsKey.launchBip) private var launchBip = false
     @AppStorage(SettingsKey.hotKey) private var hotKey = HotKeyOption.default.rawValue
     @AppStorage(SettingsKey.densityHotKey) private var densityHotKey = HotKeyOption.off.rawValue
+    @AppStorage(SettingsKey.profileHotKey) private var profileHotKey = HotKeyOption.off.rawValue
     @AppStorage(SettingsKey.showOnAllScreens) private var showOnAllScreens = true
     @AppStorage(SettingsKey.targetScreen) private var targetScreen = "notch"
     @AppStorage(SettingsKey.menuBarText) private var menuBarText = false
@@ -44,20 +45,20 @@ struct GeneralPage: View {
                 ScreenPlacementRows()
             }
             Section("Atalhos de teclado") {
-                hotKeyPicker("Abrir e fechar a ilha", selection: $hotKey, taken: densityHotKey)
-                hotKeyPicker("Trocar entre Normal e Compacto", selection: $densityHotKey, taken: hotKey)
+                hotKeyPicker("Abrir e fechar a ilha", selection: $hotKey, taken: [densityHotKey, profileHotKey])
+                hotKeyPicker("Trocar entre Normal e Compacto", selection: $densityHotKey, taken: [hotKey, profileHotKey])
             }
             BackupSection(sync: sync)
         }
         .formStyle(.grouped)
     }
 
-    /// The two shortcuts cannot be the same: the other one's combination is not selectable.
-    private func hotKeyPicker(_ title: String, selection: Binding<String>, taken: String) -> some View {
+    /// Two shortcuts cannot be the same: the others' combinations are not selectable.
+    private func hotKeyPicker(_ title: String, selection: Binding<String>, taken: [String]) -> some View {
         Picker(title, selection: selection) {
             ForEach(HotKeyOption.allCases, id: \.rawValue) { option in
                 Text(option.title).tag(option.rawValue)
-                    .selectionDisabled(option != .off && option.rawValue == taken)
+                    .selectionDisabled(option != .off && taken.contains(option.rawValue))
             }
         }
     }

@@ -9,7 +9,14 @@ final class PullRequestStore {
         case disabled, loading, ok, notInstalled, notAuthenticated, error(String)
     }
 
-    private(set) var snapshot = PullRequestSnapshot()
+    /// What was read, which covers every profile.
+    private var readSnapshot = PullRequestSnapshot()
+    /// What this profile shows: without the PRs to review when it leaves them out.
+    var snapshot: PullRequestSnapshot {
+        var shown = readSnapshot
+        if !UserDefaults.standard.bool(forKey: SettingsKey.githubIncludeReviewRequests) { shown.reviewRequested = [] }
+        return shown
+    }
     private(set) var status: Status = .loading
 
     /// Changes the user has not seen yet; cleared when the island is closed after being opened. Persisted.
@@ -74,7 +81,7 @@ final class PullRequestStore {
 
     /// `DR_ISLAND_DEMO`: made-up pull requests instead of `gh` (see `DemoData`).
     func loadDemo() {
-        snapshot = DemoData.pullRequests
+        readSnapshot = DemoData.pullRequests
         unseen = DemoData.unseen
         status = .ok
     }
@@ -95,8 +102,8 @@ final class PullRequestStore {
 
     /// The Jira label changed: shows the PRs under the new bar now; the next reading announces what that changes.
     func applySecondReviewKeys(_ keys: Set<String>) {
-        let next = snapshot.requiringApprovals(secondReviewKeys: keys)
-        if next != snapshot { snapshot = next }
+        let next = readSnapshot.requiringApprovals(secondReviewKeys: keys)
+        if next != readSnapshot { readSnapshot = next }
     }
 
     /// Ignored while a fetch is running: cancelling it midway would leave two fetches racing on the same state.
@@ -112,7 +119,7 @@ final class PullRequestStore {
     private func refresh() async -> TimeInterval {
         guard Settings.githubEnabled else {
             status = .disabled
-            snapshot = PullRequestSnapshot()
+            readSnapshot = PullRequestSnapshot()
             return 5
         }
         let interval = Settings.githubRefreshSeconds
@@ -137,7 +144,7 @@ final class PullRequestStore {
             baselineDate = started
             baselineCutoffs = fresh.cutoffs
             saveBaseline()
-            snapshot = fresh
+            readSnapshot = fresh
             readAt = Date()
             status = .ok
             failures = 0
@@ -202,20 +209,27 @@ final class PullRequestStore {
     private var sampleIndex = 0
     private var sampleIDs: Set<String> = []
 
-    /// Every git and Jira alert shares the dot, the peek and the other channels.
-    func register(_ detected: [PRChange], record: Bool = true) {
+    /// Every git and Jira alert shares the dot, the peek and the other channels. What only another profile wants (or a
+    /// `silent` change, of a list this profile leaves out) goes to the history without announcing anything.
+    func register(_ detected: [PRChange], record: Bool = true, silent: Bool = false) {
         let mutes = Settings.prMutes
-        let changes = detected.filter { Settings.allows($0.kind) && !PRMutes.isMuted(prID: $0.prID, in: mutes) }
+        let unmuted = detected.filter { !PRMutes.isMuted(prID: $0.prID, in: mutes) }
+        var others: [(PRChange.Kind) -> Bool] = ProfileStore.inactive.map { values in { ProfileStore.allows($0, in: values) } }
+        if silent { others.append(Settings.allows) }
+        let routed = AlertRouting.split(unmuted, active: { !silent && Settings.allows($0) }, others: others)
+        let changes = routed.announce
+        if record && !routed.record.isEmpty {
+            let quiet = Set(routed.record.map(\.id)).subtracting(changes.map(\.id))
+            let log = AlertLog.appending(
+                routed.record, to: AlertLog.decode(UserDefaults.standard.string(forKey: SettingsKey.alertHistory)), quiet: quiet)
+            UserDefaults.standard.set(AlertLog.encode(log), forKey: SettingsKey.alertHistory)
+            NotificationCenter.default.post(name: .alertHistoryChanged, object: nil)
+        }
         guard !changes.isEmpty else { return }
         let ids = Set(changes.map(\.id))
         sampleIDs.subtract(ids)  // a real alert with the same id replaces the sample
         unseen = Array((unseen.filter { !ids.contains($0.id) } + changes).suffix(Self.maxUnseen))
         saveUnseen()
-        if record {
-            let log = AlertLog.appending(changes, to: AlertLog.decode(UserDefaults.standard.string(forKey: SettingsKey.alertHistory)))
-            UserDefaults.standard.set(AlertLog.encode(log), forKey: SettingsKey.alertHistory)
-            NotificationCenter.default.post(name: .alertHistoryChanged, object: nil)
-        }
         announce(changes)
     }
 

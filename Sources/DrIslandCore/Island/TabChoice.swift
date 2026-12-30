@@ -13,12 +13,13 @@ public enum TabChoice {
         secondEnabled && firstCount > 0 && secondCount > 0 ? [.first, .second] : []
     }
 
-    /// Opening the island moves to the other tab when the current one has no items and the other has some, or when
+    /// Opening the island goes to the `preferred` tab when it has items. Otherwise it moves to the other tab when the current one has no items and the other has some, or when
     /// the other has unseen changes and the current one has none. Item counts default to "both have items".
     public static func onOpen(
         current: TwoListTab, firstUnseen: Int, secondUnseen: Int,
-        firstItems: Int = 1, secondItems: Int = 1
+        firstItems: Int = 1, secondItems: Int = 1, preferred: TwoListTab? = nil
     ) -> TwoListTab {
+        if let preferred, (preferred == .first ? firstItems : secondItems) > 0 { return preferred }
         let other: TwoListTab = current == .first ? .second : .first
         let (mineItems, otherItems) = current == .first ? (firstItems, secondItems) : (secondItems, firstItems)
         if mineItems == 0 && otherItems > 0 { return other }

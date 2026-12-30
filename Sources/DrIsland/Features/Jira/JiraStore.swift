@@ -51,7 +51,7 @@ final class JiraStore {
     private var inFlight = false
     private var cachedToken: String?
     /// Called with Jira changes (new task, status, comments) after a successful reading.
-    var onAlert: (([PRChange]) -> Void)?
+    var onAlert: (([PRChange], _ silent: Bool) -> Void)?
     /// Called with the keys of the tasks labelled `2nd_review` each time they are read, so the PRs get their approval bar.
     var onSecondReviewKeys: ((Set<String>) -> Void)?
     /// The last keys read, kept across launches: a PR read before Jira must not look approved with one person too few.
@@ -151,29 +151,30 @@ final class JiraStore {
 
     /// Reports a reading's changes without the ones the user made in Jira, which are no news to them. Costs a request or
     /// two per changed task, so only for the alerts that are on; a task that cannot be read is announced as it is.
-    private func announce(_ changes: [PRChange], config: JiraConfig, since: Date?) async {
-        let wanted = changes.filter { Settings.allows($0.kind) }
+    private func announce(_ changes: [PRChange], config: JiraConfig, since: Date?, silent: Bool = false) async {
+        let wanted = changes.filter { ProfileStore.anyAllows($0.kind) }
         guard !wanted.isEmpty else { return }
         let read = await client.fetchActivity(config, for: wanted)
         if !read.failed.isEmpty {
             ErrorLog.record("Jira", "Autor das alterações: sem resposta para \(read.failed.joined(separator: ", "))")
         }
         let news = JiraDiff.attributed(wanted, activity: read.activity, me: myName, since: since)
-        if !news.isEmpty { onAlert?(news) }
+        if !news.isEmpty { onAlert?(news, silent) }
     }
 
     /// Independent of the main reading: a bad approver JQL must not hide the user's own tasks.
     private func refreshApprovals(_ config: JiraConfig) async {
-        guard Settings.jiraApproverEnabled else {
+        guard ProfileStore.anyOn(SettingsKey.jiraApproverEnabled) else {
             approvals = []
             approvalsFailed = false
             return
         }
         do {
-            if Settings.showSprint, sprintField == nil { sprintField = try? await client.sprintFieldID(config) }
+            if ProfileStore.anyOn(SettingsKey.showSprint), sprintField == nil { sprintField = try? await client.sprintFieldID(config) }
             let started = Date()
             let fresh = try await client.fetchApprovals(
-                config, sprintField: Settings.showSprint ? sprintField : nil, pointsField: pointsField, rankField: rankField)
+                config, sprintField: ProfileStore.anyOn(SettingsKey.showSprint) ? sprintField : nil, pointsField: pointsField,
+                rankField: rankField)
             // Same diff as the user's own tasks; a task already announced there is not announced twice.
             let own = Set(tasks.map(\.key))
             let changes = JiraDiff.changes(from: approvalsBaseline, to: fresh, me: myName, cutAt: approvalsCutAt).filter {
@@ -190,7 +191,8 @@ final class JiraStore {
             UserDefaults.standard.set(started, forKey: Self.approvalsReadKey)
             approvals = fresh
             approvalsFailed = false
-            await announce(changes, config: config, since: previousRead)
+            await announce(
+                changes, config: config, since: previousRead, silent: !Settings.jiraApproverEnabled)
         } catch {
             approvalsFailed = true  // keep the last good list
             ErrorLog.record("Jira", "Aprovações: \(error)")
@@ -199,8 +201,8 @@ final class JiraStore {
 
     /// Independent of the main reading, as the approvals. Needs the Sprint field to split by sprint; without it all is "Backlog".
     private func refreshBacklog(_ config: JiraConfig) async {
-        if Settings.jiraBacklogEnabled, sprintField == nil { sprintField = try? await client.sprintFieldID(config) }
-        guard Settings.jiraBacklogEnabled,
+        if ProfileStore.anyOn(SettingsKey.jiraBacklogEnabled), sprintField == nil { sprintField = try? await client.sprintFieldID(config) }
+        guard ProfileStore.anyOn(SettingsKey.jiraBacklogEnabled),
             let jql = Settings.jiraBacklogJQL(guessedProject: Backlog.guessProject(from: tasks.map(\.key)), sprintField: sprintField)
         else {
             backlog = []
@@ -219,7 +221,7 @@ final class JiraStore {
     }
 
     private func refreshSprintTasks(_ config: JiraConfig) async {
-        guard Settings.showSprint else { sprintTasks = []; return }
+        guard ProfileStore.anyOn(SettingsKey.showSprint) else { sprintTasks = []; return }
         do {
             sprintTasks = try await client.fetchSprintTasks(
                 config, field: sprintField, sprintIDs: sprints.compactMap(\.id), pointsField: pointsField, rankField: rankField)
@@ -227,7 +229,7 @@ final class JiraStore {
     }
 
     private func refreshSprint(_ config: JiraConfig) async {
-        guard Settings.showSprint else { sprints = []; return }
+        guard ProfileStore.anyOn(SettingsKey.showSprint) else { sprints = []; return }
         do {
             let result = try await client.fetchActiveSprints(config, field: sprintField, boards: Settings.jiraSprintBoards)
             sprintField = result.field

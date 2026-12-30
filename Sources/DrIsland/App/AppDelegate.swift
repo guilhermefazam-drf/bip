@@ -73,8 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         sessionsStore.onAlert = { [weak self] changes in self?.prStore.announceEphemeral(changes) }
         updateStore.onAlert = { [weak self] changes in self?.prStore.announceEphemeral(changes) }
-        jiraStore.onAlert = { [weak self] changes in self?.prStore.register(changes) }
+        jiraStore.onAlert = { [weak self] changes, silent in self?.prStore.register(changes, silent: silent) }
         jiraStore.onSecondReviewKeys = { [weak self] keys in self?.prStore.applySecondReviewKeys(keys) }
+        ProfileStore.checkStored()
         hotKey.start()
         // Right after launch the network path often flaps while the Mac is still connecting: show the logo instead of
         // "Offline"/"Online" in the mini island. The red border still marks a connection that stays down.

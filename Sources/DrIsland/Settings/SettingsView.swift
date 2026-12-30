@@ -15,6 +15,14 @@ struct SettingsView: View {
         return pending ?? .general
     }()
 
+    @AppStorage(SettingsKey.profiles) private var storedProfiles = ""
+
+    /// Which profile the options of this window change; empty with only one.
+    private var activeProfile: String {
+        guard let list = ProfileList.decode(storedProfiles), list.profiles.count > 1 else { return "" }
+        return "Perfil: \(list.active.name)"
+    }
+
     var body: some View {
         NavigationSplitView {
             List(selection: $page) {
@@ -33,7 +41,7 @@ struct SettingsView: View {
                     .font(.caption2).foregroundStyle(.tertiary).padding(.vertical, 8)
             }
         } detail: {
-            detail.navigationTitle(page.title)
+            detail.navigationTitle(page.title).navigationSubtitle(activeProfile)
         }
         .frame(minWidth: 720, idealWidth: 780, minHeight: 480, idealHeight: 600)
         .onReceive(NotificationCenter.default.publisher(for: .showSettingsPage)) { note in
@@ -44,6 +52,7 @@ struct SettingsView: View {
     @ViewBuilder private var detail: some View {
         switch page {
         case .general: GeneralPage(sync: historySync)
+        case .profiles: ProfilesPage()
         case .cards: CardsPage()
         case .appearance: AppearancePage()
         case .claude: ClaudePage(store: store, costStore: costStore)

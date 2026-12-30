@@ -65,7 +65,7 @@ Em cinco minutos, do zero à ilha a funcionar:
 3. **Claude:** se usas o Claude Code, o uso aparece logo. Se o Keychain pedir acesso, escolhe **Permitir sempre**.
 4. **GitHub:** no terminal, `gh auth login`. Os teus PRs e os reviews pedidos aparecem depois da primeira leitura.
 5. **Jira (opcional):** ícone da barra de menu → **Definições… → Jira**, cola o token e liga.
-6. **Escolhe o que queres ver** em **Definições → Cards** (que cards, em que ordem e em quantas colunas) e **Definições → Aparência** (estilo e tema).
+6. **Escolhe o que queres ver** em **Definições → Cards** (que cards, em que ordem e em quantas colunas) e **Definições → Aparência** (estilo e tema). Se alternas entre tipos de trabalho, cria **Definições → Perfis** (por exemplo «Dev» e «Review») e troca no topo da ilha.
 
 O ícone na barra de menu dá acesso às Definições (⌘,), à atividade (o histórico de avisos), ao registo de erros e a sair da app.
 

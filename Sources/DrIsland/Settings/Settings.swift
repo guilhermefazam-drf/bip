@@ -133,6 +133,10 @@ enum Settings {
             SettingsKey.jiraBacklogEnabled: true,
             SettingsKey.jiraBacklogProject: "",
             SettingsKey.jiraBacklogJQL: "",
+            SettingsKey.profiles: "",
+            SettingsKey.profileHotKey: HotKeyOption.off.rawValue,
+            SettingsKey.gitOpenTab: "auto",
+            SettingsKey.jiraOpenTab: "auto",
         ])
     }
 
@@ -166,10 +170,10 @@ enum Settings {
         let d = UserDefaults.standard
         return .init(
             ghPath: d.string(forKey: SettingsKey.githubGhPath),
-            includeReviewRequests: d.bool(forKey: SettingsKey.githubIncludeReviewRequests),
+            includeReviewRequests: ProfileStore.anyOn(SettingsKey.githubIncludeReviewRequests),
             scope: d.string(forKey: SettingsKey.githubScope) ?? "",
             limit: d.integer(forKey: SettingsKey.githubLimit),
-            includeMentions: d.bool(forKey: SettingsKey.alertComments))
+            includeMentions: ProfileStore.anyOn(SettingsKey.alertComments))
     }
     static var claudeLocalFallback: Bool { UserDefaults.standard.bool(forKey: SettingsKey.claudeLocalFallback) }
     static var claudeOfficialFallback: Bool { UserDefaults.standard.bool(forKey: SettingsKey.claudeOfficialFallback) }
@@ -207,15 +211,17 @@ enum Settings {
         JiraRowTemplate(stored: template).resolved(custom: JiraRowOptions(encoded: custom))
     }
     static var jiraBacklogEnabled: Bool { UserDefaults.standard.bool(forKey: SettingsKey.jiraBacklogEnabled) }
-    /// Whether anything in the island uses the Jira readings (`JiraDemand`); while nothing does, Jira is not read.
+    /// Whether anything in the island, in any profile, uses the Jira readings (`JiraDemand`); while nothing does, Jira
+    /// is not read.
     static var jiraNeeded: Bool {
-        let d = UserDefaults.standard
-        var hidden = IslandLayoutConfig.decode(d.string(forKey: SettingsKey.islandLayout)).hidden
-        if !showSprint { hidden.insert(.sprint) }
-        if !jiraBacklogEnabled { hidden.insert(.backlog) }
-        return JiraDemand.isNeeded(
-            alerts: d.bool(forKey: SettingsKey.alertJira), style: IslandStyle(stored: d.string(forKey: SettingsKey.islandStyle)),
-            hidden: hidden)
+        ProfileStore.everyProfile.contains { values in
+            var hidden = IslandLayoutConfig.decode(values[SettingsKey.islandLayout]?.text).hidden
+            if values[SettingsKey.showSprint] != .bool(true) { hidden.insert(.sprint) }
+            if values[SettingsKey.jiraBacklogEnabled] != .bool(true) { hidden.insert(.backlog) }
+            return JiraDemand.isNeeded(
+                alerts: values[SettingsKey.alertJira] == .bool(true),
+                style: IslandStyle(stored: values[SettingsKey.islandStyle]?.text), hidden: hidden)
+        }
     }
     /// The backlog JQL: the one typed, else the default for the project set (or `guessedProject`); nil without a project.
     static func jiraBacklogJQL(guessedProject: String?, sprintField: String? = nil) -> String? {
@@ -264,16 +270,7 @@ enum Settings {
 
     /// Which kinds of change the user wants to hear about at all.
     static func allows(_ kind: PRChange.Kind) -> Bool {
-        let d = UserDefaults.standard
-        switch kind {
-        case .left: return alertOnClose
-        case .merged: return d.bool(forKey: SettingsKey.alertMerged)
-        case .ciStarted, .codeRabbitStarted: return d.bool(forKey: SettingsKey.alertCIStarted)
-        case .newComment, .mentioned: return d.bool(forKey: SettingsKey.alertComments)
-        case .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers: return d.bool(forKey: SettingsKey.alertJira)
-        case .sessionWaiting, .sessionDone, .sessionFailed: return d.bool(forKey: SettingsKey.sessionAlerts)
-        default: return true
-        }
+        AlertPreferences.allows(kind) { UserDefaults.standard.bool(forKey: $0) }
     }
     static var expandOnHover: Bool { UserDefaults.standard.bool(forKey: SettingsKey.expandOnHover) }
     /// A cost in dollars as the app shows it: in euros, at the rate in the settings.
@@ -300,12 +297,15 @@ enum Settings {
     static var updateCheckEnabled: Bool { UserDefaults.standard.bool(forKey: SettingsKey.updateCheckEnabled) }
     /// Whether the sessions of Claude Code are read: also with the island closed, but never without the card.
     static var readsSessions: Bool {
-        let d = UserDefaults.standard
         // The layout is only decoded with the card on: this runs on every change of a preference.
-        guard d.bool(forKey: SettingsKey.showSessions) else { return false }
-        return SessionsPolling.isNeeded(
-            option: true, hidden: IslandLayoutConfig.decode(d.string(forKey: SettingsKey.islandLayout)).isHidden(.sessions),
-            island: showIsland)
+        guard ProfileStore.anyOn(SettingsKey.showSessions) else { return false }
+        return ProfileStore.everyProfile.contains { values in
+            values[SettingsKey.showSessions] == .bool(true)
+                && SessionsPolling.isNeeded(
+                    option: true,
+                    hidden: IslandLayoutConfig.decode(values[SettingsKey.islandLayout]?.text).isHidden(.sessions),
+                    island: showIsland)
+        }
     }
     static var containerRuntime: ContainerRuntimeChoice {
         ContainerRuntimeChoice(stored: UserDefaults.standard.string(forKey: SettingsKey.containerRuntime))

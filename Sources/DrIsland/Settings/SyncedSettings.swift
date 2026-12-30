@@ -33,6 +33,8 @@ enum SyncedSettings {
         return out
     }
 
+    static func converted(_ values: [String: Any]) -> [String: SettingValue] { values.compactMapValues(settingValue) }
+
     static func backup(_ defaults: UserDefaults = .standard) -> SettingsBackup {
         let changed = defaults.double(forKey: SettingsKey.settingsChangedAt)
         return SettingsBackup(

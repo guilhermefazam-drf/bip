@@ -5,6 +5,7 @@ struct JiraPage: View {
     let store: JiraStore
     @AppStorage(SettingsKey.jiraEnabled) private var enabled = false
     @AppStorage(SettingsKey.jiraApproverEnabled) private var approverEnabled = true
+    @AppStorage(SettingsKey.jiraOpenTab) private var openTab = "auto"
     @AppStorage(SettingsKey.jiraMaxTasks) private var maxTasks = ListLimit.standard
     @AppStorage(SettingsKey.jiraRowTemplate) private var rowTemplate = JiraRowTemplate.complete.rawValue
     @AppStorage(SettingsKey.jiraRowCustom) private var rowCustom = JiraRowTemplate.complete.options?.encoded ?? ""
@@ -47,6 +48,13 @@ struct JiraPage: View {
 
     private var rowsSection: some View {
         Section {
+            if approverEnabled {
+                Picker("Abrir em", selection: $openTab) {
+                    Text("Automático").tag("auto")
+                    Text("Tasks").tag("first")
+                    Text("Aprovações").tag("second")
+                }
+            }
             Picker(selection: Binding(get: { JiraTaskSort(stored: sortRaw) }, set: { sortRaw = $0.rawValue })) {
                 ForEach(JiraTaskSort.allCases, id: \.self) { Text($0.title).tag($0) }
             } label: {
