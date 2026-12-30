@@ -76,8 +76,8 @@ public enum SprintDigest {
             bugsResolved: bugs.map { $0.filter { $0.resolved.map(inside) ?? false }.count }, isProvisional: !isClosed)
     }
 
-    /// Done since the previous working day began; every open task appears once: blocked (flagged), else stuck (same
-    /// status for `FlowMetrics.stuckDays` or more), else in progress when its status is. Holidays are not known.
+    /// Done since the previous working day began; a blocked (flagged) task appears as such; else a started one is
+    /// stuck (same status for `FlowMetrics.stuckDays` or more) or in progress; one not started is left out. Holidays are not known.
     public static func daily(_ snapshot: SprintSnapshot, now: Date, calendar: Calendar) -> Daily {
         let today = calendar.startOfDay(for: now)
         var since = today
@@ -100,9 +100,11 @@ public enum SprintDigest {
             let days = max(0, now.timeIntervalSince(FlowMetrics.enteredCurrentStatus(issue, now: now))) / 86_400
             if issue.isFlagged {
                 blocked.append(item(issue, snapshot: snapshot, at: now, days: days))
+            } else if category == "new" {
+                continue  // not started: neither in progress nor stuck
             } else if days >= FlowMetrics.stuckDays {
                 stuck.append(item(issue, snapshot: snapshot, at: now, days: days))
-            } else if category != "new" {
+            } else {
                 inProgress.append(item(issue, snapshot: snapshot, at: now))
             }
         }

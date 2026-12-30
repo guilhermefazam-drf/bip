@@ -105,7 +105,7 @@
 
 - a previsão deixa de fechar (só depois de dois dias úteis completos, e contada até ao fim de ontem, para não dar atraso logo de manhã);
 - entra uma task depois do início;
-- há tasks abertas bloqueadas, ou paradas há 3 dias ou mais no mesmo estado.
+- há tasks abertas bloqueadas, ou já começadas e paradas há 3 dias ou mais no mesmo estado (as que estão por fazer não contam).
 
 No máximo um aviso de cada tipo por sprint e por verificação, com o número e até três chaves. O que já foi dito não se repete, mesmo depois de reiniciar (chaves guardadas em `UserDefaults` e esquecidas quando a sprint deixa de estar ativa). Passa pelos mesmos canais dos outros avisos, respeita as horas de silêncio e o perfil, e desliga-se em «Avisos» (`alertSprintRisk`, ligado por omissão); sem nenhum perfil a querê-lo, não há leituras. Clicar na entrada do histórico abre a «Gestão».
 

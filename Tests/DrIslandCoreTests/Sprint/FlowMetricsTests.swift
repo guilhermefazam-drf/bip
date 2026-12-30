@@ -84,9 +84,17 @@ import Testing
     }
 
     @Test func aTaskWithNoHistoryCountsFromItsCreation() {
-        let old = issue("A-1", status: "1", created: "2026-10-12T12:00:00.000Z")  // 8 days in "Por fazer"
+        let old = issue("A-1", status: "2", created: "2026-10-12T12:00:00.000Z")  // 8 days in "Em curso"
         let result = FlowMetrics.compute(snapshot([old]), unit: .tasks, now: now)
         #expect(result.stuck.map(\.key) == ["A-1"])
+    }
+
+    @Test func aTaskNotStartedIsNotStuckButCanBeBlocked() {
+        let waiting = issue("A-1", status: "1", events: [])
+        let blocked = issue("A-2", status: "1", flagged: true, events: [])
+        let result = FlowMetrics.compute(snapshot([waiting, blocked]), unit: .tasks, now: now)
+        #expect(result.stuck.map(\.key) == ["A-2"])
+        #expect(result.stuckUnflagged == 0)
     }
 
     @Test func stuckListIsCapped() {

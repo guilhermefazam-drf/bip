@@ -57,6 +57,8 @@ import Testing
         let result = daily([blocked, stuck, moving, waiting])
         #expect(result.blocked.map(\.key) == ["A-1"])
         #expect(result.stuck.map(\.key) == ["A-2"])
+        // Not started, however long ago, is neither stuck nor in progress.
+        #expect(daily([issue("A-5", status: "1")]).stuck.isEmpty)
         #expect(result.inProgress.map(\.key) == ["A-3"])
         #expect(result.done.isEmpty)
         #expect(Int(result.stuck[0].days ?? 0) == 6)

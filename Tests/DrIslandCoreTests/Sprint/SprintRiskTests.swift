@@ -62,6 +62,7 @@ import Testing
             issue("A-1", status: "3"), issue("A-2", status: "3", joined: "2026-10-14T10:00:00.000Z"),
             issue("A-3", status: "3", flagged: true),
             issue("A-4", flagged: true), issue("A-5", since: "2026-10-09T09:00:00.000Z"),
+            issue("A-6", status: "1", since: "2026-10-09T09:00:00.000Z"),
         ]
         let result = check(issues, announced: ["5:forecast"])
         #expect(
