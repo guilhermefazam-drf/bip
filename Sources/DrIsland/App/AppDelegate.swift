@@ -33,6 +33,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        managementStore.reviews.knownRepositories = { [prStore] in
+            let known = prStore.snapshot
+            return (known.authored + known.reviewRequested + known.mentions).map(\.repository)
+        }
         ErrorLog.install()
         Settings.registerDefaults()
         if DemoData.isOn { DemoData.applySettings() }

@@ -91,6 +91,22 @@ enum ManagementDemo {
         return ManagementSideData.SprintBugs(sprintID: 7648, records: records, readAt: now)
     }
 
+    /// Three PRs waiting, for the «Reviews» tab.
+    static func reviewQueue(now: Date = Date()) -> ReviewQueue {
+        let waiting = [
+            (412, "TEP-6 - Pagamento em prestações", "TEP-6", 52.0), (415, "TEP-9 - Limpar código antigo", "TEP-9", 20.0),
+            (418, "TEP-7 - Sincronizar a agenda", "TEP-7", 3.0),
+        ].map { number, title, key, hours in
+            let since = now - hours * 3600
+            let pr = SprintPR(
+                number: number, title: title, url: URL(string: "https://github.com/acme/clinica/pull/\(number)")!,
+                repository: "acme/clinica", isDraft: false, createdAt: since, requests: [since], firstHumanReview: nil,
+                tally: ApprovalTally(humans: 0, codeRabbit: true, decision: .reviewRequired), changesRequested: false)
+            return ReviewQueue.Entry(pr: pr, taskKey: key, since: since)
+        }
+        return ReviewQueue(waiting: waiting, medianFirstReview: 5 * 3600, truncated: false)
+    }
+
     /// Eight weeks of bugs for the bugs chart.
     static func bugs(now: Date = Date()) -> BugResult {
         let week = 7 * 86_400.0

@@ -31,6 +31,7 @@ struct ManagementPage: View {
                 ManagementCharts(store: store, columns: columns)
             }
         case .daily: DailyTab(store: store, height: gridHeight)
+        case .reviews: ReviewsTab(store: store, height: gridHeight)
         case .closing: ClosingTab(store: store, height: gridHeight)
         }
     }
