@@ -6,7 +6,7 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ### Adicionado
 - Sete cards de gestão: objetivo da sprint, âmbito que entrou, onde se espera, tempo de ciclo, repetentes, higiene e bugs antigos.
-- Na «Gestão», os botões «Copiar daily» e «Copiar fecho» (balanço para a retro).
+- Na «Gestão», os botões «Copiar resumo para a daily» e «Copiar balanço da sprint (retro)».
 - Aviso «Sprint em risco», uma vez por dia útil: a previsão não fecha, entra âmbito ou há tasks bloqueadas ou paradas. Desliga-se em «Avisos».
 
 ### Alterado

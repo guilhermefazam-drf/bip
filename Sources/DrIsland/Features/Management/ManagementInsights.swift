@@ -1,13 +1,12 @@
 import DrIslandCore
 import SwiftUI
 
-/// The seven questions a lead asks about the sprint, one small card each: the answer in large type and up to three lines
-/// behind it. The rest is in the tip.
+/// The seven questions a lead asks about the sprint, one short card each: the answer in large type, what is behind it in
+/// the tip.
 struct ManagementInsights: View {
     let store: ManagementStore
     let columns: Int
     @Environment(\.islandMetrics) private var metrics
-    @Environment(\.islandPalette) private var palette
 
     private struct Line: Identifiable {
         let id: String
@@ -66,30 +65,9 @@ struct ManagementInsights: View {
         ManagementCardFrame(
             title: title, icon: icon, headline: headline, height: IslandLayout.managementInsightContent(metrics)
         ) {
-            if headline == nil {
-                ListNote(text: ManagementStateMessage.text(for: store))
-            } else {
-                VStack(alignment: .leading, spacing: 3) {
-                    // With more than three, the last line says how many are left.
-                    ForEach(lines.prefix(lines.count > 3 ? 2 : 3)) { row($0) }
-                    if lines.count > 3 {
-                        Text("+\(lines.count - 2) mais").foregroundStyle(Color(palette.textTertiary))
-                            .help(lines.dropFirst(2).map { "\($0.text) \($0.value)" }.joined(separator: "\n"))
-                    }
-                }
-                .font(.system(size: CGFloat(metrics.metaSize)))
-                .frame(height: IslandLayout.managementInsightList(metrics), alignment: .top)
-            }
+            if headline == nil { ListNote(text: ManagementStateMessage.text(for: store)) }
         }
-    }
-
-    private func row(_ line: Line) -> some View {
-        HStack(spacing: 6) {
-            Text(line.text).foregroundStyle(Color(palette.text)).lineLimit(1).help(line.text)
-            Spacer(minLength: 4)
-            Text(line.value).foregroundStyle(Color(palette.textSecondary)).monospacedDigit().lineLimit(1).fixedSize()
-        }
-        .accessibilityElement(children: .combine)
+        .help(lines.map { $0.value.isEmpty ? $0.text : "\($0.text) · \($0.value)" }.joined(separator: "\n"))
     }
 
     private func line(_ item: SprintDigest.Item) -> Line { Line(id: item.key, text: "\(item.key) \(item.summary)") }

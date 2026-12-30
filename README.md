@@ -215,7 +215,7 @@ Quando algo muda (review pedido, CI, aprovação, comentário, conflito, novidad
 
 Com o Jira ligado, passa para a segunda página da ilha (deslizar com dois dedos ou o ícone de gráfico no canto) para ver a **Gestão** da sprint de cada quadro. Cada card diz a sua conclusão («Sobram ~7 pts», «1 bloqueada · 2 paradas», «+6 em 8 semanas», «Cabem ~24 pts») por cima do gráfico: burndown com previsão, fluxo por estado, bugs das últimas 8 semanas e velocity das últimas sprints. Por baixo, sete cards respondem ao que um lead pergunta: objetivo da sprint, âmbito que entrou, onde o trabalho espera, tempo de ciclo, tasks repetentes, higiene e bugs antigos. Muda entre **Pontos** e **Tasks** no canto superior direito.
 
-Por baixo há dois botões, **«Copiar daily»** e **«Copiar fecho»**, que levam o texto para o Slack. Uma vez por dia útil, a BIP avisa se uma sprint ativa estiver em risco.
+Por baixo há dois botões, **«Copiar resumo para a daily»** e **«Copiar balanço da sprint (retro)»**, que levam o texto para o Slack. Uma vez por dia útil, a BIP avisa se uma sprint ativa estiver em risco.
 
 ![Da página principal para a página Gestão, com burndown, fluxo, bugs e velocity](docs/images/demo-management.gif)
 

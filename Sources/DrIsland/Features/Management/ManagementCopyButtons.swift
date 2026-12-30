@@ -11,24 +11,22 @@ struct ManagementCopyButtons: View {
         let snapshot = store.shownSnapshot
         let unit = store.effectiveUnit
         let name = snapshot?.sprint.name ?? ""
-        let daily = snapshot.flatMap { snapshot in
-            snapshot.sprint.state == "closed"
-                ? nil : SprintReportText.daily(SprintDigest.daily(snapshot, now: Date(), calendar: .current), sprint: name)
+        // The daily is the active sprint's, whichever one is being looked at.
+        let daily = store.activeSnapshot.map {
+            SprintReportText.daily(SprintDigest.daily($0, now: Date(), calendar: .current), sprint: $0.sprint.name)
         }
-        // Only once the bugs are read: the text must not leave them out.
-        let bugs = store.side.sprintBugs.flatMap { $0.sprintID == snapshot?.sprint.id ? $0.records : nil }
+        // Once the bugs were tried: the text says so when they could not be read, never leaves them out in silence.
+        let bugs = store.side.sprintBugs.flatMap { $0.sprintID == snapshot?.sprint.id ? $0 : nil }
         let closing = snapshot.flatMap { snapshot in
             bugs.map { bugs in
                 SprintReportText.closing(
-                    SprintDigest.closing(snapshot, unit: unit, bugs: bugs, now: Date(), calendar: .current), unit: unit,
-                    sprint: name)
+                    SprintDigest.closing(snapshot, unit: unit, bugs: bugs.records, now: Date(), calendar: .current),
+                    unit: unit, sprint: name)
             }
         }
         HStack(spacing: 8) {
-            CopyButton(
-                title: "Copiar daily", text: daily,
-                hint: snapshot?.sprint.state == "closed" ? "Sprint fechada: a daily é da sprint ativa" : "A ler a sprint…")
-            CopyButton(title: "Copiar fecho", text: closing, hint: "A ler a sprint e os bugs…")
+            CopyButton(title: "Copiar resumo para a daily", text: daily, hint: "Sem sprint ativa lida")
+            CopyButton(title: "Copiar balanço da sprint (retro)", text: closing, hint: "A ler a sprint e os bugs…")
             Spacer(minLength: 0)
         }
         .frame(height: IslandLayout.managementActions(metrics))

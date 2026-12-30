@@ -134,6 +134,12 @@ final class ManagementStore {
         snapshot.flatMap { $0.sprint.boardID == selectedBoard && $0.sprint.id == selectedSprint ? $0 : nil }
     }
 
+    /// The board's running sprint, also while a closed one is being looked at.
+    var activeSnapshot: SprintSnapshot? {
+        if let shown = shownSnapshot, shown.sprint.state != "closed" { return shown }
+        return sprints.first { $0.state == "active" && $0.boardID == selectedBoard }.flatMap { recent[$0.id] }
+    }
+
     func select(board: Int) {
         guard let config else { return }
         generation += 1

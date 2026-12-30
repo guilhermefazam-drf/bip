@@ -1344,10 +1344,14 @@ struct IslandView: View {
     /// Cards side by side from two columns on; capped like the overview's columns, and they scroll beyond it.
     private var managementColumns: Int { min(max(layout.columnCount, 1), 3) }
     private var managementGridHeight: CGFloat {
-        min(IslandLayout.managementGrid(columns: managementColumns, metrics: islandMetrics), maxColumnHeight)
+        min(
+            IslandLayout.managementGrid(columns: managementColumns, metrics: islandMetrics),
+            // «Gestão» is opened to be read: it may take more of the screen than the overview before it scrolls.
+            max(maxColumnHeight, screenHeight * 0.9 - metrics.height - 16)
+                - ManagementPage.chromeHeight(columns: managementColumns, metrics: islandMetrics))
     }
     private var managementHeight: CGFloat {
-        metrics.height + 6 + ManagementPage.topHeight(columns: managementColumns, metrics: islandMetrics) + managementGridHeight + 10
+        metrics.height + 6 + ManagementPage.chromeHeight(columns: managementColumns, metrics: islandMetrics) + managementGridHeight + 10
     }
 
     private var contentHeight: CGFloat {
