@@ -4,6 +4,11 @@
 
 ## Por lançar
 
+## v1.9.0 (30/dez/2026)
+
+- Perfis da ilha, com cards, aparência, conteúdo e avisos próprios.
+- Assistente de arranque dentro da ilha.
+- Modo «Editar» com painel compacto: colunas, tema e tamanho, «Repor», «Cancelar» e «Guardar».
 - [Ilha arrastável](./draggable-island.md): pega no topo da ilha aberta para a arrastar sem ⌘.
 - [Ilha arrastável](./draggable-island.md): fora do notch a barrinha fechada deixa de ter números e passa a metade do comprimento (160 pt; 110 pt nas laterais).
 - Rodapé maior (28 pt), a crescer com o tamanho do texto.

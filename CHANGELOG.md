@@ -4,6 +4,21 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.9.0] — 2026-12-30
+
+### Adicionado
+- Perfis da ilha, cada um com os seus cards, aparência, conteúdo e avisos.
+- Assistente de arranque dentro da ilha: ligações, armazenamento, cards e perfis.
+- No modo «Editar», um painel compacto com colunas, tema e tamanho, «Repor», «Cancelar» e «Guardar».
+- Uma pega na ilha aberta para a arrastar sem ⌘.
+
+### Alterado
+- A ilha arrastada para uma borda sai dela com cantos de encaixe.
+- Fora do notch, a barrinha fechada deixa de ter números e passa a metade do comprimento.
+- Rodapé maior, que cresce com o tamanho do texto; o player ganha a onda e o brilho, e a aurora do notch fica mais discreta.
+- O uso do Claude passa a um gráfico em linha, «Uso do Claude · 14 dias».
+- O sino balança quando há avisos novos.
+
 ## [1.8.3] — 2026-12-29
 
 ### Alterado
