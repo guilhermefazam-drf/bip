@@ -4,6 +4,13 @@
 
 ## Por lançar
 
+## v1.10.0 (30/dez/2026)
+
+- [Gestão](./sprint-management.md): gráficos no estilo «Brilho», cada card com a sua conclusão, e uma grelha sem scroll.
+- [Gestão](./sprint-management.md): sete cards novos (objetivo da sprint, âmbito que entrou, onde se espera, tempo de ciclo, repetentes, higiene e bugs antigos).
+- [Gestão](./sprint-management.md): botões fixos «Copiar resumo para a daily» e «Copiar balanço da sprint (retro)».
+- [Avisos](./alerts.md#sprint-em-risco): «Sprint em risco», uma vez por dia útil.
+
 ## v1.9.0 (30/dez/2026)
 
 - Perfis da ilha, com cards, aparência, conteúdo e avisos próprios.

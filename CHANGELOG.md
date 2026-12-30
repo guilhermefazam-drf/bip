@@ -4,6 +4,8 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 
 ## [Por publicar]
 
+## [1.10.0] — 2026-12-30
+
 ### Adicionado
 - Sete cards de gestão: objetivo da sprint, âmbito que entrou, onde se espera, tempo de ciclo, repetentes, higiene e bugs antigos.
 - Na «Gestão», os botões «Copiar resumo para a daily» e «Copiar balanço da sprint (retro)».

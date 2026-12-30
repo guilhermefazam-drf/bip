@@ -1,4 +1,4 @@
-# BIP — documentação por funcionalidade (v1.9.0)
+# BIP — documentação por funcionalidade (v1.10.0)
 
 Este índice organiza as regras de negócio, os comportamentos e as limitações da BIP por tema. O conteúdo detalhado foi separado por funcionalidade para facilitar consulta e manutenção; as páginas preservam o inventário factual anterior.
 
