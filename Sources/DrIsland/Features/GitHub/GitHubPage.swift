@@ -9,6 +9,7 @@ struct GitHubPage: View {
     @AppStorage(SettingsKey.githubScope) private var scope = ""
     @AppStorage(SettingsKey.githubRefreshSeconds) private var refresh = 120.0
     @AppStorage(SettingsKey.githubLimit) private var limit = ListLimit.standard
+    @AppStorage(SettingsKey.gitOpenTab) private var openTab = "auto"
     @State private var testing = false
     @State private var testResult: String?
 
@@ -25,6 +26,13 @@ struct GitHubPage: View {
                 Section("O que mostrar") {
                     CardOffRow(.pullRequests)
                     ToggleRow("PRs a rever", detail: "Os que esperam o teu review, ao lado dos teus.", isOn: $includeReviews)
+                    if includeReviews {
+                        Picker("Abrir em", selection: $openTab) {
+                            Text("Automático").tag("auto")
+                            Text("Meus").tag("first")
+                            Text("A rever").tag("second")
+                        }
+                    }
                     TextField(text: $scope, prompt: Text("todos")) {
                         Text("Só estes repositórios")
                         Text("org ou org/repo, separados por vírgulas.")

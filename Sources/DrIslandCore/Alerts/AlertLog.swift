@@ -23,17 +23,22 @@ public struct AlertEntry: Codable, Equatable, Identifiable, Sendable {
     /// When it really happened, if the source said so; `date` is when the app noticed it. `nil` when unknown or stored
     /// by an older version.
     public let occurredAt: Date?
+    /// Written down without being announced, because only another profile wants it: listed, but not counted as unread.
+    public let quiet: Bool?
 
     public init(
-        id: UUID = UUID(), date: Date, kind: PRChange.Kind, prID: String, ref: String, message: String, occurredAt: Date? = nil
+        id: UUID = UUID(), date: Date, kind: PRChange.Kind, prID: String, ref: String, message: String, occurredAt: Date? = nil,
+        quiet: Bool? = nil
     ) {
         self.id = id; self.date = date; self.kind = kind; self.prID = prID; self.ref = ref; self.message = message
         self.occurredAt = occurredAt
+        self.quiet = quiet
     }
 
-    public init(_ change: PRChange, date: Date) {
+    public init(_ change: PRChange, date: Date, quiet: Bool = false) {
         self.init(
-            date: date, kind: change.kind, prID: change.prID, ref: change.ref, message: change.message, occurredAt: change.occurredAt)
+            date: date, kind: change.kind, prID: change.prID, ref: change.ref, message: change.message, occurredAt: change.occurredAt,
+            quiet: quiet ? true : nil)
     }
 
     /// When it happened, as far as the app knows.
@@ -73,11 +78,13 @@ public enum AlertLog {
     public static let keepDays = 30
 
     /// Adds the alerts of one moment, newest first, and drops what is too old or beyond the cap.
-    public static func appending(_ changes: [PRChange], to log: [AlertEntry], now: Date = Date()) -> [AlertEntry] {
+    public static func appending(
+        _ changes: [PRChange], to log: [AlertEntry], quiet: Set<PRChange.ID> = [], now: Date = Date()
+    ) -> [AlertEntry] {
         var added: [AlertEntry] = []
         for change in changes {
             let latest = (added + log).first { $0.prID == change.prID }
-            let entry = AlertEntry(change, date: now)
+            let entry = AlertEntry(change, date: now, quiet: quiet.contains(change.id))
             // The same alert again with nothing else in between (a flickering state, a re-read list) adds no information.
             // The text is compared too: another status or another person approving is something new.
             if let latest, latest.kind == entry.kind, latest.displayMessage == entry.message,

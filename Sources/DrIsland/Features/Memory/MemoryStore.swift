@@ -37,7 +37,7 @@ final class MemoryStore {
         resumeAll()
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, !self.paused.isEmpty, Settings.memoryMustResume else { return }
+                guard let self, !ProfileStore.isApplying, !self.paused.isEmpty, Settings.memoryMustResume else { return }
                 self.resumeAll()
             }
         }

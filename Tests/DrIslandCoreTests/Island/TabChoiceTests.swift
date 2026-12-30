@@ -25,6 +25,11 @@ import Testing
         #expect(TabChoice.onOpen(current: .second, firstUnseen: 0, secondUnseen: 0, firstItems: 2, secondItems: 0) == .first)
     }
 
+    @Test func opensOnThePreferredTabWhenItHasItems() {
+        #expect(TabChoice.onOpen(current: .first, firstUnseen: 3, secondUnseen: 0, preferred: .second) == .second)
+        #expect(TabChoice.onOpen(current: .first, firstUnseen: 0, secondUnseen: 0, secondItems: 0, preferred: .second) == .first)
+    }
+
     @Test func neverMovesToAnEmptyTab() {
         #expect(TabChoice.onOpen(current: .first, firstUnseen: 0, secondUnseen: 2, firstItems: 2, secondItems: 0) == .first)
     }

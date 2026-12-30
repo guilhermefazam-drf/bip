@@ -6,14 +6,17 @@ extension Notification.Name {
     static let islandHotKey = Notification.Name("islandHotKey")
     /// The shortcut that switches the island between Normal and Compacto.
     static let islandDensityHotKey = Notification.Name("islandDensityHotKey")
+    /// The shortcut that turns on the next profile.
+    static let islandProfileHotKey = Notification.Name("islandProfileHotKey")
 }
 
-/// Registers the two global shortcuts: id 1 opens and closes the island, id 2 toggles its size.
+/// Registers the global shortcuts: id 1 opens and closes the island, id 2 toggles its size, id 3 changes profile.
 @MainActor
 final class HotKeyManager {
     nonisolated private static let signature = OSType(0x54494C44)
     nonisolated private static let toggleID: UInt32 = 1
     nonisolated private static let densityID: UInt32 = 2
+    nonisolated private static let profileID: UInt32 = 3
 
     private var refs: [UInt32: EventHotKeyRef] = [:]
     private var current: [UInt32: HotKeyOption] = [:]
@@ -27,13 +30,18 @@ final class HotKeyManager {
                 let status = GetEventParameter(
                     event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                     nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
-                let name: Notification.Name = status == noErr && id.id == HotKeyManager.densityID ? .islandDensityHotKey : .islandHotKey
+                var name = Notification.Name.islandHotKey
+                if status == noErr && id.id == HotKeyManager.densityID { name = .islandDensityHotKey }
+                if status == noErr && id.id == HotKeyManager.profileID { name = .islandProfileHotKey }
                 DispatchQueue.main.async { NotificationCenter.default.post(name: name, object: nil) }
                 return noErr
             }, 1, [EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))], nil, &handler)
         apply()
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.apply() }
+        }
+        NotificationCenter.default.addObserver(forName: .islandProfileHotKey, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { ProfileStore.activateNext() }
         }
         NotificationCenter.default.addObserver(forName: .islandDensityHotKey, object: nil, queue: .main) { _ in
             let defaults = UserDefaults.standard
@@ -51,6 +59,9 @@ final class HotKeyManager {
         if density == toggle { density = .off }
         register(toggle, id: Self.toggleID)
         register(density, id: Self.densityID)
+        var profile = HotKeyOption(rawValue: defaults.string(forKey: SettingsKey.profileHotKey) ?? "") ?? .off
+        if profile == toggle || profile == density { profile = .off }
+        register(profile, id: Self.profileID)
     }
 
     private func register(_ option: HotKeyOption, id: UInt32) {

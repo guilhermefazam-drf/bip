@@ -110,6 +110,11 @@ struct IslandView: View {
     @AppStorage(SettingsKey.borderAnimation) private var borderAnimation = true
     @AppStorage(SettingsKey.musicAurora) private var musicAurora = true
     @AppStorage(SettingsKey.githubIncludeReviewRequests) private var includeReviews = true
+    @AppStorage(SettingsKey.gitOpenTab) private var gitOpenTab = "auto"
+    @AppStorage(SettingsKey.jiraOpenTab) private var jiraOpenTab = "auto"
+    @AppStorage(SettingsKey.profiles) private var storedProfiles = ""
+    /// The list of profiles is open under its button.
+    @State private var profilesOpen = false
     @AppStorage(SettingsKey.showBorder) private var showBorder = true
     @AppStorage(SettingsKey.borderThickness) private var thickness = 3.0
     @AppStorage(SettingsKey.amberThreshold) private var amber = 60.0
@@ -288,12 +293,24 @@ struct IslandView: View {
         .onChange(of: state.editingLayout, initial: true) { _, editing in
             editSnapshot = editing ? currentSnapshot() : nil
             confirmingDiscard = false
-            if editing { alertsOpen = false }
+            if editing {
+                alertsOpen = false
+                profilesOpen = false
+            }
         }
         .onChange(of: showManagement) { _, shown in if !shown { state.go(to: .overview) } }
         .onChange(of: prStore.alertTick) { _, _ in playAlertPulse() }
         .onChange(of: alertsOpen) { _, open in if !open { markAlertsRead() } }
-        .onChange(of: state.outsideClicks) { _, _ in alertsOpen = false }
+        .onChange(of: state.outsideClicks) { _, _ in
+            alertsOpen = false
+            profilesOpen = false
+        }
+        .onChange(of: ProfileList.decode(storedProfiles)?.activeID) { _, _ in
+            // «Cancelar» and «Repor» go back to how this profile was, not the one before it.
+            if state.editingLayout { editSnapshot = currentSnapshot() }
+            confirmingDiscard = false
+            chooseTabsOnOpen()
+        }
         .onChange(of: store.updateTick) { _, _ in if updateAnimation { playUpdateAnimation() } }
         .onChange(of: store.newSessionTick) { _, _ in
             newSessionOnMini = alertBanner && newSessionNotice
@@ -307,6 +324,7 @@ struct IslandView: View {
             if !expanded {
                 tips.tip = nil
                 alertsOpen = false
+                profilesOpen = false
             }
             let motion = motion(opening: expanded)
             withAnimation(motion.width) { widthProgress = expanded ? 1 : 0 }
@@ -627,13 +645,13 @@ struct IslandView: View {
         if !gitTabs.isEmpty {
             state.gitTab = TabChoice.onOpen(
                 current: state.gitTab, firstUnseen: prChanges(.authored).count, secondUnseen: prChanges(.review).count,
-                firstItems: prCount(.authored), secondItems: prCount(.review))
+                firstItems: prCount(.authored), secondItems: prCount(.review), preferred: TwoListTab(rawValue: gitOpenTab))
         }
         if !jiraTabs.isEmpty {
             state.jiraTab = TabChoice.onOpen(
                 current: state.jiraTab, firstUnseen: jiraChanges(jiraCardTasks).count,
                 secondUnseen: jiraChanges(outOfSprintApprovals).count,
-                firstItems: jiraCardTasks.count, secondItems: approvalCount)
+                firstItems: jiraCardTasks.count, secondItems: approvalCount, preferred: TwoListTab(rawValue: jiraOpenTab))
         }
     }
 
@@ -1272,7 +1290,7 @@ struct IslandView: View {
     @AppStorage(SettingsKey.alertsReadAt) private var alertsReadAt = 0.0
     /// Today's alerts that arrived since then; older days do not pile up on the bell.
     private var unreadSince: Date { max(Date(timeIntervalSince1970: alertsReadAt), Calendar.current.startOfDay(for: Date())) }
-    private var unreadCount: Int { alertHistory.prefix { $0.date > unreadSince }.count }
+    private var unreadCount: Int { alertHistory.prefix { $0.date > unreadSince }.filter { $0.quiet != true }.count }
 
     private func markAlertsRead() {
         guard !state.isPreview else { return }
@@ -1722,6 +1740,7 @@ struct IslandView: View {
             HStack(alignment: .top, spacing: 3) {
                 greeting.frame(height: metrics.height).opacity(showContent ? 1 : 0)
                 Spacer(minLength: 6)
+                profileButton
                 liveBadge
                 alertsBell
                 refreshButton
@@ -1761,6 +1780,7 @@ struct IslandView: View {
         }
         .overlay { alertsScrim }
         .overlay(alignment: .topTrailing) { alertsList(top: metrics.height + 8) }
+        .overlay(alignment: .topLeading) { profileMenu(top: metrics.height + 8) }
         .animation(.easeOut(duration: 0.15), value: alertsOpen)
         .clipShape(shape)
         .overlay { shape.strokeBorder(Color.white.opacity(islandPalette.isLight ? 0 : 0.09), lineWidth: 1) }
@@ -2161,7 +2181,15 @@ struct IslandView: View {
                     bleed: CGSize(width: IslandLayout.overshootX, height: IslandLayout.overshootY)
                 )
             }
-            .overlay(alignment: .topLeading) { watermark.islandUpright().opacity(showContent ? 1 : 0) }  // fixed: it stays on both pages
+            .overlay(alignment: .topLeading) {
+                HStack(spacing: 8) {
+                    if !state.editingLayout { profileButton }
+                    watermark
+                }
+                .islandUpright()
+                .opacity(showContent ? 1 : 0)  // fixed: it stays on both pages
+                .allowsHitTesting(showContent)
+            }
             .overlay(alignment: .topTrailing) {
                 // Three groups, left to right: the connection's state, the alerts, and the island's actions.
                 HStack(alignment: .top, spacing: narrowHeader ? 3 : 6) {
@@ -2200,6 +2228,7 @@ struct IslandView: View {
             .overlay { alertsScrim }
             // Above the columns, so the cards never show through the list.
             .overlay(alignment: .topTrailing) { alertsList(top: metrics.height + 2) }
+            .overlay(alignment: .topLeading) { profileMenu(top: metrics.height + 2) }
             .animation(.easeOut(duration: 0.15), value: alertsOpen)
             .clipShape(shape)
             // After the clip: the shoulders sit just outside the island's frame, joining its top to the screen edge.
@@ -2228,8 +2257,11 @@ struct IslandView: View {
     }
 
     @ViewBuilder private var alertsScrim: some View {
-        if alertsOpen, showContent {
-            Color.clear.contentShape(Rectangle()).onTapGesture { alertsOpen = false }
+        if alertsOpen || profilesOpen, showContent {
+            Color.clear.contentShape(Rectangle()).onTapGesture {
+                alertsOpen = false
+                profilesOpen = false
+            }
         }
     }
 
@@ -2707,8 +2739,37 @@ struct IslandView: View {
             if layout.columnCount >= 2 && islandMetrics.rowHasMeta { greeting }
         }
         .frame(height: metrics.height)
-        .padding(.leading, sidePadding)
+        .padding(.leading, shownProfiles == nil || state.editingLayout ? sidePadding : 0)
         .allowsHitTesting(false)
+    }
+
+    /// The profiles, once there is more than one.
+    private var shownProfiles: ProfileList? {
+        ProfileList.decode(storedProfiles).flatMap { $0.profiles.count > 1 ? $0 : nil }
+    }
+
+    @ViewBuilder private var profileButton: some View {
+        if let list = shownProfiles {
+            ProfileButton(name: list.active.name, compact: narrowHeader || isSide, isOpen: profilesOpen, ink: headerInk) {
+                alertsOpen = false
+                profilesOpen.toggle()
+            }
+            .frame(height: metrics.height)
+            .padding(.leading, isSide ? 0 : sidePadding)
+        }
+    }
+
+    @ViewBuilder private func profileMenu(top: CGFloat) -> some View {
+        if profilesOpen, showContent, let list = shownProfiles {
+            ProfileMenu(profiles: list.profiles, activeID: list.activeID) { id in
+                profilesOpen = false
+                ProfileStore.activate(id)
+            }
+            .islandUpright()
+            .padding(.top, top)
+            .padding(.leading, sidePadding)
+            .transition(.opacity)
+        }
     }
 
     private var greeting: some View {

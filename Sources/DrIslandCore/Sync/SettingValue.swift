@@ -35,6 +35,11 @@ public enum SettingValue: Equatable, Sendable, Codable {
         }
     }
 
+    /// The value of a text preference.
+    public var text: String? {
+        if case .string(let value) = self { value } else { nil }
+    }
+
     /// The same kind of value (a remote value only replaces a local one of its kind).
     public func isSameKind(as other: SettingValue) -> Bool {
         switch (self, other) {
