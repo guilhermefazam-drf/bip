@@ -10,6 +10,8 @@ final class IslandState {
     var noticing = false
     /// Counts clicks that landed outside the app's windows; whatever is popped up inside the island closes on one.
     var outsideClicks = 0
+    /// Closes this island from one of its own controls (the «Editar» panel's link to Settings); set by `IslandInstance`.
+    @ObservationIgnored var dismiss: (() -> Void)?
     /// Height of the visible expanded island (the panel itself is always max height); drives the hover hit area.
     var visibleHeight: CGFloat = 0
     var visibleWidth: CGFloat = 400
@@ -70,8 +72,12 @@ final class IslandState {
     /// «Editar» mode: the blocks are compact tiles that can be dragged. Kept for the session only; while it is set,
     /// `IslandInstance` keeps the island open and ignores page swipes.
     var editingLayout = false {
-        // However it ends («Concluído», the island closing, the hotkey), the new layout is backed up at once.
-        didSet { if oldValue && !editingLayout { NotificationCenter.default.post(name: .settingsEditFinished, object: nil) } }
+        // The preferences' backup waits while editing; however it ends («Concluído», the island closing, the hotkey),
+        // they are sent at once.
+        didSet {
+            guard oldValue != editingLayout else { return }
+            NotificationCenter.default.post(name: editingLayout ? .settingsEditStarted : .settingsEditFinished, object: nil)
+        }
     }
 
     /// Settles on a page (after a swipe, from the dots or from the sprint card). Reduce Motion cross-fades instead of sliding.

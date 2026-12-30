@@ -84,6 +84,7 @@ final class IslandInstance {
         self.sessionsStore = sessionsStore
         self.updateStore = updateStore
         self.openSettings = openSettings
+        state.dismiss = { [weak self] in self?.setExpanded(false, reason: "definições") }
         // The controls can come and go under a pointer that does not move: what takes clicks has to follow them.
         state.playingWidthChanged = { [weak self] in
             guard let self, !self.state.expanded, !self.previewing else { return }
@@ -260,6 +261,7 @@ final class IslandInstance {
         if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
         spaceObserver = nil
         cancelCollapse()
+        state.editingLayout = false  // an unplugged screen must not leave the backup waiting
         panel?.orderOut(nil)
         endFlight()
         dropHint.hide()

@@ -9,4 +9,9 @@ public enum ColumnHeight {
     public static func maximum(screen: Double, chrome: Double) -> Double {
         max(minimum, screen * screenShare - chrome)
     }
+
+    /// What is seen of content `natural` points tall: all of it, or the maximum, scrolling the rest.
+    public static func visible(natural: Double, screen: Double, chrome: Double) -> Double {
+        min(natural, maximum(screen: screen, chrome: chrome))
+    }
 }

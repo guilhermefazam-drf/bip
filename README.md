@@ -145,7 +145,7 @@ Uma borda à volta do notch enche à medida que gastas a sessão do Claude (fica
 
 No topo da ilha ficam a saudação e a data e, à direita, três grupos: o indicador **ao vivo** (verde com os dados a atualizar, vermelho «sem ligação» sem rede ou com o Claude offline; numa ilha estreita é só o ponto), o **sino** dos avisos e, depois de um separador, os botões **gráficos** (abre a página Gestão), **editar layout**, **atualizar** e **definições**.
 
-Cada bloco está num card próprio e pode ser organizado em 1 a 3 colunas em **Definições → Cards** ou arrastado no modo **Editar layout**:
+Cada bloco está num card próprio e pode ser organizado em 1 a 3 colunas em **Definições → Cards** ou arrastado no modo **Editar layout**, onde também se mudam as colunas, o tema, o estilo, o tamanho, a letra e o Liquid Glass:
 
 - **Claude** — uso da sessão e da semana, e histórico. A linha «Semana» marca «redefinida» ou «promoção» quando for o caso; a dica mostra a semana por produto e os créditos de uso.
 - **Git** — Os meus PRs e A rever; aparecem em abas quando ambas as listas estão ligadas e têm conteúdo. Um PR onde te pediram review fica em A rever até o aprovares, mesmo que já o tenhas comentado. Menu de contexto para abrir, copiar o link ou silenciar um PR.

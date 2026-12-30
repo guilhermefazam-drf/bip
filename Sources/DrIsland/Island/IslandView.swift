@@ -285,6 +285,7 @@ struct IslandView: View {
             }
         }
         .onChange(of: state.page) { _, page in if page == .management { managementStore.refreshIfNeeded() } }
+        .onChange(of: state.editingLayout, initial: true) { _, editing in layoutBeforeEditing = editing ? layout : nil }
         .onChange(of: showManagement) { _, shown in if !shown { state.go(to: .overview) } }
         .onChange(of: prStore.alertTick) { _, _ in playAlertPulse() }
         .onChange(of: alertsOpen) { _, open in if !open { markAlertsRead() } }
@@ -955,12 +956,13 @@ struct IslandView: View {
     // MARK: Theme and density
 
     @AppStorage(SettingsKey.islandTheme) private var themeName = IslandTheme.classico.rawValue
-    @AppStorage(SettingsKey.islandGlass) private var glassOn = false
+    @AppStorage(SettingsKey.islandGlass) private var storedGlass = false
+    private var glassOn: Bool { sessionGlass ?? storedGlass }
     @AppStorage(SettingsKey.islandDensity) private var densityName = IslandDensity.regular.rawValue
-    private var islandTheme: IslandTheme { IslandOverrides.theme ?? IslandTheme(stored: themeName) }
-    private var islandDensity: IslandDensity { IslandOverrides.density ?? IslandDensity(stored: densityName) }
+    private var islandTheme: IslandTheme { sessionTheme ?? IslandOverrides.theme ?? IslandTheme(stored: themeName) }
+    private var islandDensity: IslandDensity { sessionDensity ?? IslandOverrides.density ?? IslandDensity(stored: densityName) }
     @AppStorage(SettingsKey.islandStyle) private var styleName = IslandStyle.camadas.rawValue
-    private var islandStyle: IslandStyle { IslandOverrides.style ?? IslandStyle(stored: styleName) }
+    private var islandStyle: IslandStyle { sessionStyle ?? IslandOverrides.style ?? IslandStyle(stored: styleName) }
     private var isBento: Bool { islandStyle == .bento }
     private var islandPalette: IslandPalette {
         islandTheme.palette.adjusted(increaseContrast: contrast == .increased, reduceTransparency: reduceTransparency)
@@ -978,7 +980,86 @@ struct IslandView: View {
     private var designMetrics: IslandMetrics { IslandMetrics.forDensity(islandDensity, theme: islandTheme) }
     /// The theme's and density's sizes at the user's text size.
     private var islandMetrics: IslandMetrics {
-        designMetrics.scaled(by: IslandTextScale.factor(percent: IslandOverrides.textPercent ?? textPercent))
+        designMetrics.scaled(by: IslandTextScale.factor(percent: shownTextPercent))
+    }
+    private var shownTextPercent: Double { sessionTextPercent ?? IslandOverrides.textPercent ?? textPercent }
+
+    // MARK: «Editar» panel (columns, theme and size)
+
+    /// What the panel chose during a test run (`DR_ISLAND_DEMO`, or that option's override): this run only, like
+    /// `sessionLayout`.
+    @State private var sessionTheme: IslandTheme?
+    @State private var sessionStyle: IslandStyle?
+    @State private var sessionDensity: IslandDensity?
+    @State private var sessionTextPercent: Double?
+    @State private var sessionGlass: Bool?
+
+    private func setTheme(_ theme: IslandTheme) {
+        if IslandOverrides.theme == nil && !DemoData.isOn { themeName = theme.rawValue } else { sessionTheme = theme }
+    }
+    private func setStyle(_ style: IslandStyle) {
+        if IslandOverrides.style == nil && !DemoData.isOn { styleName = style.rawValue } else { sessionStyle = style }
+    }
+    private func setDensity(_ density: IslandDensity) {
+        if IslandOverrides.density == nil && !DemoData.isOn { densityName = density.rawValue } else { sessionDensity = density }
+    }
+    private func setTextPercent(_ percent: Double) {
+        if IslandOverrides.textPercent == nil && !DemoData.isOn { textPercent = percent } else { sessionTextPercent = percent }
+    }
+    private func setGlass(_ on: Bool) {
+        if !DemoData.isOn { storedGlass = on } else { sessionGlass = on }
+    }
+
+    /// The cards' arrangement when «Editar» was entered, for «Repor»: fewer columns join them, and more do not put
+    /// them back where they were.
+    @State private var layoutBeforeEditing: IslandLayoutConfig?
+
+    private var editPanel: some View {
+        AppearanceEditor(
+            columns: layout.columnCount, theme: islandTheme, style: islandStyle, density: islandDensity,
+            textPercent: shownTextPercent, glass: glassOn, canRestore: layoutBeforeEditing.map { $0 != layout } ?? false,
+            width: layoutWidth - 2 * sidePadding,
+            setColumns: { saveLayout(layout.resized(to: $0)) }, setTheme: setTheme, setStyle: setStyle, setDensity: setDensity,
+            setTextPercent: setTextPercent, setGlass: setGlass,
+            arrange: { saveLayout(layout.arranged(like: .preset(columns: layout.columnCount))) },
+            restore: { if let layoutBeforeEditing { saveLayout(layoutBeforeEditing) } },
+            openSettings: openAppearanceSettings)
+    }
+
+    private var editPanelHeight: CGFloat {
+        CGFloat(AppearancePanel.height(columns: layout.columnCount, metrics: islandMetrics))
+    }
+    private var tilesHeight: CGFloat {
+        LayoutEditor.height(layout: layout, metrics: islandMetrics, highlights: !editableKPIs.isEmpty)
+    }
+    /// The tiles under the panel: all of them, or what fits on the screen, scrolling the rest.
+    private var visibleTilesHeight: CGFloat {
+        let chrome = metrics.height + 6 + editPanelHeight + CGFloat(islandMetrics.sectionSpacing) + 10
+        return CGFloat(ColumnHeight.visible(natural: Double(tilesHeight), screen: Double(screenHeight), chrome: Double(chrome)))
+    }
+
+    private var editTiles: some View {
+        let available = kpiAvailable
+        let overflows = tilesHeight > visibleTilesHeight
+        return ScrollView(.vertical, showsIndicators: false) {
+            LayoutEditor(
+                layout: layout, columnWidth: columnWidth, columnGap: columnGap,
+                state: tileState, highlights: editableKPIs, highlightEnabled: { available.contains($0) },
+                isOff: { layout.isHidden($0) || cardOptions.value($0) == false }, toggleEye: toggleEye, save: saveLayout
+            )
+            .padding(.horizontal, Self.clipBleed)
+            .padding(.bottom, overflows ? ColumnFade.height : 0)
+        }
+        .defaultScrollAnchor(.top)
+        // The lifted tile is a touch bigger than its column: the bleed keeps its sides from being clipped.
+        .frame(width: layoutWidth - 2 * sidePadding + 2 * Self.clipBleed, height: visibleTilesHeight, alignment: .top)
+        .padding(.horizontal, -Self.clipBleed)
+        .columnFade(active: overflows)
+    }
+
+    private func openAppearanceSettings() {
+        state.dismiss?()
+        SettingsPage.open(.appearance)
     }
     /// The gap between two columns (no divider: the cards already separate them).
     private var columnGap: CGFloat { CGFloat(islandMetrics.columnGap) }
@@ -1155,7 +1236,7 @@ struct IslandView: View {
     private var overviewHeight: CGFloat {
         let top = metrics.height + 6, bottom: CGFloat = 10
         if state.editingLayout {
-            return top + LayoutEditor.height(layout: layout, metrics: islandMetrics, highlights: !editableKPIs.isEmpty) + bottom
+            return top + editPanelHeight + CGFloat(islandMetrics.sectionSpacing) + visibleTilesHeight + bottom
         }
         return top + kpiExtra + columnsHeight + dockExtra + bottom
     }
@@ -2392,13 +2473,8 @@ struct IslandView: View {
     private var details: some View {
         VStack(spacing: CGFloat(islandMetrics.sectionSpacing)) {
             if state.editingLayout {
-                let available = kpiAvailable
-                LayoutEditor(
-                    layout: layout, columnWidth: columnWidth, columnGap: columnGap,
-                    state: tileState, highlights: editableKPIs, highlightEnabled: { available.contains($0) },
-                    isOff: { layout.isHidden($0) || cardOptions.value($0) == false }, toggleEye: toggleEye, save: saveLayout
-                )
-                .modifier(entrance(0, of: 1))
+                editPanel.modifier(entrance(0, of: 2))
+                editTiles.modifier(entrance(1, of: 2))
             } else {
                 overviewContent
             }
