@@ -67,6 +67,8 @@ Em cinco minutos, do zero à ilha a funcionar:
 5. **Jira (opcional):** ícone da barra de menu → **Definições… → Jira**, cola o token e liga.
 6. **Escolhe o que queres ver** em **Definições → Cards** (que cards, em que ordem e em quantas colunas) e **Definições → Aparência** (estilo e tema). Se alternas entre tipos de trabalho, cria **Definições → Perfis** (por exemplo «Dev» e «Review») e troca no topo da ilha.
 
+Numa instalação nova, um assistente guia estes passos; podes reabri-lo em **Definições → Geral**.
+
 O ícone na barra de menu dá acesso às Definições (⌘,), à atividade (o histórico de avisos), ao registo de erros e a sair da app.
 
 ## Funcionalidades

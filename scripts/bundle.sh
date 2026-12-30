@@ -29,6 +29,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 [ -f Packaging/Resources/AppIcon.icns ] && cp Packaging/Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 [ -f Packaging/Resources/DoutorFinancasLogo.svg ] && cp Packaging/Resources/DoutorFinancasLogo.svg "$APP/Contents/Resources/DoutorFinancasLogo.svg"
+# The setup assistant's help guides.
+mkdir -p "$APP/Contents/Resources/help" && cp docs/help/*.md "$APP/Contents/Resources/help/"
 # System-wide Now Playing helper (loaded by /usr/bin/perl, see Packaging/NowPlayingHelper/nowplaying.c); the player works without it, minus browsers.
 clang -dynamiclib -framework CoreFoundation -o "$APP/Contents/Resources/libnowplaying.dylib" Packaging/NowPlayingHelper/nowplaying.c 2>/dev/null \
   && cp Packaging/NowPlayingHelper/nowplaying.pl "$APP/Contents/Resources/nowplaying.pl" || echo "warning: Now Playing helper not built" >&2

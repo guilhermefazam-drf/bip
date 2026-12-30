@@ -121,11 +121,6 @@ final class IslandInstance {
         placement == nil
             ? barCentreX : IslandPlacement.stripCentreX(stripWidth: state.visibleWidth, barCentreX: barCentreX, screen: screenFrame)
     }
-    /// What is actually visible while expanded (for hover hit-testing).
-    private var visibleExpandedSize: CGSize {
-        CGSize(width: state.visibleWidth, height: max(state.visibleHeight, state.hitHeight, metrics.height))
-    }
-
     /// Creates or repositions the panel; does nothing when neither the screen frame nor the metrics changed.
     func update(screen: NSScreen, metrics newMetrics: NotchMetrics, placement newPlacement: IslandPlacement?) {
         let unchanged =
@@ -335,15 +330,30 @@ final class IslandInstance {
 
     /// A scroll event over this island: a horizontal two-finger swipe turns the page. True when the event was consumed.
     func scroll(_ event: NSEvent, at point: CGPoint) -> Bool {
-        guard Settings.showManagement, state.expanded, !state.editingLayout, !previewing, expandedRect.contains(point) else { return false }
+        guard Settings.showManagement, state.shownAssistant == nil, state.expanded, !state.editingLayout, !previewing,
+            expandedRect.contains(point)
+        else { return false }
         return swiper.handle(event, state: state, width: state.visibleWidth) { [weak state] in state?.go(to: $0) }
     }
 
     /// A click on another app: closes what is popped up inside the island.
-    func clickedOutside() { state.outsideClicks += 1 }
+    func clickedOutside() {
+        state.outsideClicks += 1
+        // Using another app: the assistant gets out of the way.
+        if state.shownAssistant != nil { minimizeAssistant() }
+    }
 
     func toggleFromHotKey() {
         guard !previewing else { return }
+        if state.shownAssistant != nil {
+            minimizeAssistant()
+            return
+        }
+        // With the setup still to finish, the shortcut goes back to it.
+        if setupPending {
+            state.resumeAssistant?()
+            return
+        }
         if state.expanded {
             pinned = false
             state.editingLayout = false
@@ -352,6 +362,61 @@ final class IslandInstance {
             pinned = true
             setExpanded(true, reason: "atalho")
         }
+    }
+
+    /// Opens the island on the setup assistant and lets it be typed in.
+    func showAssistant(_ store: OnboardingStore) {
+        state.assistant = store
+        state.assistantMinimized = false
+        state.minimizeAssistant = { [weak self] in self?.minimizeAssistant() }
+        state.resumeAssistant = { [weak self] in
+            guard let self, let store = self.state.assistant else { return }
+            self.showAssistant(store)
+        }
+        panel?.acceptsKeys = true
+        setExpanded(true, reason: "assistente")
+        pinned = true
+        // Only over what is drawn, from the start: the rest of the panel never takes a click.
+        panel?.acceptsMouseMovedEvents = true
+        panel?.ignoresMouseEvents = !clickRect.contains(NSEvent.mouseLocation)
+        NSApp.activate(ignoringOtherApps: true)
+        panel?.makeKey()
+    }
+
+    func minimizeAssistant() {
+        guard state.assistant != nil else { return }
+        state.assistantMinimized = true
+        releaseAssistant(reason: "assistente-minimizado")
+    }
+
+    func endAssistant() {
+        guard state.assistant != nil else { return }
+        state.assistant = nil
+        state.assistantMinimized = false
+        releaseAssistant(reason: "assistente-fim")
+    }
+
+    /// Gives the island back its usual behaviour: no typing, free to close.
+    private func releaseAssistant(reason: String) {
+        state.editingLayout = false
+        panel?.resignKey()
+        panel?.acceptsKeys = false
+        pinned = false
+        setExpanded(false, reason: reason)
+    }
+
+    /// The «Continuar a configuração» tab, under the closed island (over it at the bottom).
+    private var reminderRect: CGRect? {
+        guard state.assistant != nil, state.assistantMinimized, !state.expanded, state.peek.isEmpty else { return nil }
+        let size = AssistantReminder.size
+        if let placement {
+            let bar = placement.barRect(screen: screenFrame, visible: visibleFrame, barHeight: metrics.height)
+            let y = placement.edge == .bottom ? bar.maxY : bar.minY - size.height
+            return CGRect(x: bar.midX - size.width / 2, y: y, width: size.width, height: size.height)
+        }
+        return CGRect(
+            x: screenFrame.midX + metrics.centerOffset - size.width / 2, y: screenFrame.maxY - metrics.height - size.height,
+            width: size.width, height: size.height)
     }
 
     /// Opens the island on the day briefing, holds it for a while, then lets it close by itself.
@@ -472,12 +537,18 @@ final class IslandInstance {
     /// The pointer is over the music controls of the closed island, which take clicks; everything else passes through.
     /// Off-centre there are none: the bar shows what is playing.
     private func overControls(_ point: CGPoint) -> Bool {
-        placement == nil && !state.expanded && state.peek.isEmpty
+        if reminderRect?.contains(point) == true { return true }
+        return placement == nil && !state.expanded && state.peek.isEmpty
             && NotchGeometry.wingRect(screenFrame: screenFrame, metrics: metrics, width: state.playingWidth).contains(point)
     }
 
-    private var expandedRect: CGRect {
-        let size = visibleExpandedSize
+    private var expandedRect: CGRect { openRect(height: max(state.visibleHeight, state.hitHeight, metrics.height)) }
+
+    /// Where clicks are caught: only what is drawn, so the apps under the rest of the panel stay reachable.
+    private var clickRect: CGRect { openRect(height: max(state.visibleHeight, metrics.height)) }
+
+    private func openRect(height: CGFloat) -> CGRect {
+        let size = CGSize(width: state.visibleWidth, height: height)
         // On a side: the bar and the card beside it (the view publishes the card's size).
         if let placement, placement.isSide {
             return placement.sideOpenRect(
@@ -511,7 +582,7 @@ final class IslandInstance {
         // take the clicks around it.
         let overControls = overControls(point)
         let overDrag = dragRect?.contains(point) == true
-        panel?.ignoresMouseEvents = !(overControls || overDrag || state.expanded && expandedRect.contains(point))
+        panel?.ignoresMouseEvents = !(overControls || overDrag || state.expanded && clickRect.contains(point))
         guard Settings.expandOnHover, !overControls else {
             cancelHoverOpen()
             return
@@ -743,7 +814,7 @@ final class IslandInstance {
         var text =
             "\(expanded ? "abre" : "fecha") motivo=\(reason) rato=(\(Int(point.x)),\(Int(point.y))) pinned=\(pinned) briefingPinned=\(briefingPinned)"
         text += " dentro=\(expandedRect.contains(point)) quente=\(hotRect.contains(point)) fechoAgendado=\(collapseWork != nil)"
-        text += " visivel=\(Int(visibleExpandedSize.width))x\(Int(visibleExpandedSize.height))"
+        text += " visivel=\(Int(state.visibleWidth))x\(Int(state.visibleHeight))"
         if expanded {
             expandedAt = Date()
         } else if let at = expandedAt {
@@ -773,8 +844,14 @@ final class IslandInstance {
         collapseWork = nil
     }
 
+    private var setupPending: Bool { UserDefaults.standard.bool(forKey: SettingsKey.onboardingPending) }
+
     private func setExpanded(_ expanded: Bool, reason: String) {
         guard state.expanded != expanded else { return }
+        // The setup assistant only goes away by being minimized, finished or closed.
+        guard expanded || state.shownAssistant == nil else { return }
+        // Until the setup is finished or closed, only the assistant opens the island: no hover, swipe or briefing.
+        guard !expanded || state.shownAssistant != nil || !setupPending else { return }
         logTransition(expanded, reason: reason)
         if !expanded {
             pinned = false; briefingPinned = false; state.editingLayout = false

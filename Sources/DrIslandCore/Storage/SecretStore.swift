@@ -5,7 +5,7 @@ import Security
 /// Generic-password items in the login keychain. Secrets never touch UserDefaults, files or logs.
 public enum SecretStore {
     /// Kept from the app's previous name so a saved Jira token is still found.
-    public static let service = "com.fazam.token-island"
+    public static let service = TestCopy.isOn ? "com.fazam.token-island.test-copy" : "com.fazam.token-island"
 
     public enum Failure: Error, Equatable { case keychain(OSStatus) }
 

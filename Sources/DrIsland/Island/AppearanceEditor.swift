@@ -22,6 +22,7 @@ struct AppearanceEditor: View {
     let arrange: () -> Void
     let restore: () -> Void
     let openSettings: () -> Void
+    var showsSettings = true
 
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -92,15 +93,17 @@ struct AppearanceEditor: View {
                 .disabled(!canRestore)
                 .opacity(canRestore ? 1 : 0.4)
         case .settings:
-            Button(action: openSettings) {
-                Image(systemName: "gearshape").font(.system(size: metrics.type(12), weight: .medium))
-                    .foregroundStyle(Color(palette.accent))
-                    .frame(width: CGFloat(AppearancePanel.minimumRow), height: rowHeight)
-                    .contentShape(Rectangle())
+            if showsSettings {
+                Button(action: openSettings) {
+                    Image(systemName: "gearshape").font(.system(size: metrics.type(12), weight: .medium))
+                        .foregroundStyle(Color(palette.accent))
+                        .frame(width: CGFloat(AppearancePanel.minimumRow), height: rowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.islandPress)
+                .help("Abre Definições → Aparência")
+                .accessibilityLabel("Definições de aparência")
             }
-            .buttonStyle(.islandPress)
-            .help("Abre Definições → Aparência")
-            .accessibilityLabel("Definições de aparência")
         }
     }
 

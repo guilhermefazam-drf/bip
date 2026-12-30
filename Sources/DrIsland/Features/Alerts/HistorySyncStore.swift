@@ -70,6 +70,17 @@ final class HistorySyncStore {
 
     func syncNow() { Task { await sync() } }
 
+    /// Brings in the gist's backup now and waits for it: what went wrong, or nil.
+    func restore() async -> String? {
+        pending?.cancel()
+        pending = nil
+        while running { try? await Task.sleep(for: .milliseconds(200)) }
+        await sync()
+        if case .failed(let message) = status { return message }
+        if case .failed(let message) = settingsStatus { return message }
+        return nil
+    }
+
     /// UserDefaults changes all the time (readings, baselines); after a short pause, see whether a synced preference
     /// changed here and, if so, stamp it and back it up. `debounce: false` (the island's «Concluído») sends it at once;
     /// while «Editar» is on, a change is only stamped and waits for it.

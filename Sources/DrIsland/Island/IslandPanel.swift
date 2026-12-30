@@ -53,7 +53,9 @@ final class IslandPanel: NSPanel {
         }
     }
 
-    override var canBecomeKey: Bool { false }
+    /// Only while the setup assistant is on the island, which has fields to type in.
+    var acceptsKeys = false
+    override var canBecomeKey: Bool { acceptsKeys }
     override var canBecomeMain: Bool { false }
     // The notch lives inside the menu bar area, which AppKit would otherwise push windows out of.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }

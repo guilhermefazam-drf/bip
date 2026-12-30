@@ -25,10 +25,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let hotKey = HotKeyManager()
     private var cancellables = Set<AnyCancellable>()
     private var summaryItems: [NSMenuItem] = []
+    private let launchPlan: LaunchPlan
+
+    init(launchPlan: LaunchPlan) {
+        self.launchPlan = launchPlan
+        super.init()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         ErrorLog.install()
-        Settings.migrateLegacyDefaults()
         Settings.registerDefaults()
         if DemoData.isOn { DemoData.applySettings() }
         // The island is a transparent, click-through panel, so macOS may treat the app as hidden and throttle its timers.
@@ -57,6 +62,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // The object, when there is one, is the raw value of the kind to show (snapshots); the settings button cycles.
             let kind = (note.object as? String).flatMap(PRChange.Kind.init(rawValue:))
             MainActor.assumeIsolated { self?.prStore.simulateAlert(kind: kind) }
+        }
+        NotificationCenter.default.addObserver(forName: .openOnboarding, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.openOnboarding(firstRun: false) }
         }
         store.onNewSession = { [weak self] in
             guard let self else { return }
@@ -124,6 +132,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             sessionsStore.loadDemo()
             focusStore.start()
             updateStore.start()  // only answers with `DR_ISLAND_FAKE_UPDATE`
+            // Development aid: `DR_ISLAND_ONBOARDING=<step 0-5>` (with `DR_ISLAND_DEMO=1`) opens the assistant on that step.
+            if let step = ProcessInfo.processInfo.environment["DR_ISLAND_ONBOARDING"].flatMap(Int.init) {
+                let assistant = OnboardingStore(sync: historySync, firstRun: false)
+                assistant.step = OnboardingStep(rawValue: step) ?? .welcome
+                island.showAssistant(assistant)
+                if step < 0 { island.minimizeAssistant() }
+            }
             return
         }
         // Sources stop reading while the screens sleep or the session is locked (`ActivityGate`).
@@ -139,6 +154,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         memoryStore.start()
         sessionsStore.start()
         updateStore.start()
+        if launchPlan == .firstRun || launchPlan == .resume { openOnboarding(firstRun: true) }
+    }
+
+    private func openOnboarding(firstRun: Bool) {
+        island?.showAssistant(OnboardingStore(sync: historySync, firstRun: firstRun))
     }
 
     /// Nothing stays paused without the card that can resume it.
