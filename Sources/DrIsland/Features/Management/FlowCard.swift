@@ -1,23 +1,19 @@
 import DrIslandCore
 import SwiftUI
 
-/// Where the sprint's work is (a segmented bar by status group), how long it stays in each and what is stuck.
+/// Whether anything is stuck, where the sprint's work is (a bar by status group) and the tasks waiting the longest.
 struct FlowCard: View {
-    @Environment(\.islandPalette) private var palette
     let store: ManagementStore
 
     var body: some View {
         let snapshot = store.snapshot
         let boardMismatch = snapshot.map { $0.sprint.boardID != store.selectedBoard } ?? false
         let result = snapshot.flatMap { boardMismatch ? nil : FlowMetrics.compute($0, unit: store.effectiveUnit, now: Date()) }
-        let unit = store.effectiveUnit == .points ? "pts" : "tasks"
-        ManagementCardFrame(title: "Fluxo", icon: "arrow.triangle.branch") {
-            if let result, !result.rows.isEmpty {
-                Text("\(ManagementKPIs.format(result.rows.map(\.amount).reduce(0, +))) \(unit)").monospacedDigit()
-            }
+        let headline = result.flatMap { SprintHeadline.flow($0, unit: store.effectiveUnit) }
+        ManagementCardFrame(title: "Fluxo", icon: "arrow.triangle.branch", headline: headline) {
         } content: {
             if let result {
-                FlowBody(result: result, unit: unit)
+                FlowBody(result: result)
             } else {
                 ListNote(text: ManagementStateMessage.text(for: store))
             }

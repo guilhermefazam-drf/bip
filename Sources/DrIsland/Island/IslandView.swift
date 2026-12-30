@@ -1346,7 +1346,7 @@ struct IslandView: View {
         min(IslandLayout.managementGrid(columns: managementColumns, metrics: islandMetrics), maxColumnHeight)
     }
     private var managementHeight: CGFloat {
-        metrics.height + 6 + ManagementPage.topHeight(columns: managementColumns, metrics: islandMetrics) + managementGridHeight + 10
+        metrics.height + 6 + ManagementPage.topHeight(metrics: islandMetrics) + managementGridHeight + 10
     }
 
     private var contentHeight: CGFloat {

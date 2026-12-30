@@ -21,14 +21,15 @@ enum IslandLayout {
     static let expandedRowLimit = 8
     static let prHeaderHeight: CGFloat = 26
 
-    // The «Gestão» page: header strip, the burndown card (title, chart, legend, summary) and the gaps between.
+    // The «Gestão» page: header strip, the cards (title, conclusion, chart) and the gaps between.
     static func managementHeader(_ m: IslandMetrics) -> CGFloat { m.room(24) }
-    static func managementSummary(_ m: IslandMetrics) -> CGFloat { m.room(18) }
-    /// The plot of a «Gestão» card (its legend lives in the card header).
-    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 136 : 88) }
-    /// A «Gestão» card's content: the header, the chart and the summary pills, 8 pt apart.
+    /// A «Gestão» card's conclusion: the big sentence and the detail line under it.
+    static func managementHeadline(_ m: IslandMetrics) -> CGFloat { m.room(40) }
+    /// The plot of a «Gestão» card.
+    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 122 : 78) }
+    /// A «Gestão» card's content: the header, the conclusion and the chart, 8 pt apart.
     static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
-        CGFloat(m.cardHeader) + 8 + managementChart(m) + 8 + managementSummary(m)
+        CGFloat(m.cardHeader) + 8 + managementHeadline(m) + 8 + managementChart(m)
     }
     /// The cards of the «Gestão» page: four in a column, or two rows of two when the island is wide.
     static func managementGrid(columns: Int, metrics m: IslandMetrics) -> CGFloat {
