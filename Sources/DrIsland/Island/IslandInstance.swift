@@ -160,6 +160,7 @@ final class IslandInstance {
         if panel == nil {
             panel = IslandPanel(frame: outer)
             panel?.dragZone = { [weak self] in MainActor.assumeIsolated { self?.dragRect } }
+            panel?.gripZone = { [weak self] in MainActor.assumeIsolated { self?.gripRect } }
             panel?.onDrag = { [weak self] event in MainActor.assumeIsolated { self?.handleDrag(event) } }
         }
         panel?.contentView = host
@@ -570,6 +571,16 @@ final class IslandInstance {
         guard IslandPlacement.canDrag(commandHeld: commandHeld, opensOnHover: Settings.expandOnHover), !state.expanded,
             !previewing, !hiddenForFullscreen, panel != nil, flight == nil
         else { return nil }
+        return closedBarRect
+    }
+
+    /// The same, for a press on the open island's grip.
+    private var gripRect: CGRect? {
+        guard state.expanded, state.overDragHandle, !previewing, flight == nil else { return nil }
+        return closedBarRect
+    }
+
+    private var closedBarRect: CGRect {
         if let placement { return placement.barRect(screen: screenFrame, visible: visibleFrame, barHeight: metrics.height) }
         return NotchGeometry.topCenteredFrame(
             screenFrame: screenFrame, size: CGSize(width: metrics.width, height: metrics.height), centerOffset: metrics.centerOffset)
@@ -648,7 +659,10 @@ final class IslandInstance {
     private func handleDrag(_ event: IslandDragEvent) {
         switch event {
         case .moved(let delta, let centre):
-            if !isDragging { pickUp() }
+            if !isDragging {
+                if state.expanded { setExpanded(false, reason: "arrasto") }  // from the grip
+                pickUp()
+            }
             movePanel(by: delta)
             stretch(towards: delta)
             hint(from: centre)
@@ -665,6 +679,7 @@ final class IslandInstance {
 
     private func pickUp() {
         isDragging = true
+        state.overDragHandle = false
         cancelHoverOpen()
         peekWork?.cancel()
         state.peek = []

@@ -28,27 +28,33 @@ final class IslandPanel: NSPanel {
     /// The closed pill or bar, in screen coordinates, while it can be dragged (screens without a notch); nil = no drag.
     var dragZone: (() -> CGRect?)?
     var onDrag: ((IslandDragEvent) -> Void)?
+    /// The closed bar's place while the pointer is on the open island's grip; nil = the press is not on it.
+    var gripZone: (() -> CGRect?)?
 
-    /// A press on the drag zone is tracked here: under `IslandPlacement.dragThreshold` it is a click, beyond it the
-    /// panel follows the pointer until it is let go.
+    /// A press on the drag zone or on the grip is tracked here: under `IslandPlacement.dragThreshold` it is a click,
+    /// beyond it the panel follows the pointer until it is let go.
     override func sendEvent(_ event: NSEvent) {
-        guard event.type == .leftMouseDown, let onDrag, let zone = dragZone?(), zone.contains(NSEvent.mouseLocation) else {
+        let press = NSEvent.mouseLocation
+        let grip = event.type == .leftMouseDown ? gripZone?() : nil
+        let closed = event.type == .leftMouseDown && grip == nil ? dragZone?() : nil
+        guard let onDrag, let zone = grip ?? closed.flatMap({ $0.contains(press) ? $0 : nil }) else {
             super.sendEvent(event)
             return
         }
-        let start = NSEvent.mouseLocation
+        // From the grip, the bar jumps under the pointer: it was nowhere near it while the island was open.
+        let origin = grip == nil ? press : CGPoint(x: zone.midX, y: zone.midY)
         var dragging = false
         while let next = nextEvent(
             matching: [.leftMouseDragged, .leftMouseUp], until: .distantFuture, inMode: .eventTracking, dequeue: true)
         {
             let now = NSEvent.mouseLocation
-            let delta = CGVector(dx: now.x - start.x, dy: now.y - start.y)
+            let delta = CGVector(dx: now.x - origin.x, dy: now.y - origin.y)
             let centre = CGPoint(x: zone.midX + delta.dx, y: zone.midY + delta.dy)
             if next.type == .leftMouseUp {
-                onDrag(dragging ? .ended(centre: centre) : .click)
+                if dragging { onDrag(.ended(centre: centre)) } else if grip == nil { onDrag(.click) }
                 return
             }
-            if !dragging, IslandPlacement.isDrag(from: start, to: now) { dragging = true }
+            if !dragging, IslandPlacement.isDrag(from: press, to: now) { dragging = true }
             if dragging { onDrag(.moved(delta, centre: centre)) }
         }
     }

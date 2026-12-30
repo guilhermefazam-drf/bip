@@ -1759,6 +1759,7 @@ struct IslandView: View {
         return VStack(spacing: CGFloat(islandMetrics.sectionSpacing)) {
             HStack(alignment: .top, spacing: 3) {
                 greeting.frame(height: metrics.height).opacity(showContent ? 1 : 0)
+                DragHandle(state: state, height: metrics.height, ink: headerInk)
                 Spacer(minLength: 6)
                 profileButton
                 liveBadge
@@ -2176,6 +2177,9 @@ struct IslandView: View {
                 HStack(spacing: 8) {
                     if !state.editingLayout, state.shownAssistant == nil { profileButton }
                     watermark
+                    if !state.editingLayout, state.shownAssistant == nil {
+                        DragHandle(state: state, height: metrics.height, ink: headerInk)
+                    }
                 }
                 .islandUpright()
                 .opacity(showContent ? 1 : 0)  // fixed: it stays on both pages
