@@ -1,8 +1,8 @@
 import DrIslandCore
 import SwiftUI
 
-/// The island's second page: the manager's charts for the sprint, the project's bugs and the board's velocity, each with
-/// its conclusion. Jira is read-only.
+/// The island's second page: the sprint's charts, the project's bugs and the board's velocity, each with its conclusion,
+/// and under them the daily, the review queue and the sprint's closing. Jira and GitHub are read-only.
 struct ManagementPage: View {
     let store: ManagementStore
     let columns: Int
@@ -10,29 +10,22 @@ struct ManagementPage: View {
     let gridHeight: CGFloat
     @Environment(\.islandMetrics) private var metrics
 
-    /// Everything above the cards: the strip, the tabs and the gap under each.
+    /// Everything above the cards: the strip and the gap under it.
     nonisolated static func topHeight(metrics m: IslandMetrics) -> CGFloat {
-        2 * (IslandLayout.managementHeader(m) + CGFloat(m.cardGap))
+        IslandLayout.managementHeader(m) + CGFloat(m.cardGap)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: CGFloat(metrics.cardGap)) {
             ManagementHeader(store: store)
-            ManagementTabs(store: store)
-            content.frame(height: gridHeight, alignment: .top)
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: CGFloat(metrics.cardGap)) {
+                    ManagementCharts(store: store, columns: columns)
+                    ManagementReports(store: store, columns: columns)
+                }
+            }
+            .frame(height: gridHeight, alignment: .top)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-
-    @ViewBuilder private var content: some View {
-        switch store.tab {
-        case .sprint:
-            ScrollView(.vertical, showsIndicators: false) {
-                ManagementCharts(store: store, columns: columns)
-            }
-        case .daily: DailyTab(store: store, height: gridHeight)
-        case .reviews: ReviewsTab(store: store, height: gridHeight)
-        case .closing: ClosingTab(store: store, height: gridHeight)
-        }
     }
 }

@@ -2,9 +2,8 @@ import DrIslandCore
 import SwiftUI
 
 /// What changed since the previous working day, ready to read out at the daily or paste into Slack.
-struct DailyTab: View {
+struct DailyCard: View {
     let store: ManagementStore
-    let height: CGFloat
     @Environment(\.islandPalette) private var palette
 
     var body: some View {
@@ -13,7 +12,7 @@ struct DailyTab: View {
         let daily = snapshot.flatMap { closed ? nil : SprintDigest.daily($0, now: Date(), calendar: .current) }
         ReportCard(
             title: "Daily", icon: "sun.max",
-            text: daily.map { SprintReportText.daily($0, sprint: snapshot?.sprint.name ?? "") }, height: height
+            text: daily.map { SprintReportText.daily($0, sprint: snapshot?.sprint.name ?? "") }
         ) {
             if case .error(let message) = store.status { Pill(message, Color(palette.red)) }
             if let daily {

@@ -40,7 +40,7 @@ struct ManagementCardFrame<Accessory: View, Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if let headline {
                 Text(headline.title)
-                    .font(.system(size: CGFloat(metrics.type(22)), weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.system(size: CGFloat(metrics.type(19)), weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(color(headline.tone))
                     .minimumScaleFactor(0.7)
                 Text(headline.detail)

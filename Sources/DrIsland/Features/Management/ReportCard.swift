@@ -2,20 +2,19 @@ import AppKit
 import DrIslandCore
 import SwiftUI
 
-/// The card a report tab fills: its title, «Copiar» for the text to paste into Slack, and a list that scrolls inside.
+/// A report card under the charts: its title, «Copiar» for the text to paste into Slack, and a list that scrolls inside.
 struct ReportCard<Content: View>: View {
     let title: String
     let icon: String
     /// What «Copiar» puts on the clipboard; nil while there is nothing to report.
     let text: String?
-    let height: CGFloat
     @ViewBuilder var content: Content
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
     @State private var copied = false
 
     var body: some View {
-        let inner = max(height - CGFloat(metrics.card(0)), 0)
+        let inner = IslandLayout.managementReportContent(metrics)
         VStack(alignment: .leading, spacing: 8) {
             CardHeader(title: title, icon: icon, source: .sprint) {
                 if let text {
@@ -83,10 +82,11 @@ struct ReportTaskRow: View {
                 .lineLimit(1).help(item.summary)
             Spacer(minLength: 4)
             if let days = item.days {
-                Text("\(item.statusName) · \(Int(days.rounded())) d")
+                // The status is in the tip: three of these cards sit side by side.
+                Text("\(Int(days.rounded())) d")
                     .font(.system(size: CGFloat(metrics.metaSize)).monospacedDigit())
                     .foregroundStyle(Color(palette.textSecondary))
-                    .lineLimit(1).fixedSize()
+                    .lineLimit(1).fixedSize().help(item.statusName)
             }
         }
         .accessibilityElement(children: .combine)

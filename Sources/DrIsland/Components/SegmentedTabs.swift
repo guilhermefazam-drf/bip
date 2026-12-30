@@ -6,7 +6,7 @@ struct SegmentedTabs: View {
     struct Tab: Identifiable {
         let id: String
         let title: String
-        var count: Int?
+        let count: Int
         var badge: Color?
     }
 
@@ -25,7 +25,7 @@ struct SegmentedTabs: View {
                     withAnimation(RowMotion.list(reduceMotion: reduceMotion)) { selection = tab.id }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(tab.count.map { "\(tab.title) \($0)" } ?? tab.title).monospacedDigit()
+                        Text("\(tab.title) \(tab.count)").monospacedDigit()
                         if let badge = tab.badge, !selected { Circle().fill(badge).frame(width: 6, height: 6) }
                     }
                     .font(.system(size: CGFloat(metrics.metaSize), weight: selected ? .semibold : .medium))

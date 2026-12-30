@@ -3,9 +3,8 @@ import DrIslandCore
 import SwiftUI
 
 /// The sprint's PRs waiting for review, the longest wait first. Clicking one opens it on GitHub.
-struct ReviewsTab: View {
+struct ReviewsCard: View {
     let store: ManagementStore
-    let height: CGFloat
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandContentHidden) private var contentHidden
     @Environment(\.islandMetrics) private var metrics
@@ -14,7 +13,7 @@ struct ReviewsTab: View {
         let snapshot = store.shownSnapshot
         let reviews = store.reviews
         let queue = reviews.sprintID == snapshot?.sprint.id ? reviews.queue : nil
-        ReportCard(title: "Reviews", icon: "arrow.triangle.pull", text: nil, height: height) {
+        ReportCard(title: "Reviews", icon: "arrow.triangle.pull", text: nil) {
             if let error = reviews.error { Pill(error, Color(palette.red)) }
             if let queue {
                 if queue.truncated { Pill("Lista incompleta: aperta o âmbito em Definições → GitHub", Color(palette.amber)) }
@@ -48,14 +47,14 @@ struct ReviewsTab: View {
                     .foregroundStyle(Color(palette.textTertiary))
                 Text(entry.pr.title).font(.system(size: CGFloat(metrics.bodySize))).foregroundStyle(Color(palette.text)).lineLimit(1)
                 Spacer(minLength: 4)
-                Text("\(entry.pr.repository.split(separator: "/").last.map(String.init) ?? "")#\(entry.pr.number) · há \(waited)")
+                Text("há \(waited)")
                     .font(.system(size: CGFloat(metrics.metaSize)).monospacedDigit())
                     .foregroundStyle(Color(palette.textSecondary)).lineLimit(1).fixedSize()
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.islandPress)
-        .help(entry.pr.title)
+        .help("\(entry.pr.repository)#\(entry.pr.number) · \(entry.pr.title)")
         .accessibilityLabel("\(entry.taskKey), \(entry.pr.title), à espera há \(waited)")
         .accessibilityHint("Abre o pull request no GitHub")
     }

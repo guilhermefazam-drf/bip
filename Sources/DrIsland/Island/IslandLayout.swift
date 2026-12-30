@@ -24,17 +24,21 @@ enum IslandLayout {
     // The «Gestão» page: header strip, the cards (title, conclusion, chart) and the gaps between.
     static func managementHeader(_ m: IslandMetrics) -> CGFloat { m.room(24) }
     /// A «Gestão» card's conclusion: the big sentence and the detail line under it.
-    static func managementHeadline(_ m: IslandMetrics) -> CGFloat { m.room(40) }
+    static func managementHeadline(_ m: IslandMetrics) -> CGFloat { m.room(36) }
     /// The plot of a «Gestão» card.
-    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 122 : 78) }
+    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 84 : 64) }
+    /// A report card's content (header and list, which scrolls inside), under the charts.
+    static func managementReportContent(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 204 : 156) }
     /// A «Gestão» card's content: the header, the conclusion and the chart, 8 pt apart.
     static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
         CGFloat(m.cardHeader) + 8 + managementHeadline(m) + 8 + managementChart(m)
     }
-    /// The cards of the «Gestão» page: four in a column, or two rows of two when the island is wide.
+    /// The cards of the «Gestão» page: the charts two by two over the three reports, or all in one column when narrow.
     static func managementGrid(columns: Int, metrics m: IslandMetrics) -> CGFloat {
-        let rows: CGFloat = columns >= 2 ? 2 : 4
-        return rows * CGFloat(m.card(Double(managementCardContent(m)))) + (rows - 1) * CGFloat(m.cardGap)
+        let charts: CGFloat = columns >= 2 ? 2 : 4
+        let reports: CGFloat = columns >= 2 ? 1 : 3
+        return charts * CGFloat(m.card(Double(managementCardContent(m))))
+            + reports * CGFloat(m.card(Double(managementReportContent(m)))) + (charts + reports - 1) * CGFloat(m.cardGap)
     }
 
     // Content heights of the blocks; a block drawn on a card adds the density's card padding on each side.

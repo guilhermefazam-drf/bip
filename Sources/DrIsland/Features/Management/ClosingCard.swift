@@ -2,9 +2,8 @@ import DrIslandCore
 import SwiftUI
 
 /// The sprint's balance for the retro: planned against done, what came in, what is left and the bugs along the way.
-struct ClosingTab: View {
+struct ClosingCard: View {
     let store: ManagementStore
-    let height: CGFloat
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandContentHidden) private var contentHidden
     @Environment(\.islandMetrics) private var metrics
@@ -21,7 +20,7 @@ struct ClosingTab: View {
             read == nil ? nil : SprintReportText.closing(closing, unit: unit, sprint: snapshot?.sprint.name ?? "")
         }
         ReportCard(
-            title: closing?.isProvisional == true ? "Fecho (provisório)" : "Fecho", icon: "flag.checkered", text: text, height: height
+            title: closing?.isProvisional == true ? "Fecho (provisório)" : "Fecho", icon: "flag.checkered", text: text
         ) {
             if case .error(let message) = store.status { Pill(message, Color(palette.red)) }
             if let closing {

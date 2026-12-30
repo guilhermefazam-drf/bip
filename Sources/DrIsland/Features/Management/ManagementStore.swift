@@ -15,7 +15,6 @@ final class ManagementStore {
     private(set) var sprints: [SprintRecord] = []
     private(set) var selectedSprint: Int?
     var unit: MetricUnit = .points
-    var tab: ManagementTab = .sprint
     private(set) var snapshot: SprintSnapshot?
     private(set) var status: Status = .idle
     /// The bugs and velocity charts' data.
@@ -71,7 +70,6 @@ final class ManagementStore {
         status = .ok
         side.loadDemo()
         reviews.loadDemo(ManagementDemo.reviewQueue(), sprintID: snapshot?.sprint.id ?? 0)
-        tab = ProcessInfo.processInfo.environment["DR_ISLAND_TAB"].flatMap(ManagementTab.init) ?? tab
     }
 
     func start() {
