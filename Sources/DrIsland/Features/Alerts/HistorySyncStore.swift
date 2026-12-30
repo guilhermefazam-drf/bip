@@ -31,6 +31,10 @@ final class HistorySyncStore {
     /// The synced preferences as last seen, to tell a change made here from any other UserDefaults write.
     private var lastSettings: [String: SettingValue] = [:]
     private var settingsCheck: Task<Void, Never>?
+    /// Islands in «Editar» mode: while there is one, the preferences are not sent or brought in.
+    private var editingIslands = 0
+    /// A preference change waiting for «Editar» to end.
+    private var heldSettings = false
 
     func start() {
         let center = NotificationCenter.default
@@ -40,8 +44,16 @@ final class HistorySyncStore {
             })
         lastSettings = SyncedSettings.values()
         observers.append(
+            center.addObserver(forName: .settingsEditStarted, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.editingIslands += 1 }
+            })
+        observers.append(
             center.addObserver(forName: .settingsEditFinished, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.scheduleSettingsCheck(after: .zero, debounce: false) }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.editingIslands = max(self.editingIslands - 1, 0)
+                    self.scheduleSettingsCheck(after: .zero, debounce: false)
+                }
             })
         observers.append(
             center.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
@@ -59,7 +71,8 @@ final class HistorySyncStore {
     func syncNow() { Task { await sync() } }
 
     /// UserDefaults changes all the time (readings, baselines); after a short pause, see whether a synced preference
-    /// changed here and, if so, stamp it and back it up. `debounce: false` (the island's «Concluído») sends it at once.
+    /// changed here and, if so, stamp it and back it up. `debounce: false` (the island's «Concluído») sends it at once;
+    /// while «Editar» is on, a change is only stamped and waits for it.
     private func scheduleSettingsCheck(after delay: Duration = .seconds(2), debounce: Bool = true) {
         settingsCheck?.cancel()
         settingsCheck = Task { [weak self] in
@@ -68,12 +81,13 @@ final class HistorySyncStore {
             let now = SyncedSettings.values()
             guard now != self.lastSettings else {
                 // Already stamped by the check after the last drop, but maybe still waiting for its write.
-                if !debounce, self.pending != nil { self.pending?.cancel(); self.pending = nil; await self.sync() }
+                if !debounce, self.pending != nil || self.heldSettings { self.pending?.cancel(); self.pending = nil; await self.sync() }
                 return
             }
             self.lastSettings = now
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: SettingsKey.settingsChangedAt)
             guard Settings.settingsSyncEnabled && Settings.historySyncMode == .gist else { return }
+            if self.editingIslands > 0 { self.heldSettings = true; return }
             if debounce { self.scheduleSync() } else { self.pending?.cancel(); self.pending = nil; await self.sync() }
         }
     }
@@ -116,7 +130,14 @@ final class HistorySyncStore {
                 defaults.set(result.login, forKey: SettingsKey.historyGistLogin)
                 location = GistSyncClient.url(id: result.gistID)
                 plan = result.plan
-                if Settings.settingsSyncEnabled { await syncSettings(client: client, gistID: result.gistID) }
+                if Settings.settingsSyncEnabled {
+                    if editingIslands > 0 {
+                        heldSettings = true
+                    } else {
+                        heldSettings = false
+                        await syncSettings(client: client, gistID: result.gistID)
+                    }
+                }
             case .oneDrive:
                 guard let root = OneDriveBackup.roots().first else { throw HistorySyncFailure.noOneDrive }
                 let folder = OneDriveBackup.folder(root: root)

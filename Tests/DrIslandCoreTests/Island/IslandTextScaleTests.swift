@@ -11,6 +11,13 @@ import Testing
         #expect(IslandTextScale.factor(percent: .nan) == 1)
     }
 
+    @Test func stepsMoveByFiveAndStopAtTheEnds() {
+        #expect(IslandTextScale.stepped(100, by: 1) == 105 && IslandTextScale.stepped(105, by: -1) == 100)
+        #expect(IslandTextScale.stepped(100, by: -1) == 100 && IslandTextScale.stepped(140, by: 1) == 140)
+        #expect(IslandTextScale.stepped(900, by: -1) == 140)
+        #expect(IslandTextScale.stepped(.nan, by: 1) == 105)
+    }
+
     @Test func theDesignsSizeChangesNothing() {
         let m = IslandMetrics.forDensity(.regular, theme: .neutro)
         #expect(m.scaled(by: 1) == m)
