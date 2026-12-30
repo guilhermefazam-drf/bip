@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Peak session usage for the last 14 days as a line over a soft area, in one quiet colour: each day has a dot in the
 /// colour of its level, today's is bigger, ringed and glowing, and the previous week is dimmed for comparison. A day
-/// without readings breaks the line.
+/// without use sits at zero.
 struct UsageHistoryChart: View {
     let history: [DayUsage]
     /// The amber and red limits (percentages), so each dot has the colour it had that day.
@@ -54,24 +54,20 @@ struct UsageHistoryChart: View {
         let points: [(index: Int, peak: Double)]
     }
 
-    /// Cuts every run at the week boundary; both sides keep the boundary day, so the line stays joined.
-    private func strokes(_ runs: [[(index: Int, peak: Double)]]) -> [Stroke] {
-        runs.enumerated().flatMap { run, points -> [Stroke] in
-            [
-                Stroke(
-                    id: "\(run)-previous", opacity: Self.previousWeekOpacity, points: points.filter { $0.index <= Self.thisWeek }),
-                Stroke(id: "\(run)-current", opacity: 1, points: points.filter { $0.index >= Self.thisWeek }),
-            ]
-            .filter { $0.points.count > 1 }
-        }
+    /// Cut at the week boundary; both parts keep the boundary day, so the line stays joined.
+    private func strokes(_ points: [(index: Int, peak: Double)]) -> [Stroke] {
+        [
+            Stroke(id: "previous", opacity: Self.previousWeekOpacity, points: points.filter { $0.index <= Self.thisWeek }),
+            Stroke(id: "current", opacity: 1, points: points.filter { $0.index >= Self.thisWeek }),
+        ]
     }
 
     /// The x axis is in columns: day `i` sits in the middle of column `i`, under its initial.
     private func plot(_ days: [(date: Date, usage: DayUsage?)]) -> some View {
-        let runs = UsageHistory.segments(days)
+        let points = UsageHistory.line(days)
         let line = Color(palette.textSecondary)
         return Chart {
-            ForEach(strokes(runs)) { stroke in
+            ForEach(strokes(points)) { stroke in
                 ForEach(stroke.points, id: \.index) { point in
                     AreaMark(
                         x: .value("Dia", Double(point.index) + 0.5), y: .value("Pico", point.peak),
@@ -89,7 +85,7 @@ struct UsageHistoryChart: View {
                     .foregroundStyle(line.opacity(0.7 * stroke.opacity))
                 }
             }
-            ForEach(runs.flatMap { $0 }, id: \.index) { point in
+            ForEach(points, id: \.index) { point in
                 let color = color(point.peak)
                 let isToday = point.index == Self.dayCount - 1
                 if isToday {
@@ -118,7 +114,7 @@ struct UsageHistoryChart: View {
     private func dayColumns(_ days: [(date: Date, usage: DayUsage?)]) -> some View {
         HStack(spacing: 0) {
             ForEach(days, id: \.date) { entry in
-                let value = entry.usage.map { "\(Int(($0.sessionPeak * 100).rounded()))%" } ?? "sem dados"
+                let value = entry.usage.map { "\(Int(($0.sessionPeak * 100).rounded()))%" } ?? "sem uso"
                 let text = "\(entry.date.formatted(.dateTime.weekday(.wide).day().month())): \(value)"
                 Color.clear.contentShape(Rectangle())
                     .islandTip(text)

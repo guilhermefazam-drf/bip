@@ -45,11 +45,9 @@ public enum UsageHistory {
         }
     }
 
-    /// Runs of consecutive days with a reading, each day with its position in `days`; a day without one breaks the line.
-    public static func segments(_ days: [(date: Date, usage: DayUsage?)]) -> [[(index: Int, peak: Double)]] {
-        days.enumerated()
-            .split { $0.element.usage == nil }
-            .map { run in run.compactMap { day in day.element.usage.map { (index: day.offset, peak: $0.sessionPeak) } } }
+    /// The chart's line: every day with its position in `days`, at zero when there is no reading for it.
+    public static func line(_ days: [(date: Date, usage: DayUsage?)]) -> [(index: Int, peak: Double)] {
+        days.enumerated().map { ($0.offset, $0.element.usage?.sessionPeak ?? 0) }
     }
 
     public static func decode(_ json: String) -> [DayUsage] {

@@ -43,26 +43,23 @@ import Testing
         }
     }
 
-    private func indices(_ peaks: [Double?]) -> [[Int]] {
-        UsageHistory.segments(days(peaks)).map { $0.map(\.index) }
+    private func line(_ peaks: [Double?]) -> [Double] {
+        UsageHistory.line(days(peaks)).map(\.peak)
     }
 
-    @Test func aDayWithoutReadingsBreaksTheLine() {
-        #expect(indices([0.1, 0.2, nil, 0.4, 0.5]) == [[0, 1], [3, 4]])
+    @Test func aDayWithoutUsePointsAtZero() {
+        #expect(line([0.1, 0.2, nil, 0.4]) == [0.1, 0.2, 0, 0.4])
     }
 
-    @Test func gapsAtTheEndsAndRepeatedGapsMakeNoEmptyRuns() {
-        #expect(indices([nil, 0.2, nil, nil, 0.5, nil]) == [[1], [4]])
+    @Test func gapsAtTheEndsAreZeroToo() {
+        #expect(line([nil, 0.2, nil]) == [0, 0.2, 0])
     }
 
-    @Test func aDayAtZeroBelongsToTheLine() {
-        let runs = UsageHistory.segments(days([0.3, 0, 0.6]))
-        #expect(runs.count == 1)
-        #expect(runs.first?.map(\.peak) == [0.3, 0, 0.6])
+    @Test func everyDayKeepsItsPosition() {
+        #expect(UsageHistory.line(days([nil, 0.3, nil])).map(\.index) == [0, 1, 2])
     }
 
-    @Test func noReadingsMeanNoRuns() {
-        #expect(indices([]).isEmpty)
-        #expect(indices([nil, nil]).isEmpty)
+    @Test func noDaysMeanNoLine() {
+        #expect(line([]).isEmpty)
     }
 }
