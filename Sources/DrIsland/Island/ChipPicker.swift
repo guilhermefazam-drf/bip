@@ -9,6 +9,8 @@ struct ChipPicker<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     let selection: Value
     let select: (Value) -> Void
+    /// SF Symbols shown instead of the titles, which VoiceOver still reads.
+    var icons: [Value: String] = [:]
 
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -20,17 +22,19 @@ struct ChipPicker<Value: Hashable>: View {
                 Button {
                     select(option.value)
                 } label: {
-                    Text(option.title)
-                        .font(.system(size: CGFloat(metrics.metaSize), weight: selected ? .semibold : .regular))
-                        .foregroundStyle(Color(selected ? palette.accent : palette.textSecondary))
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .padding(.horizontal, 7)
-                        .frame(minWidth: CGFloat(AppearancePanel.minimumRow), maxHeight: .infinity)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(selected ? Color(palette.accent).opacity(0.18) : .clear)
-                        )
-                        .contentShape(Rectangle())
+                    Group {
+                        if let icon = icons[option.value] { Image(systemName: icon) } else { Text(option.title) }
+                    }
+                    .font(.system(size: CGFloat(metrics.metaSize), weight: selected ? .semibold : .regular))
+                    .foregroundStyle(Color(selected ? palette.accent : palette.textSecondary))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 7)
+                    .frame(minWidth: CGFloat(AppearancePanel.minimumRow), maxHeight: .infinity)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(selected ? Color(palette.accent).opacity(0.18) : .clear)
+                    )
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.islandPress)
                 .accessibilityLabel("\(group), \(option.title)")

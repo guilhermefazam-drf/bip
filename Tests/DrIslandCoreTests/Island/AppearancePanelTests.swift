@@ -9,13 +9,13 @@ import Testing
         #expect(Set(controls) == Set(AppearancePanel.Control.allCases))
     }
 
-    @Test(arguments: 1...3) func theButtonsShareTheLastRow(columns: Int) {
-        #expect(AppearancePanel.rows(columns: columns).last == [.arrange, .restore, .settings])
+    @Test(arguments: 1...3) func theButtonsEndTheLastRow(columns: Int) {
+        #expect(AppearancePanel.rows(columns: columns).last?.suffix(3) == [.arrange, .restore, .settings])
     }
 
-    @Test func oneColumnStacksWhatTheOthersPair() {
-        #expect(AppearancePanel.rows(columns: 1).count == 7)
-        #expect(AppearancePanel.rows(columns: 2).count == 4)
+    @Test func oneColumnTakesMoreRowsThanTheOthers() {
+        #expect(AppearancePanel.rows(columns: 1).count == 4)
+        #expect(AppearancePanel.rows(columns: 2).count == 2)
         #expect(AppearancePanel.rows(columns: 3) == AppearancePanel.rows(columns: 2))
     }
 

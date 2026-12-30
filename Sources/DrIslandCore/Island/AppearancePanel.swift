@@ -12,12 +12,12 @@ public enum AppearancePanel {
     /// The smallest click target.
     public static let minimumRow: Double = 24
 
-    /// One control per row in a single column, two by two from two columns on; the buttons always share the last one.
+    /// A compact bar: two rows from two columns on; in one column the choices go two by two over three rows, with
+    /// the actions on a row of their own.
     public static func rows(columns: Int) -> [[Control]] {
-        let options: [Control] = [.columns, .theme, .style, .density, .textSize, .glass]
-        let perRow = columns <= 1 ? 1 : 2
-        let paired = stride(from: 0, to: options.count, by: perRow).map { Array(options[$0..<min($0 + perRow, options.count)]) }
-        return paired + [[.arrange, .restore, .settings]]
+        columns <= 1
+            ? [[.columns, .theme], [.style, .density], [.textSize, .glass], [.arrange, .restore, .settings]]
+            : [[.columns, .theme, .style, .density], [.textSize, .glass, .arrange, .restore, .settings]]
     }
 
     public static func rowHeight(_ m: IslandMetrics) -> Double { max(minimumRow, m.tile) }
