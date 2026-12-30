@@ -4,6 +4,10 @@ import Testing
 @testable import DrIslandCore
 
 @Suite struct IslandBlockMetadataTests {
+    @Test func theHistoryCardSaysWhoseUsageItShows() {
+        #expect(IslandBlock.history.title == "Uso do Claude · 14 dias")
+    }
+
     @Test func everyBlockHasAUniqueTitleAndIcon() {
         let blocks = IslandBlock.allCases
         #expect(blocks.allSatisfy { !$0.title.isEmpty && !$0.icon.isEmpty })

@@ -72,7 +72,7 @@
 - Leitura real cujo fim da janela é >10 min posterior ao anterior (ou antes sem janela). A 1ª leitura e as estimativas não contam.
 - Dispara animação da borda (flash; com a mini ilha visível, o cometa corre no contorno dela, ver [Avisos e alertas](./alerts.md)) e "mini ilha" "Nova sessão do Claude iniciada" (nunca vai para o histórico nem conta como não visto).
 
-**Histórico do uso**: pico diário (sessão e semana) dos últimos 60 dias guardado; gráfico dos últimos 14 dias, com a semana anterior mais clara, esta semana esbatida e hoje aceso com brilho (estilo «Brilho», ver Gestão) (bloco "Histórico", default desligado).
+**Histórico do uso** (card «Uso do Claude · 14 dias»): pico diário (sessão e semana) dos últimos 60 dias guardado; o gráfico é uma linha com área dos últimos 14 dias, com um ponto por dia na cor do nível, hoje maior e com brilho e a semana anterior esbatida. Um dia sem leituras (sem uso, ou com a app fechada) fica a zero (bloco "Histórico", default desligado).
 
 **Estado no card**: só aparece quando há algo a dizer (a atualizar, estimado, sem ligação, sessão expirada, API limitada); com a leitura em dia, o «ao vivo» está só no cabeçalho da ilha.
 

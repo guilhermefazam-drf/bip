@@ -152,7 +152,7 @@ Cada bloco está num card próprio e pode ser organizado em 1 a 3 colunas em **D
 - **Claude** — uso da sessão e da semana, e histórico. A linha «Semana» marca «redefinida» ou «promoção» quando for o caso; a dica mostra a semana por produto e os créditos de uso.
 - **Git** — Os meus PRs e A rever; aparecem em abas quando ambas as listas estão ligadas e têm conteúdo. Um PR onde te pediram review fica em A rever até o aprovares, mesmo que já o tenhas comentado. Menu de contexto para abrir, copiar o link ou silenciar um PR.
 - **Jira** — As minhas tasks e Aprovações; aparecem em abas quando ambas as listas estão ligadas e têm conteúdo. Com o card da sprint visível, mostra só as que estão fora da sprint (e não aparece se não houver nenhuma).
-- **Música** — Spotify, Música e o que toca no browser. Enquanto toca, há uma aurora por baixo do notch; em ecrãs sem notch, a pílula mostra um botão de pausa.
+- **Música** — Spotify, Música e o que toca no browser. Enquanto toca, o player do rodapé mostra uma onda e um brilho, e há uma aurora discreta por baixo do notch; em ecrãs sem notch, a pílula mostra um botão de pausa.
 - **Foco** — temporizador Pomodoro (também na barra de menu).
 - **Sessões** (desligado por omissão; liga em Definições → Cards) — o que cada sessão do Claude Code está a fazer. Avisa quando uma espera por ti ou acaba um trabalho longo; enquanto alguma espera, há um anel junto ao notch. Clica numa linha para ires à app onde corre.
 - **Containers** (desligado por omissão; liga em Definições → Cards) — os containers do Docker por projeto do Compose, com botões para arrancar, parar e reiniciar. [Detalhes](docs/features/containers.md)
@@ -168,7 +168,7 @@ Exemplos de uso no dia a dia:
 - **Numa daily:** o card da sprint mostra as tuas tasks e o tempo que falta; as **bloqueadas** (flag do Jira ou estado «Blocked») aparecem separadas com o 🚫 — no fim do card da sprint ou, se forem de fora da sprint, no topo do card Jira — incluindo as que esperavam a tua aprovação; o ⭐ marca as do *sprint goal* e o 🐞 os bugs.
 - **Concentração:** inicia uma ronda de foco no card **Foco** (25 min por omissão); o tempo também aparece na barra de menu.
 
-Podes arrastar a ilha para qualquer borda do ecrã (com **⌘** carregado, porque sem ⌘ ela abre ao passar o rato): em cima ou em baixo fica uma barrinha com os números do dia (Claude, PRs, Jira, foco ou música) e abre numa faixa com os cards lado a lado; numa lateral fica uma coluna fina que abre num painel. Enquanto a arrastas, um contorno mostra onde vai encaixar; ao largar, voa até lá e muda de forma pelo caminho. A posição fica guardada por ecrã. Aí a ilha abre ao passar o rato, como no notch.
+Podes arrastar a ilha para qualquer borda do ecrã (com **⌘** carregado, porque sem ⌘ ela abre ao passar o rato): em cima ou em baixo fica uma barrinha preta e discreta, só com a borda do Claude e os avisos, e abre numa faixa com os cards lado a lado; numa lateral fica uma coluna fina que abre num painel. Enquanto a arrastas, um contorno mostra onde vai encaixar; ao largar, voa até lá e muda de forma pelo caminho. A posição fica guardada por ecrã. Aí a ilha abre ao passar o rato, como no notch.
 
 ![Barrinha no canto superior direito](docs/images/bar-top.png)
 

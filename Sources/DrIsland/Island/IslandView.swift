@@ -28,6 +28,8 @@ struct IslandView: View {
     var sideBarY: CGFloat = 0
 
     @State private var showContent = false
+    /// Advances each time the header's bell is due a swing (see `BellRing`).
+    @State private var bellRings = 0
     /// The cards' own state: they stay in place while the content fades out, and go back once it cannot be seen.
     @State private var cardsIn = false
     /// What is waiting to show or reset the content; cancelled when the island turns around before it happens.
@@ -149,8 +151,8 @@ struct IslandView: View {
     /// The screen edge the island hangs from (only off-centre can it be the bottom).
     private var anchor: IslandAnchor { isSide ? .side : placement?.edge == .bottom ? .bottom : .top }
     private var floats: Bool { anchor == .bottom }
-    /// Round all over: floating above the Dock, or held in the air.
-    private var isRound: Bool { floats || state.lifted }
+    /// Round all over only while held in the air: on an edge the island comes out of it.
+    private var isRound: Bool { state.lifted }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -158,7 +160,7 @@ struct IslandView: View {
                 sideLayers
             } else {
                 // At the bottom everything below is drawn mirrored, so it grows upwards; text is turned back with
-                // `islandUpright()`. It floats `bottomGap` above the panel's edge, which has the Dock right under it.
+                // `islandUpright()`.
                 ZStack(alignment: .top) {
                     Color.clear
                     // Everything drawn around the pill follows the bar when the island was dragged off-centre.
@@ -190,8 +192,6 @@ struct IslandView: View {
                             .animation(nil, value: state.arriving)
                             .environment(\.islandMetrics, designMetrics)  // it keeps its size: it must not cover the menu bar
                         Group {
-                            // After the mini island: folded away it is a black pill the size of the bar, which would cover it.
-                            islandBar
                             attentionDot
                             newsDot
                             sessionDot
@@ -212,7 +212,7 @@ struct IslandView: View {
                         }
                     }
                     .modifier(LiquidEffect(stretch: state.stretch, lift: state.lift, centreY: metrics.height / 2))
-                    .offset(x: barOffset, y: floats ? IslandPlacement.bottomGap : 0)
+                    .offset(x: barOffset)
                 }
                 .frame(width: expandedSize.width, height: expandedSize.height, alignment: .top)
                 .scaleEffect(x: 1, y: floats ? -1 : 1)
@@ -311,6 +311,9 @@ struct IslandView: View {
         .onChange(of: showManagement) { _, shown in if !shown { state.go(to: .overview) } }
         .onChange(of: prStore.alertTick) { _, _ in playAlertPulse() }
         .onChange(of: alertsOpen) { _, open in if !open { markAlertsRead() } }
+        .onChange(of: BellRing.seen(unread: unreadCount, open: showContent)) { previous, seen in
+            if BellRing.rings(from: previous, to: seen, reduceMotion: reduceMotion) { bellRings += 1 }
+        }
         .onChange(of: state.outsideClicks) { _, _ in
             alertsOpen = false
             profilesOpen = false
@@ -1295,10 +1298,9 @@ struct IslandView: View {
     /// The bottom row under the columns: small shortcuts (and Bento's «a tocar») on the left, the Doutor Finanças
     /// logo on the right, in both themes. It is always last, so it adds to the height on its own.
     private var bottomRowHeight: CGFloat {
-        if hasDockContent { return Self.footerShortcutsHeight }
-        return Brand.logo == nil ? 0 : Self.logoHeight
+        hasDockContent || Brand.logo != nil ? footerHeight : 0
     }
-    private static let logoHeight: CGFloat = 14
+    private var footerHeight: CGFloat { CGFloat(islandMetrics.footerRowHeight) }
     private static let columnTop = "column-top"
     /// Air around each column's scroll view so its clip edge falls outside the cards' borders.
     private static let clipBleed: CGFloat = 4
@@ -1316,8 +1318,6 @@ struct IslandView: View {
         prStore.markSeen()
     }
     private var hasDockContent: Bool { !shortcuts.isEmpty || dockMusic != nil }
-    /// Height of the footer row with the shortcuts.
-    private static let footerShortcutsHeight: CGFloat = 18
     private var dockExtra: CGFloat { bottomRowHeight == 0 ? 0 : bottomRowHeight + CGFloat(islandMetrics.sectionSpacing) }
 
     /// The tallest column (capped) plus the dock sets the island's height.
@@ -1505,7 +1505,7 @@ struct IslandView: View {
     }
 
     /// A ring, so it does not pass for one of the dots it follows. It stays for as long as a session waits, whether or not
-    /// the island is opened. Off-centre the bar has its own mark for it.
+    /// the island is opened. Off-centre the bar shows nothing for it.
     @ViewBuilder private var sessionDot: some View {
         if sessionsWaiting > 0, placement == nil, !state.expanded, !state.fullscreen, !state.splashPending {
             let before = (prStore.attention != .none ? 1 : 0) + (showsNewsDot ? 1 : 0)
@@ -1652,14 +1652,16 @@ struct IslandView: View {
     /// The closed island while it is held, for its shadow, and while it turns from the shape it had into the one it has here.
     private var heldShape: some View {
         let size = state.arriving ? state.shape : CGSize(width: metrics.width, height: metrics.height)
-        return UnevenRoundedRectangle.island(at: placement?.edge, floating: isRound, radius: notchCornerRadius).fill(Color.black)
-            .shadow(color: .black.opacity(state.lifted ? 0.45 : 0), radius: 14, y: floats ? -7 : 7)
-            .frame(width: size.width, height: size.height)
-            .offset(y: (metrics.height - size.height) / 2)
-            // Black on black with the island over it: fading one into the other would let the screen show through.
-            .opacity(state.lifted || state.arriving ? 1 : 0)
-            .animation(nil, value: state.lifted || state.arriving)
-            .allowsHitTesting(false)
+        return UnevenRoundedRectangle.island(at: floats ? .top : placement?.edge, floating: isRound, radius: notchCornerRadius).fill(
+            Color.black
+        )
+        .shadow(color: .black.opacity(state.lifted ? 0.45 : 0), radius: 14, y: floats ? -7 : 7)
+        .frame(width: size.width, height: size.height)
+        .offset(y: (metrics.height - size.height) / 2)
+        // Black on black with the island over it: fading one into the other would let the screen show through.
+        .opacity(state.lifted || state.arriving ? 1 : 0)
+        .animation(nil, value: state.lifted || state.arriving)
+        .allowsHitTesting(false)
     }
 
     /// The closed island grown to the left with the music button. The border follows the same outline.
@@ -1735,14 +1737,12 @@ struct IslandView: View {
             sideCard
                 .offset(x: besideBarX(width: sideCardWidth), y: sideCentreY(height: sideCardHeight) - sideCardHeight / 2)
             sidePeek
-            TimelineView(.periodic(from: .now, by: focusStore.timer.isRunning ? 1 : 60)) { context in
-                IslandSideBar(
-                    parts: barParts(now: context.date), claudeColor: statusColor,
-                    claudeFraction: store.hasValue ? store.sessionFraction : nil, palette: notchPalette, leftEdge: leftEdge,
-                    thickness: CGFloat(thickness), pulseColor: alertColor,
-                    pulseOpacity: alertOnMini || state.expanded ? 0 : alertOpacity, lifted: state.lifted,
-                    shape: state.arriving ? state.shape : nil)
-            }
+            IslandSideBar(
+                claudeColor: statusColor, claudeFraction: store.hasValue ? store.sessionFraction : nil,
+                leftEdge: leftEdge, thickness: CGFloat(thickness), pulseColor: alertColor,
+                pulseOpacity: alertOnMini || state.expanded ? 0 : alertOpacity, lifted: state.lifted,
+                shape: state.arriving ? state.shape : nil
+            )
             .modifier(LiquidEffect(stretch: state.stretch, lift: state.lift, centreY: nil))
             .offset(x: leftEdge ? 0 : expandedSize.width - bar.width, y: sideBarY - bar.height / 2)
             .opacity(state.fullscreen ? 0 : 1)
@@ -1759,6 +1759,7 @@ struct IslandView: View {
         return VStack(spacing: CGFloat(islandMetrics.sectionSpacing)) {
             HStack(alignment: .top, spacing: 3) {
                 greeting.frame(height: metrics.height).opacity(showContent ? 1 : 0)
+                DragHandle(state: state, height: metrics.height, ink: headerInk)
                 Spacer(minLength: 6)
                 profileButton
                 liveBadge
@@ -1787,7 +1788,7 @@ struct IslandView: View {
             .environment(\.islandColumnWidth, stripColumnWidth)
             // Only the app shortcuts: the dock's music end and the logo do not fit one column (the bar shows the music).
             if !shortcuts.isEmpty {
-                FooterShortcuts(shortcuts: shortcuts, height: Self.footerShortcutsHeight)
+                FooterShortcuts(shortcuts: shortcuts, height: footerHeight)
                     .frame(width: stripColumnWidth, alignment: .leading)
             }
         }
@@ -1815,7 +1816,7 @@ struct IslandView: View {
 
     /// Everything on the side card that does not scroll.
     private var sideCardChrome: CGFloat {
-        let dock = shortcuts.isEmpty ? 0 : Self.footerShortcutsHeight + CGFloat(islandMetrics.sectionSpacing)
+        let dock = shortcuts.isEmpty ? 0 : footerHeight + CGFloat(islandMetrics.sectionSpacing)
         return 6 + metrics.height + CGFloat(islandMetrics.sectionSpacing) + dock + 10
     }
     /// The bar's centre, 0…1 down the open card.
@@ -1859,36 +1860,6 @@ struct IslandView: View {
         .opacity(state.expanded ? 0 : min(peekOpacity, Double(min(max(peekProgress, 0), 1))))
         .offset(x: besideBarX(width: width), y: sideCentreY(height: height) - height / 2)
         .allowsHitTesting(false)
-    }
-
-    // MARK: Bar (off-centre)
-
-    /// Off-centre, the closed island shows the day's numbers in a line; it gives way to the island and the mini island.
-    @ViewBuilder private var islandBar: some View {
-        if placement != nil, !isSide {
-            let shown = !state.expanded && state.peek.isEmpty
-            TimelineView(.periodic(from: .now, by: focusStore.timer.isRunning ? 1 : 60)) { context in
-                IslandBar(parts: barParts(now: context.date), claudeColor: statusColor, palette: notchPalette)
-            }
-            .islandUpright()
-            .frame(width: metrics.width, height: metrics.height)
-            .opacity(shown ? 1 : 0)
-            .animation(shown ? .easeIn(duration: 0.2).delay(0.3) : nil, value: shown)
-            .allowsHitTesting(false)
-        }
-    }
-
-    private func barParts(now: Date) -> [IslandBarPart] {
-        let jiraOn = jiraStore.status != .disabled && jiraStore.status != .notConfigured
-        let track = musicStore.nowPlaying.map { $0.artist.isEmpty ? $0.title : "\($0.artist) – \($0.title)" }
-        return IslandBarSummary.parts(
-            claudeFraction: store.hasValue ? store.sessionFraction : nil,
-            prCount: prStore.snapshot.authored.count + prStore.snapshot.reviewRequested.count,
-            prAttention: prStore.attention,
-            jira: jiraOn ? (jiraStore.tasks.count, jiraStore.approvals.count) : nil,
-            sessionsWaiting: sessionsWaiting,
-            focusRemaining: focusStore.timer.isRunning ? focusStore.timer.remaining(now: now, focusStore.config) : nil,
-            nowPlaying: track)
     }
 
     // MARK: Collapsed ring
@@ -1949,12 +1920,13 @@ struct IslandView: View {
         }
     }
 
-    /// On a notch, what says music is playing: there is no room beside it for controls.
+    /// On a notch, and on the bar at the bottom (mirrored, so it rises above it), what says music is playing: there is
+    /// no room beside it for controls.
     @ViewBuilder private var aurora: some View {
-        if metrics.hasNotch, placement == nil, showBorder, musicAurora, !state.fullscreen {
+        if (metrics.hasNotch && placement == nil) || floats, showBorder, musicAurora, !state.fullscreen {
             AuroraGlow(colors: notchPalette.glow.map { Color($0) }, moves: borderMoves)
                 .frame(width: metrics.width + 2 * AuroraGlow.spread, height: metrics.height + AuroraGlow.reach)
-                .opacity(musicStore.isPlaying && !ringHidden && !state.lifted ? 1 : 0)
+                .opacity(musicStore.isPlaying && !ringHidden && !state.lifted ? 0.5 : 0)
                 .animation(.easeInOut(duration: 0.5), value: musicStore.isPlaying)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -2205,6 +2177,9 @@ struct IslandView: View {
                 HStack(spacing: 8) {
                     if !state.editingLayout, state.shownAssistant == nil { profileButton }
                     watermark
+                    if !state.editingLayout, state.shownAssistant == nil {
+                        DragHandle(state: state, height: metrics.height, ink: headerInk)
+                    }
                 }
                 .islandUpright()
                 .opacity(showContent ? 1 : 0)  // fixed: it stays on both pages
@@ -2293,9 +2268,7 @@ struct IslandView: View {
     private var alertsBell: some View {
         AlertsBell(
             unreadCount: unreadCount, isOpen: alertsOpen, height: metrics.height, ink: headerInk,
-            accent: Color(islandPalette.accent),
-            // Changes when the island opens with something new and when an alert arrives while it is open.
-            ring: showContent && unreadCount > 0 && !reduceMotion ? prStore.alertTick + 1 : 0
+            accent: Color(islandPalette.accent), ring: bellRings
         ) { alertsOpen.toggle() }
         .opacity(showContent ? 1 : 0)
         .allowsHitTesting(showContent)
@@ -2659,24 +2632,35 @@ struct IslandView: View {
 
     @ViewBuilder private var dockRow: some View {
         if bottomRowHeight > 0 {
-            ZStack {
-                if !shortcuts.isEmpty {
-                    FooterShortcuts(shortcuts: shortcuts, height: Self.footerShortcutsHeight)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if let dockMusic {
-                    // One column leaves little room between the shortcuts and the logo.
-                    FooterPlayer(store: dockMusic, titleWidth: layout.columnCount >= 2 ? 150 : 0, height: Self.footerShortcutsHeight)
-                }
-                HStack(spacing: 8) {
-                    updateHighlight
-                    brandLogo
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            // Short of room, things leave in this order: the track's title, BIP's name, the running version and, as a
+            // last resort, Doutor Finanças' logo.
+            ViewThatFits(in: .horizontal) {
+                ForEach(FooterDetail.allCases, id: \.self) { footer($0) }
             }
             .frame(height: bottomRowHeight)
             // The dock comes in with the last card.
             .modifier(entrance(cardCount - 1, of: cardCount))
+        }
+    }
+
+    private func footer(_ detail: FooterDetail) -> some View {
+        FooterLayout {
+            HStack(spacing: 0) {
+                if !shortcuts.isEmpty { FooterShortcuts(shortcuts: shortcuts, height: footerHeight) }
+            }
+            HStack(spacing: 0) {
+                if let dockMusic {
+                    // One column leaves little room between the shortcuts and the logo.
+                    FooterPlayer(
+                        store: dockMusic, titleWidth: detail == .full && layout.columnCount >= 2 ? 150 : 0, height: footerHeight,
+                        showsWave: detail < .noWave, aurora: musicAurora,
+                        auroraMoves: borderAnimation && !reduceMotion && state.expanded, reduceMotion: reduceMotion)
+                }
+            }
+            HStack(spacing: 8) {
+                updateHighlight
+                brandLogo(detail)
+            }
         }
     }
 
@@ -2748,10 +2732,10 @@ struct IslandView: View {
             } label: {
                 // One column leaves no room for the words.
                 Label(layout.columnCount >= 2 ? "Nova versão \(release.number)" : release.number, systemImage: "arrow.down.circle.fill")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.system(size: islandMetrics.footerCaption, weight: .semibold))
                     .foregroundStyle(Color(islandPalette.accent))
                     .padding(.horizontal, 6)
-                    .frame(height: Self.logoHeight + 2)
+                    .frame(height: CGFloat(islandMetrics.footerLogo) + 4)
                     .background(Capsule().fill(Color(islandPalette.accent).opacity(0.16)))
                     .contentShape(Capsule())
             }
@@ -2762,17 +2746,19 @@ struct IslandView: View {
     }
 
     /// BIP's logo, the running version and the Doutor Finanças logo, small and quiet, in the island's bottom-right corner.
-    @ViewBuilder private var brandLogo: some View {
+    @ViewBuilder private func brandLogo(_ detail: FooterDetail) -> some View {
         if let logo = Brand.logo {
             HStack(spacing: 6) {
-                BipLockup(height: Self.logoHeight)
-                if let version = Brand.version {
-                    Text("v\(version)").font(.system(size: 9).monospacedDigit())
+                BipLockup(height: CGFloat(islandMetrics.footerLogo), showsName: detail < .noName)
+                if detail < .noVersion, let version = Brand.version {
+                    Text("v\(version)").font(.system(size: islandMetrics.footerCaption).monospacedDigit())
                         .accessibilityLabel("Versão \(version)")
                 }
-                Image(nsImage: logo).renderingMode(.template).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                    .frame(height: Self.logoHeight)
-                    .accessibilityHidden(true)
+                if detail < .noCompanyLogo {
+                    Image(nsImage: logo).renderingMode(.template).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        .frame(height: CGFloat(islandMetrics.footerLogo))
+                        .accessibilityHidden(true)
+                }
             }
             .foregroundStyle(Color(islandPalette.textSecondary))
             .opacity(0.7)

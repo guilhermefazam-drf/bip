@@ -253,7 +253,8 @@ enum DemoData {
         formatter.calendar = Calendar.current
         formatter.dateFormat = "yyyy-MM-dd"
         let peaks = [0.35, 0.62, 0.48, 0.91, 0.74, 0.22, 0.15, 0.55, 0.83, 0.67, 0.71, 0.58, 0.44, 0.42]
-        return peaks.enumerated().map { index, peak in
+        // One day without readings, to show the gap in the line.
+        return peaks.enumerated().filter { $0.offset != 9 }.map { index, peak in
             DayUsage(
                 day: formatter.string(from: now - Double(peaks.count - 1 - index) * 86_400), sessionPeak: peak,
                 weeklyPeak: min(0.12 * Double(index % 7 + 1), 1))

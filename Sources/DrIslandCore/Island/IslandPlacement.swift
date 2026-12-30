@@ -16,16 +16,17 @@ public struct IslandPlacement: Codable, Equatable, Sendable {
 
     public init(edge: Edge, x: Double) { self.edge = edge; self.x = x }
 
-    /// The bar shown off-centre; the same width as the mini island, so alerts sit right on it.
-    public static let barWidth: CGFloat = 320
+    /// The bar shown off-centre: half the mini island, so it stays out of the way.
+    public static let barWidth: CGFloat = 160
+    /// The mini island's width (`IslandLayout.peekWidth`): the bar stops short of the corners, so an alert centred on it
+    /// is never cut by the screen's side.
+    public static let alertWidth: CGFloat = 320
     /// Movement under this is a click, not a drag.
     public static let dragThreshold: CGFloat = 4
     /// Room kept between the open strip and the screen's sides.
     public static let stripMargin: CGFloat = 12
-    /// At the bottom the bar floats this far above the Dock (its border needs the room inside the panel).
-    public static let bottomGap: CGFloat = 6
-    /// The closed bar on a side: a narrow column with the numbers stacked.
-    public static let sideBarSize = CGSize(width: 44, height: 220)
+    /// The closed bar on a side: a short, narrow column.
+    public static let sideBarSize = CGSize(width: 44, height: 110)
     /// Room kept between the side bar (and its open card) and the visible frame's top and bottom.
     public static let sideMargin: CGFloat = 12
     /// How close to the top centre still counts as "back in the centre".
@@ -78,7 +79,7 @@ public struct IslandPlacement: Codable, Equatable, Sendable {
         return placement.isCentred ? nil : placement
     }
 
-    /// The bar's centre on `screen`, kept whole inside it.
+    /// The bar's centre on `screen`, far enough from its sides for the bar and its alerts.
     public func barCentreX(in screen: CGRect) -> CGFloat {
         Self.clampedCentre(screen.minX + CGFloat(x) * screen.width, in: screen)
     }
@@ -146,7 +147,7 @@ public struct IslandPlacement: Codable, Equatable, Sendable {
             let x = edge == .left ? visible.minX : visible.maxX - size.width
             return CGRect(x: x, y: sideBarCentreY(in: visible) - size.height / 2, width: size.width, height: size.height)
         }
-        let y = edge == .top ? screen.maxY - barHeight : visible.minY + Self.bottomGap
+        let y = edge == .top ? screen.maxY - barHeight : visible.minY
         return CGRect(x: barCentreX(in: screen) - Self.barWidth / 2, y: y, width: Self.barWidth, height: barHeight)
     }
 
@@ -183,7 +184,8 @@ public struct IslandPlacement: Codable, Equatable, Sendable {
     }
 
     private static func clampedCentre(_ centre: CGFloat, in screen: CGRect) -> CGFloat {
-        let low = screen.minX + barWidth / 2, high = screen.maxX - barWidth / 2
+        let room = max(barWidth, alertWidth) / 2
+        let low = screen.minX + room, high = screen.maxX - room
         guard low <= high else { return screen.midX }
         return min(max(centre, low), high)
     }

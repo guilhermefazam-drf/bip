@@ -42,11 +42,10 @@ import Testing
                 == CGRect(x: 0, y: 70, width: 1440, height: 500))
     }
     @Test func barRectSitsOnItsEdge() {
-        // At the bottom it floats `bottomGap` above the Dock, so its border is not cut by the panel's edge.
+        // At the bottom it comes out of the edge of the usable area (on the Dock), as the top one comes out of the screen's.
         #expect(
             IslandPlacement(edge: .bottom, x: 0.5).barRect(screen: screen, visible: visible, barHeight: 24)
-                == CGRect(x: 560, y: 70 + IslandPlacement.bottomGap, width: 320, height: 24))
-        #expect(IslandPlacement.bottomGap == 6)
+                == CGRect(x: 640, y: 70, width: 160, height: 24))
     }
     @Test func stripShiftsInsideTheScreen() {
         #expect(IslandPlacement.stripCentreX(stripWidth: 1200, barCentreX: 1300, screen: screen) == CGFloat(1440 - 12 - 600))
@@ -62,7 +61,7 @@ import Testing
     @Test func droppingOnTheNotchGoesBackIntoIt() {
         let notch = CGRect(x: 620, y: 868, width: 200, height: 32)
         // The bar would be partly hidden behind the camera cut-out: back into the notch.
-        #expect(IslandPlacement.snap(dropCentre: CGPoint(x: 900, y: 890), screen: screen, visible: visible, notch: notch) == nil)
+        #expect(IslandPlacement.snap(dropCentre: CGPoint(x: 890, y: 890), screen: screen, visible: visible, notch: notch) == nil)
         #expect(IslandPlacement.snap(dropCentre: CGPoint(x: 1200, y: 890), screen: screen, visible: visible, notch: notch)?.edge == .top)
         // Away from the top the notch does not matter.
         #expect(IslandPlacement.snap(dropCentre: CGPoint(x: 720, y: 10), screen: screen, visible: visible, notch: notch)?.edge == .bottom)
@@ -96,6 +95,21 @@ import Testing
         #expect(IslandPlacements.decode("{oops").isEmpty)
     }
 
+    @Test func theBarStopsShortOfTheCornersSoItsAlertsFit() {
+        // Half the mini island's width from each side, although the bar itself is half as wide as that.
+        #expect(IslandPlacement.barWidth == 160)
+        #expect(IslandPlacement.alertWidth == 320)
+        for edge in [IslandPlacement.Edge.top, .bottom] {
+            let left = IslandPlacement(edge: edge, x: 0).barRect(screen: screen, visible: visible, barHeight: 24)
+            #expect(left.minX == 80)
+            let right = IslandPlacement(edge: edge, x: 1).barRect(screen: screen, visible: visible, barHeight: 24)
+            #expect(right.maxX == 1360)
+        }
+    }
+    @Test func aScreenNarrowerThanAnAlertCentresTheBar() {
+        #expect(IslandPlacement(edge: .top, x: 0).barCentreX(in: CGRect(x: 0, y: 0, width: 300, height: 600)) == 150)
+    }
+
     // MARK: Sides
 
     @Test func dropNearLeftEdgeSnapsLeft() {
@@ -112,11 +126,11 @@ import Testing
     }
     @Test func sideBarClampsInsideVisibleFrame() {
         let size = IslandPlacement.sideBarSize
-        #expect(size == CGSize(width: 44, height: 220))
+        #expect(size == CGSize(width: 44, height: 110))
         let high = IslandPlacement(edge: .left, x: 1).barRect(screen: screen, visible: visible, barHeight: 24)
-        #expect(high == CGRect(x: 0, y: visible.maxY - 12 - 220, width: 44, height: 220))
+        #expect(high == CGRect(x: 0, y: visible.maxY - 12 - 110, width: 44, height: 110))
         let low = IslandPlacement(edge: .right, x: 0).barRect(screen: screen, visible: visible, barHeight: 24)
-        #expect(low == CGRect(x: 1440 - 44, y: visible.minY + 12, width: 44, height: 220))
+        #expect(low == CGRect(x: 1440 - 44, y: visible.minY + 12, width: 44, height: 110))
     }
     @Test func sidePanelFrameHugsTheEdge() {
         let width = IslandPlacement.sidePanelWidth(columnWidth: 400)

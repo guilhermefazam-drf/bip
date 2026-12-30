@@ -45,6 +45,11 @@ public enum UsageHistory {
         }
     }
 
+    /// The chart's line: every day with its position in `days`, at zero when there is no reading for it.
+    public static func line(_ days: [(date: Date, usage: DayUsage?)]) -> [(index: Int, peak: Double)] {
+        days.enumerated().map { ($0.offset, $0.element.usage?.sessionPeak ?? 0) }
+    }
+
     public static func decode(_ json: String) -> [DayUsage] {
         json.data(using: .utf8).flatMap { try? JSONDecoder().decode([DayUsage].self, from: $0) } ?? []
     }

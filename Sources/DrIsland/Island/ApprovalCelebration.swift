@@ -59,7 +59,7 @@ struct ApprovalCelebration: View {
         let green = Color(palette.green)
         let outline = IslandShape(
             widthProgress: 1, heightProgress: 1, notchWidth: notchWidth, notchHeight: notchHeight,
-            collapsedRadius: 10, expandedRadius: 18, outlineOnly: true, closedTop: anchor != .top)
+            collapsedRadius: 10, expandedRadius: 18, outlineOnly: true, closedTop: anchor == .side)
         // The head goes round in the first ~1 s, the tail leaves a little later (lap runs to 1.3).
         let lap = Self.lap(t)
         let segments: [(from: CGFloat, to: CGFloat, opacity: Double, width: CGFloat)] = [
@@ -123,7 +123,7 @@ struct ApprovalCelebration: View {
             let rect = CGRect(x: margin, y: 0, width: size.width - 2 * margin, height: size.height - margin)
             let path = IslandShape(
                 widthProgress: 1, heightProgress: 1, notchWidth: notchWidth, notchHeight: notchHeight,
-                collapsedRadius: 10, expandedRadius: 18, outlineOnly: true, closedTop: anchor != .top
+                collapsedRadius: 10, expandedRadius: 18, outlineOnly: true, closedTop: anchor == .side
             ).path(in: rect)
             let centre = CGPoint(x: rect.midX, y: rect.minY + notchHeight / 2)
             func point(at f: CGFloat) -> CGPoint? {

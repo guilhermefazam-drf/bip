@@ -6,6 +6,8 @@ import SwiftUI
 @Observable
 final class IslandState {
     var expanded = false
+    /// The pointer is on the open island's grip (`DragHandle`): a press there drags the island.
+    @ObservationIgnored var overDragHandle = false
     /// The setup assistant, while it runs on this island: it stays open and shows it instead of the cards.
     var assistant: OnboardingStore?
     /// Set aside to use the Mac: the island behaves as usual and a tab under it offers to go back.

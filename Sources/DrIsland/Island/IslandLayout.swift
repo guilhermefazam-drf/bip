@@ -64,7 +64,7 @@ enum IslandLayout {
         let claude = card(CGFloat(m.cardHeader) + 8 + max(claudeBarBody(m) + forecastExtra(m), CGFloat(m.ringSize)) + costExtra(m))
         let blocks =
             claude + card(FocusBlock.contentHeight(m)) + card(MusicBlock.maxContentHeight(m)) + card(UsageHistoryChart.contentHeight(m))
-            + 18  // the footer row with the shortcuts
+            + CGFloat(m.footerRowHeight)  // the footer row with the shortcuts
             + card(BriefingBlock.contentHeight(rows: BriefingBlock.maxRows, metrics: m)) + card(TimelineBlock.contentHeight(m))
         let lists = 4 * (prHeaderHeight + CGFloat(expandedRowLimit + 2) * prRowHeight)
         // Bento adds up to two rows of numbers (one column: a 2 × 2 grid).
