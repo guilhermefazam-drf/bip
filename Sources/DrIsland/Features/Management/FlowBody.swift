@@ -36,8 +36,9 @@ struct FlowBody: View {
                 }
             }
             .frame(height: IslandLayout.managementChart(metrics))
-            .help(groups.compactMap { group in group.days.map { "\(group.name): ~\(SprintNumber.format($0)) d em média" } }
-                .joined(separator: "\n"))
+            .help(
+                groups.compactMap { group in group.days.map { "\(group.name): ~\(SprintNumber.format($0)) d em média" } }
+                    .joined(separator: "\n"))
         }
     }
 }
