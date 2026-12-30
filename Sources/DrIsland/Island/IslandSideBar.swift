@@ -20,7 +20,7 @@ struct IslandSideBar: View {
 
     var body: some View {
         let outline = UnevenRoundedRectangle.island(at: leftEdge ? .left : .right, floating: lifted, radius: 12)
-        let ring = SideBarRing(leftEdge: leftEdge, closed: lifted)
+        let ring = SideBarRing(leftEdge: leftEdge, closed: lifted, flare: SideShoulders.reach)
         Color.clear
             .frame(width: IslandPlacement.sideBarSize.width, height: IslandPlacement.sideBarSize.height)
             .background {
@@ -28,6 +28,10 @@ struct IslandSideBar: View {
                     .frame(
                         width: shape?.width ?? IslandPlacement.sideBarSize.width,
                         height: shape?.height ?? IslandPlacement.sideBarSize.height)
+            }
+            .background {
+                // Joins the column to the screen's edge, like the notch's own corners.
+                SideShoulders(leftEdge: leftEdge).fill(Color.black).opacity(lifted || shape != nil ? 0 : 1)
             }
             .overlay {
                 ZStack {

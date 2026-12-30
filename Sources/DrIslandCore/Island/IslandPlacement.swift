@@ -25,8 +25,6 @@ public struct IslandPlacement: Codable, Equatable, Sendable {
     public static let dragThreshold: CGFloat = 4
     /// Room kept between the open strip and the screen's sides.
     public static let stripMargin: CGFloat = 12
-    /// At the bottom the bar floats this far above the Dock (its border needs the room inside the panel).
-    public static let bottomGap: CGFloat = 6
     /// The closed bar on a side: a short, narrow column.
     public static let sideBarSize = CGSize(width: 44, height: 110)
     /// Room kept between the side bar (and its open card) and the visible frame's top and bottom.
@@ -149,7 +147,7 @@ public struct IslandPlacement: Codable, Equatable, Sendable {
             let x = edge == .left ? visible.minX : visible.maxX - size.width
             return CGRect(x: x, y: sideBarCentreY(in: visible) - size.height / 2, width: size.width, height: size.height)
         }
-        let y = edge == .top ? screen.maxY - barHeight : visible.minY + Self.bottomGap
+        let y = edge == .top ? screen.maxY - barHeight : visible.minY
         return CGRect(x: barCentreX(in: screen) - Self.barWidth / 2, y: y, width: Self.barWidth, height: barHeight)
     }
 

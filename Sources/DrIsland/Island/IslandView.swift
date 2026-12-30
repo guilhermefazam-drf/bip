@@ -151,8 +151,8 @@ struct IslandView: View {
     /// The screen edge the island hangs from (only off-centre can it be the bottom).
     private var anchor: IslandAnchor { isSide ? .side : placement?.edge == .bottom ? .bottom : .top }
     private var floats: Bool { anchor == .bottom }
-    /// Round all over: floating above the Dock, or held in the air.
-    private var isRound: Bool { floats || state.lifted }
+    /// Round all over only while held in the air: on an edge the island comes out of it.
+    private var isRound: Bool { state.lifted }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -160,7 +160,7 @@ struct IslandView: View {
                 sideLayers
             } else {
                 // At the bottom everything below is drawn mirrored, so it grows upwards; text is turned back with
-                // `islandUpright()`. It floats `bottomGap` above the panel's edge, which has the Dock right under it.
+                // `islandUpright()`.
                 ZStack(alignment: .top) {
                     Color.clear
                     // Everything drawn around the pill follows the bar when the island was dragged off-centre.
@@ -212,7 +212,7 @@ struct IslandView: View {
                         }
                     }
                     .modifier(LiquidEffect(stretch: state.stretch, lift: state.lift, centreY: metrics.height / 2))
-                    .offset(x: barOffset, y: floats ? IslandPlacement.bottomGap : 0)
+                    .offset(x: barOffset)
                 }
                 .frame(width: expandedSize.width, height: expandedSize.height, alignment: .top)
                 .scaleEffect(x: 1, y: floats ? -1 : 1)
@@ -1652,14 +1652,16 @@ struct IslandView: View {
     /// The closed island while it is held, for its shadow, and while it turns from the shape it had into the one it has here.
     private var heldShape: some View {
         let size = state.arriving ? state.shape : CGSize(width: metrics.width, height: metrics.height)
-        return UnevenRoundedRectangle.island(at: placement?.edge, floating: isRound, radius: notchCornerRadius).fill(Color.black)
-            .shadow(color: .black.opacity(state.lifted ? 0.45 : 0), radius: 14, y: floats ? -7 : 7)
-            .frame(width: size.width, height: size.height)
-            .offset(y: (metrics.height - size.height) / 2)
-            // Black on black with the island over it: fading one into the other would let the screen show through.
-            .opacity(state.lifted || state.arriving ? 1 : 0)
-            .animation(nil, value: state.lifted || state.arriving)
-            .allowsHitTesting(false)
+        return UnevenRoundedRectangle.island(at: floats ? .top : placement?.edge, floating: isRound, radius: notchCornerRadius).fill(
+            Color.black
+        )
+        .shadow(color: .black.opacity(state.lifted ? 0.45 : 0), radius: 14, y: floats ? -7 : 7)
+        .frame(width: size.width, height: size.height)
+        .offset(y: (metrics.height - size.height) / 2)
+        // Black on black with the island over it: fading one into the other would let the screen show through.
+        .opacity(state.lifted || state.arriving ? 1 : 0)
+        .animation(nil, value: state.lifted || state.arriving)
+        .allowsHitTesting(false)
     }
 
     /// The closed island grown to the left with the music button. The border follows the same outline.
@@ -1917,9 +1919,10 @@ struct IslandView: View {
         }
     }
 
-    /// On a notch, what says music is playing: there is no room beside it for controls.
+    /// On a notch, and on the bar at the bottom (mirrored, so it rises above it), what says music is playing: there is
+    /// no room beside it for controls.
     @ViewBuilder private var aurora: some View {
-        if metrics.hasNotch, placement == nil, showBorder, musicAurora, !state.fullscreen {
+        if (metrics.hasNotch && placement == nil) || floats, showBorder, musicAurora, !state.fullscreen {
             AuroraGlow(colors: notchPalette.glow.map { Color($0) }, moves: borderMoves)
                 .frame(width: metrics.width + 2 * AuroraGlow.spread, height: metrics.height + AuroraGlow.reach)
                 .opacity(musicStore.isPlaying && !ringHidden && !state.lifted ? 0.5 : 0)

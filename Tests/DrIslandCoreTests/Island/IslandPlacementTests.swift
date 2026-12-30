@@ -42,11 +42,10 @@ import Testing
                 == CGRect(x: 0, y: 70, width: 1440, height: 500))
     }
     @Test func barRectSitsOnItsEdge() {
-        // At the bottom it floats `bottomGap` above the Dock, so its border is not cut by the panel's edge.
+        // At the bottom it comes out of the edge of the usable area (on the Dock), as the top one comes out of the screen's.
         #expect(
             IslandPlacement(edge: .bottom, x: 0.5).barRect(screen: screen, visible: visible, barHeight: 24)
-                == CGRect(x: 640, y: 70 + IslandPlacement.bottomGap, width: 160, height: 24))
-        #expect(IslandPlacement.bottomGap == 6)
+                == CGRect(x: 640, y: 70, width: 160, height: 24))
     }
     @Test func stripShiftsInsideTheScreen() {
         #expect(IslandPlacement.stripCentreX(stripWidth: 1200, barCentreX: 1300, screen: screen) == CGFloat(1440 - 12 - 600))
