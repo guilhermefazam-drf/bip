@@ -28,6 +28,8 @@ struct IslandView: View {
     var sideBarY: CGFloat = 0
 
     @State private var showContent = false
+    /// Advances each time the header's bell is due a swing (see `BellRing`).
+    @State private var bellRings = 0
     /// The cards' own state: they stay in place while the content fades out, and go back once it cannot be seen.
     @State private var cardsIn = false
     /// What is waiting to show or reset the content; cancelled when the island turns around before it happens.
@@ -309,6 +311,9 @@ struct IslandView: View {
         .onChange(of: showManagement) { _, shown in if !shown { state.go(to: .overview) } }
         .onChange(of: prStore.alertTick) { _, _ in playAlertPulse() }
         .onChange(of: alertsOpen) { _, open in if !open { markAlertsRead() } }
+        .onChange(of: BellRing.seen(unread: unreadCount, open: showContent)) { previous, seen in
+            if BellRing.rings(from: previous, to: seen, reduceMotion: reduceMotion) { bellRings += 1 }
+        }
         .onChange(of: state.outsideClicks) { _, _ in
             alertsOpen = false
             profilesOpen = false
@@ -2256,9 +2261,7 @@ struct IslandView: View {
     private var alertsBell: some View {
         AlertsBell(
             unreadCount: unreadCount, isOpen: alertsOpen, height: metrics.height, ink: headerInk,
-            accent: Color(islandPalette.accent),
-            // Changes when the island opens with something new and when an alert arrives while it is open.
-            ring: showContent && unreadCount > 0 && !reduceMotion ? prStore.alertTick + 1 : 0
+            accent: Color(islandPalette.accent), ring: bellRings
         ) { alertsOpen.toggle() }
         .opacity(showContent ? 1 : 0)
         .allowsHitTesting(showContent)
