@@ -17,11 +17,11 @@ struct FooterPlayer: View {
                 if let artwork = store.artwork {
                     Image(nsImage: artwork).resizable().aspectRatio(contentMode: .fill)
                         .frame(width: height, height: height)
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
                         .accessibilityHidden(true)
                 }
                 if titleWidth > 0 {
-                    Text(name).font(.system(size: metrics.type(11))).lineLimit(1)
+                    Text(name).font(.system(size: metrics.footerTitle)).lineLimit(1)
                         .foregroundStyle(Color(palette.textSecondary))
                         .frame(maxWidth: metrics.type(titleWidth))
                         .fixedSize(horizontal: true, vertical: false)
@@ -38,9 +38,9 @@ struct FooterPlayer: View {
     private func control(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: metrics.type(10), weight: .bold))
+                .font(.system(size: metrics.footerControl, weight: .bold))
                 .foregroundStyle(Color(palette.text))
-                .frame(width: 18, height: height)
+                .frame(width: metrics.room(22), height: height)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.islandPress)

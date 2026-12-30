@@ -4,6 +4,8 @@ import SwiftUI
 /// heartbeat cut out.
 struct BipLockup: View {
     let height: CGFloat
+    /// Off leaves only the bubble, where there is no room for the name.
+    var showsName = true
 
     var body: some View {
         HStack(spacing: 2) {
@@ -16,7 +18,7 @@ struct BipLockup: View {
                 }
                 .compositingGroup()
                 .frame(width: height, height: height)
-            Text("BIP").font(.system(size: height * 0.7, weight: .bold))
+            if showsName { Text("BIP").font(.system(size: height * 0.7, weight: .bold)) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("BIP")

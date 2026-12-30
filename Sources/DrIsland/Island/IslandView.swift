@@ -1293,10 +1293,9 @@ struct IslandView: View {
     /// The bottom row under the columns: small shortcuts (and Bento's «a tocar») on the left, the Doutor Finanças
     /// logo on the right, in both themes. It is always last, so it adds to the height on its own.
     private var bottomRowHeight: CGFloat {
-        if hasDockContent { return Self.footerShortcutsHeight }
-        return Brand.logo == nil ? 0 : Self.logoHeight
+        hasDockContent || Brand.logo != nil ? footerHeight : 0
     }
-    private static let logoHeight: CGFloat = 14
+    private var footerHeight: CGFloat { CGFloat(islandMetrics.footerRowHeight) }
     private static let columnTop = "column-top"
     /// Air around each column's scroll view so its clip edge falls outside the cards' borders.
     private static let clipBleed: CGFloat = 4
@@ -1314,8 +1313,6 @@ struct IslandView: View {
         prStore.markSeen()
     }
     private var hasDockContent: Bool { !shortcuts.isEmpty || dockMusic != nil }
-    /// Height of the footer row with the shortcuts.
-    private static let footerShortcutsHeight: CGFloat = 18
     private var dockExtra: CGFloat { bottomRowHeight == 0 ? 0 : bottomRowHeight + CGFloat(islandMetrics.sectionSpacing) }
 
     /// The tallest column (capped) plus the dock sets the island's height.
@@ -1783,7 +1780,7 @@ struct IslandView: View {
             .environment(\.islandColumnWidth, stripColumnWidth)
             // Only the app shortcuts: the dock's music end and the logo do not fit one column (the bar shows the music).
             if !shortcuts.isEmpty {
-                FooterShortcuts(shortcuts: shortcuts, height: Self.footerShortcutsHeight)
+                FooterShortcuts(shortcuts: shortcuts, height: footerHeight)
                     .frame(width: stripColumnWidth, alignment: .leading)
             }
         }
@@ -1811,7 +1808,7 @@ struct IslandView: View {
 
     /// Everything on the side card that does not scroll.
     private var sideCardChrome: CGFloat {
-        let dock = shortcuts.isEmpty ? 0 : Self.footerShortcutsHeight + CGFloat(islandMetrics.sectionSpacing)
+        let dock = shortcuts.isEmpty ? 0 : footerHeight + CGFloat(islandMetrics.sectionSpacing)
         return 6 + metrics.height + CGFloat(islandMetrics.sectionSpacing) + dock + 10
     }
     /// The bar's centre, 0…1 down the open card.
@@ -2625,24 +2622,33 @@ struct IslandView: View {
 
     @ViewBuilder private var dockRow: some View {
         if bottomRowHeight > 0 {
-            ZStack {
-                if !shortcuts.isEmpty {
-                    FooterShortcuts(shortcuts: shortcuts, height: Self.footerShortcutsHeight)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if let dockMusic {
-                    // One column leaves little room between the shortcuts and the logo.
-                    FooterPlayer(store: dockMusic, titleWidth: layout.columnCount >= 2 ? 150 : 0, height: Self.footerShortcutsHeight)
-                }
-                HStack(spacing: 8) {
-                    updateHighlight
-                    brandLogo
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            // Short of room, things leave in this order: the track's title, BIP's name, the running version and, as a
+            // last resort, Doutor Finanças' logo.
+            ViewThatFits(in: .horizontal) {
+                ForEach(FooterDetail.allCases, id: \.self) { footer($0) }
             }
             .frame(height: bottomRowHeight)
             // The dock comes in with the last card.
             .modifier(entrance(cardCount - 1, of: cardCount))
+        }
+    }
+
+    private func footer(_ detail: FooterDetail) -> some View {
+        FooterLayout {
+            HStack(spacing: 0) {
+                if !shortcuts.isEmpty { FooterShortcuts(shortcuts: shortcuts, height: footerHeight) }
+            }
+            HStack(spacing: 0) {
+                if let dockMusic {
+                    // One column leaves little room between the shortcuts and the logo.
+                    FooterPlayer(
+                        store: dockMusic, titleWidth: detail == .full && layout.columnCount >= 2 ? 150 : 0, height: footerHeight)
+                }
+            }
+            HStack(spacing: 8) {
+                updateHighlight
+                brandLogo(detail)
+            }
         }
     }
 
@@ -2714,10 +2720,10 @@ struct IslandView: View {
             } label: {
                 // One column leaves no room for the words.
                 Label(layout.columnCount >= 2 ? "Nova versão \(release.number)" : release.number, systemImage: "arrow.down.circle.fill")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.system(size: islandMetrics.footerCaption, weight: .semibold))
                     .foregroundStyle(Color(islandPalette.accent))
                     .padding(.horizontal, 6)
-                    .frame(height: Self.logoHeight + 2)
+                    .frame(height: CGFloat(islandMetrics.footerLogo) + 4)
                     .background(Capsule().fill(Color(islandPalette.accent).opacity(0.16)))
                     .contentShape(Capsule())
             }
@@ -2728,17 +2734,19 @@ struct IslandView: View {
     }
 
     /// BIP's logo, the running version and the Doutor Finanças logo, small and quiet, in the island's bottom-right corner.
-    @ViewBuilder private var brandLogo: some View {
+    @ViewBuilder private func brandLogo(_ detail: FooterDetail) -> some View {
         if let logo = Brand.logo {
             HStack(spacing: 6) {
-                BipLockup(height: Self.logoHeight)
-                if let version = Brand.version {
-                    Text("v\(version)").font(.system(size: 9).monospacedDigit())
+                BipLockup(height: CGFloat(islandMetrics.footerLogo), showsName: detail < .noName)
+                if detail < .noVersion, let version = Brand.version {
+                    Text("v\(version)").font(.system(size: islandMetrics.footerCaption).monospacedDigit())
                         .accessibilityLabel("Versão \(version)")
                 }
-                Image(nsImage: logo).renderingMode(.template).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                    .frame(height: Self.logoHeight)
-                    .accessibilityHidden(true)
+                if detail < .noCompanyLogo {
+                    Image(nsImage: logo).renderingMode(.template).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        .frame(height: CGFloat(islandMetrics.footerLogo))
+                        .accessibilityHidden(true)
+                }
             }
             .foregroundStyle(Color(islandPalette.textSecondary))
             .opacity(0.7)

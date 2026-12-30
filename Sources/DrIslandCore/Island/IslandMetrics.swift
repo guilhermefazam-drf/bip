@@ -91,6 +91,20 @@ public struct IslandMetrics: Equatable, Sendable {
     /// A height or width that holds text, at the user's text size, in whole points.
     public func room(_ size: Double) -> Double { textScale == 1 ? size : (size * textScale).rounded(.up) }
 
+    // MARK: Footer
+
+    /// The footer row (shortcuts, player, logos) and what sits in it: the same in every density and theme, and as big
+    /// as the text asks.
+    public var footerRowHeight: Double { room(28) }
+    public var footerIcon: Double { room(22) }
+    /// What a click on a shortcut has to hit, a little taller than the row.
+    public var footerIconTarget: Double { room(30) }
+    public var footerLogo: Double { room(18) }
+    /// The version, running or new.
+    public var footerCaption: Double { type(11) }
+    public var footerTitle: Double { type(13) }
+    public var footerControl: Double { type(12) }
+
     /// A card's height for content of the given height.
     public func card(_ content: Double) -> Double { content + 2 * cardPadding }
 

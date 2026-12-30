@@ -11,14 +11,12 @@ struct FooterShortcuts: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
 
-    private static let icon: CGFloat = 16
-    /// What a click has to hit: the icon and half the gap on each side, taller than the row.
-    private static let target: CGFloat = 24
     /// Share of an app icon's canvas taken by its artwork (Apple's icon grid: 824 of 1024 pt).
     private static let artwork: CGFloat = 824.0 / 1024.0
 
     var body: some View {
-        HStack(spacing: 8) {
+        let icon = CGFloat(metrics.footerIcon), target = CGFloat(metrics.footerIconTarget)
+        return HStack(spacing: 8) {
             ForEach(shortcuts, id: \.id) { shortcut in
                 let isHovered = hovered == shortcut.id
                 Button {
@@ -26,16 +24,16 @@ struct FooterShortcuts: View {
                 } label: {
                     Image(nsImage: AppIcons.icon(forFile: shortcut.appPath))
                         .resizable().interpolation(.high)
-                        .frame(width: Self.icon / Self.artwork, height: Self.icon / Self.artwork)
-                        .frame(width: Self.icon, height: Self.icon)
+                        .frame(width: icon / Self.artwork, height: icon / Self.artwork)
+                        .frame(width: icon, height: icon)
                         .saturation(isHovered ? 1 : 0)
                         .opacity(isHovered ? 1 : 0.6)
                         .animation(.easeOut(duration: 0.15), value: isHovered)
-                        .frame(width: Self.target, height: Self.target)
+                        .frame(width: target, height: target)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.islandPress)
-                .padding(.horizontal, (Self.icon - Self.target) / 2)  // the icons keep their places
+                .padding(.horizontal, (icon - target) / 2)  // the icons keep their places
                 .pointingHandCursor()
                 .onHover { inside in
                     if inside { hovered = shortcut.id } else if hovered == shortcut.id { hovered = nil }

@@ -93,4 +93,20 @@ import Testing
             #expect(IslandMetrics.forDensity(density, theme: .classico) == base)
         }
     }
+
+    @Test func theFooterIsTheSameInEveryLook() {
+        for density in IslandDensity.allCases {
+            for theme in [IslandTheme.classico, .neutro] {
+                let m = IslandMetrics.forDensity(density, theme: theme)
+                #expect(m.footerRowHeight == 28 && m.footerIcon == 22 && m.footerIconTarget == 30 && m.footerLogo == 18)
+                #expect(m.footerCaption == 11 && m.footerTitle == 13 && m.footerControl == 12)
+            }
+        }
+    }
+
+    @Test func theFooterGrowsWithTheText() {
+        let m = IslandMetrics.regular.scaled(by: 1.4)
+        #expect(m.footerRowHeight == 40 && m.footerIcon == 31 && m.footerIconTarget == 42 && m.footerLogo == 26)
+        #expect(abs(m.footerTitle - 18.2) < 0.001)
+    }
 }
