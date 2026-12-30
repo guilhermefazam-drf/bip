@@ -1,7 +1,7 @@
 // The animated presentation at the top of the README, drawn from renders of the app in demo mode.
 // Usage (from the repo root): swift scripts/tools/make-promo.swift <renders folder> <out.gif>
 // The folder holds, straight from DR_ISLAND_SNAPSHOT (same panel size, not cropped): open.png (2 columns), closed.png,
-// ciFailed.png, reviewRequested.png, approved.png, management.png and the startup assistant's assistant-welcome.png
+// ciFailed.png, reviewRequested.png, approved.png, management.png, right-closed.png, right-open.png, bottom-open.png and the startup assistant's assistant-welcome.png
 // and assistant-cards.png.
 import AppKit
 import ImageIO
@@ -36,6 +36,16 @@ func trimmed(_ name: String) -> CGImage { let image = load(name); return image.c
 let open = load("open"), closed = load("closed")
 let alerts = [load("ciFailed"), load("reviewRequested"), load("approved")]
 let management = trimmed("management")
+let sideBar = trimmed("right-closed"), strip = trimmed("bottom-open")
+/// The open side panel alone: its render may also hold the closed bar, past a transparent gap.
+let sidePanel: CGImage = {
+    let image = trimmed("right-open")
+    let rep = NSBitmapImageRep(cgImage: image)
+    let gap = (20..<rep.pixelsWide).first { x in
+        stride(from: 0, to: rep.pixelsHigh, by: 3).allSatisfy { (rep.colorAt(x: x, y: $0)?.alphaComponent ?? 0) <= 0.5 }
+    }
+    return image.cropping(to: CGRect(x: 0, y: 0, width: gap ?? image.width, height: image.height))!
+}()
 let welcome = trimmed("assistant-welcome"), setup = trimmed("assistant-cards")
 let island = bounds(open)
 let notch = bounds(closed)
@@ -46,9 +56,9 @@ let icon = NSImage(contentsOfFile: "Packaging/Resources/AppIcon.icns")!
 func card(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGImage {
     open.cropping(to: CGRect(x: island.minX + x, y: island.minY + y, width: width, height: height))!
 }
-let claude = card(64, 88, 826, 383)
-let pulls = card(64, 656, 826, 307)
-let sprint = card(939, 88, 826, 655)
+let claude = card(62, 88, 826, 383)
+let pulls = card(62, 655, 826, 307)
+let sprint = card(938, 88, 826, 655)
 
 // MARK: Drawing, with the origin at the top left
 
@@ -266,12 +276,12 @@ func sprintHealth(_ t: Double) {
 
 func assistant(_ t: Double) {
     title("Pronta em minutos", "Um assistente liga as contas e monta a tua ilha, com perfis", t, green)
-    let pairs: [(CGImage, CGPoint, CGFloat, Double, CGFloat)] = [
-        (welcome, CGPoint(x: 260, y: 345), -0.05, 0.1, -600), (setup, CGPoint(x: 630, y: 372), 0.04, 0.75, 700)]
-    for (image, middle, angle, delay, from) in pairs {
+    let pairs: [(CGImage, CGPoint, CGFloat, Double, CGFloat, CGFloat)] = [
+        (welcome, CGPoint(x: 240, y: 345), -0.05, 0.1, -600, 390), (setup, CGPoint(x: 620, y: 420), 0.04, 0.75, 700, 500)]
+    for (image, middle, angle, delay, from, room) in pairs {
         let p = spring(t - delay)
         guard t > delay else { continue }
-        let scale = min(410 / CGFloat(image.width), 400 / CGFloat(image.height))
+        let scale = min(room / CGFloat(image.width), 400 / CGFloat(image.height))
         let size = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
         let at = CGPoint(x: mix(middle.x + from, middle.x, p), y: middle.y)
         around(at, angle: angle * CGFloat(p)) {
@@ -280,6 +290,49 @@ func assistant(_ t: Double) {
             draw(image, in: rect, radius: 18)
         }
     }
+}
+
+/// The island dragged from the notch to the side of a screen, opening there and then from the bottom.
+func anywhere(_ t: Double) {
+    title("Leva-a para onde quiseres", "Qualquer borda do ecrã, com ou sem notch", t, orange)
+    let screen = CGRect(x: 70, y: 138 + mix(500, 0, spring(t - 0.05)), width: canvas.width - 140, height: 440)
+    fill(screen, rgb(0x4A2C1C), radius: 22)
+    context.saveGState()
+    context.addPath(CGPath(roundedRect: screen, cornerWidth: 22, cornerHeight: 22, transform: nil))
+    context.clip()
+    let go = ease((t - 0.55) / 0.75)
+    let from = CGPoint(x: screen.midX, y: screen.minY + 16), to = CGPoint(x: screen.maxX - 16, y: screen.midY)
+    let at = CGPoint(x: mix(from.x, to.x, go), y: mix(from.y, to.y, go) + CGFloat(sin(go * .pi)) * 90)
+    let bar = CGSize(width: 40, height: 40 * CGFloat(sideBar.height) / CGFloat(sideBar.width))
+    if go <= 0 {
+        fill(CGRect(x: from.x - 75, y: screen.minY - 12, width: 150, height: 44), .black, radius: 12)
+    } else if go < 1 {
+        // Where it will land, and the island on its way there.
+        let target = CGRect(x: screen.maxX - bar.width - 4, y: to.y - bar.height / 2, width: bar.width, height: bar.height)
+        context.setStrokeColor(orange.cgColor); context.setLineWidth(2.5); context.setLineDash(phase: 0, lengths: [8, 6])
+        context.addPath(CGPath(roundedRect: target, cornerWidth: 14, cornerHeight: 14, transform: nil)); context.strokePath()
+        context.setLineDash(phase: 0, lengths: [])
+        let width = mix(150, 34, go), height = mix(36, 110, go)
+        fill(CGRect(x: at.x - width / 2, y: at.y - height / 2, width: width, height: height), .black, radius: 15)
+    } else {
+        let open = spring(t - 1.6) - ease((t - 2.85) / 0.25)
+        if open < 0.02, t < 3.15 {
+            draw(sideBar, in: CGRect(x: screen.maxX - bar.width, y: to.y - bar.height / 2, width: bar.width, height: bar.height))
+        } else if open > 0.02 {
+            let height: CGFloat = 420, width = height * CGFloat(sidePanel.width) / CGFloat(sidePanel.height)
+            draw(sidePanel, in: CGRect(x: screen.maxX - width * CGFloat(open), y: screen.midY - height / 2, width: width, height: height))
+        }
+    }
+    let up = spring(t - 3.15)
+    if up > 0 {
+        let width: CGFloat = 720, height = width * CGFloat(strip.height) / CGFloat(strip.width)
+        draw(strip, in: CGRect(x: screen.midX - width / 2, y: screen.maxY - height * CGFloat(up), width: width, height: height))
+    }
+    context.restoreGState()
+    if t > 0.3, t < 1.6 { cursor(at: CGPoint(x: at.x + 4, y: at.y + 4)) }
+    chip("No notch", at: CGPoint(x: 175, y: 215), color: orange, t: min(t - 0.3, 1.3 - t), angle: -0.06)
+    chip("Numa lateral", at: CGPoint(x: 520, y: 260), color: orange, t: min(t - 1.75, 3.0 - t), angle: 0.05)
+    chip("Em baixo", at: CGPoint(x: 450, y: 300), color: orange, t: t - 3.5, angle: -0.04)
 }
 
 func outro(_ t: Double) {
@@ -307,6 +360,7 @@ let scenes: [(seconds: Double, backdrop: NSColor, draw: (Double) -> Void)] = [
                                     chips: [("As minhas", CGPoint(x: 108, y: 240)), ("Aprovações", CGPoint(x: 788, y: 385)), ("Bloqueadas", CGPoint(x: 108, y: 505))], $0) }),
     (3.45, rgb(0x2B0F1E), alerting),
     (2.3, rgb(0x081C2E), sprintHealth),
+    (4.6, rgb(0x24140C), anywhere),
     (2.9, rgb(0x0B2318), assistant),
     (3.4, rgb(0x0B1020), outro),
 ]

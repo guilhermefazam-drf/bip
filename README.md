@@ -4,7 +4,7 @@
 
 App nativa para macOS que transforma o notch do MacBook (ou uma pílula, em ecrãs sem notch) numa central de controlo do dia de trabalho: mostra o uso do **Claude**, os teus **Pull Requests** (GitHub), as tasks e a sprint do **Jira**, música, um temporizador de foco e atalhos de apps. Com o rato por cima do notch (ou com o atalho global, ⌃⌥I por omissão), a ilha expande.
 
-![Apresentação da BIP: a ilha abre no notch e mostra o uso do Claude, os pull requests, a sprint do Jira, os avisos e a gestão da sprint](docs/images/demo.gif)
+![Apresentação da BIP: a ilha abre no notch e mostra o uso do Claude, os pull requests, a sprint do Jira, os avisos, a gestão da sprint, a ilha arrastada para as bordas do ecrã e o assistente de arranque](docs/images/demo.gif)
 
 Feita para a equipa de desenvolvimento da Doutor Finanças. A documentação detalhada de cada funcionalidade, com imagens, está em [docs/features.md](docs/features.md).
 
@@ -172,7 +172,7 @@ Exemplos de uso no dia a dia:
 - **Numa daily:** o card da sprint mostra as tuas tasks e o tempo que falta; as **bloqueadas** (flag do Jira ou estado «Blocked») aparecem separadas com o 🚫 — no fim do card da sprint ou, se forem de fora da sprint, no topo do card Jira — incluindo as que esperavam a tua aprovação; o ⭐ marca as do *sprint goal* e o 🐞 os bugs.
 - **Concentração:** inicia uma ronda de foco no card **Foco** (25 min por omissão); o tempo também aparece na barra de menu.
 
-Podes arrastar a ilha para qualquer borda do ecrã (com **⌘** carregado, porque sem ⌘ ela abre ao passar o rato): em cima ou em baixo fica uma barrinha preta e discreta, só com a borda do Claude e os avisos, e abre numa faixa com os cards lado a lado; numa lateral fica uma coluna fina que abre num painel. Enquanto a arrastas, um contorno mostra onde vai encaixar; ao largar, voa até lá e muda de forma pelo caminho. A posição fica guardada por ecrã. Aí a ilha abre ao passar o rato, como no notch.
+Podes arrastar a ilha para qualquer borda do ecrã: com a ilha aberta, pela pega de quatro setas no cabeçalho; fechada, com **⌘** carregado (sem ⌘ ela abre ao passar o rato). em cima ou em baixo fica uma barrinha preta e discreta, só com a borda do Claude e os avisos, e abre numa faixa com os cards lado a lado; numa lateral fica uma coluna fina que abre num painel. Enquanto a arrastas, um contorno mostra onde vai encaixar; ao largar, voa até lá e muda de forma pelo caminho. A posição fica guardada por ecrã. Aí a ilha abre ao passar o rato, como no notch.
 
 ![Barrinha no canto superior direito](docs/images/bar-top.png)
 

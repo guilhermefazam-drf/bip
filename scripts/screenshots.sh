@@ -80,6 +80,10 @@ assistant_frame() {
     echo "  o assistente ficou sempre minimizado: não cliques noutra app durante a captura" >&2
     return 1
 }
+# Dragged to an edge, as in the «Leva-a para onde quiseres» scene.
+gif_frame right-closed DR_ISLAND_PLACEMENT=right:0.5 DR_ISLAND_COLLAPSED=1
+gif_frame right-open DR_ISLAND_PLACEMENT=right:0.5
+gif_frame bottom-open DR_ISLAND_PLACEMENT=bottom:0.5
 assistant_frame assistant-welcome 0
 assistant_frame assistant-cards 3
 rm -f "$FRAMES"/*.menubar.png
