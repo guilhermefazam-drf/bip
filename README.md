@@ -1,8 +1,10 @@
-# BIP
+# BIP (**B** uilds, **I** ssues and **P** ull requests)
 
 **B**uilds, **I**ssues and **P**ull requests: o bip do médico de serviço, que toca quando há algo que precisa de ti.
 
 App nativa para macOS que transforma o notch do MacBook (ou uma pílula, em ecrãs sem notch) numa central de controlo do dia de trabalho: mostra o uso do **Claude**, os teus **Pull Requests** (GitHub), as tasks e a sprint do **Jira**, música, um temporizador de foco e atalhos de apps. Com o rato por cima do notch (ou com o atalho global, ⌃⌥I por omissão), a ilha expande.
+
+![Apresentação da BIP: a ilha abre no notch e mostra o uso do Claude, os pull requests, a sprint do Jira, os avisos, a gestão da sprint, a ilha arrastada para as bordas do ecrã e o assistente de arranque](docs/images/demo.gif)
 
 Feita para a equipa de desenvolvimento da Doutor Finanças. A documentação detalhada de cada funcionalidade, com imagens, está em [docs/features.md](docs/features.md).
 
@@ -147,6 +149,8 @@ Uma borda à volta do notch enche à medida que gastas a sessão do Claude (fica
 
 No topo da ilha ficam a saudação e a data e, à direita, três grupos: o indicador **ao vivo** (verde com os dados a atualizar, vermelho «sem ligação» sem rede ou com o Claude offline; numa ilha estreita é só o ponto), o **sino** dos avisos e, depois de um separador, os botões **gráficos** (abre a página Gestão), **editar layout**, **atualizar** e **definições**.
 
+![A ilha aberta em três colunas](docs/images/island-layers.png)
+
 Cada bloco está num card próprio e pode ser organizado em 1 a 3 colunas em **Definições → Cards** ou arrastado no modo **Editar layout**, onde também se mudam as colunas, o tema, o estilo, o tamanho, a letra e o Liquid Glass:
 
 - **Claude** — uso da sessão e da semana, e histórico. A linha «Semana» marca «redefinida» ou «promoção» quando for o caso; a dica mostra a semana por produto e os créditos de uso.
@@ -168,7 +172,7 @@ Exemplos de uso no dia a dia:
 - **Numa daily:** o card da sprint mostra as tuas tasks e o tempo que falta; as **bloqueadas** (flag do Jira ou estado «Blocked») aparecem separadas com o 🚫 — no fim do card da sprint ou, se forem de fora da sprint, no topo do card Jira — incluindo as que esperavam a tua aprovação; o ⭐ marca as do *sprint goal* e o 🐞 os bugs.
 - **Concentração:** inicia uma ronda de foco no card **Foco** (25 min por omissão); o tempo também aparece na barra de menu.
 
-Podes arrastar a ilha para qualquer borda do ecrã (com **⌘** carregado, porque sem ⌘ ela abre ao passar o rato): em cima ou em baixo fica uma barrinha preta e discreta, só com a borda do Claude e os avisos, e abre numa faixa com os cards lado a lado; numa lateral fica uma coluna fina que abre num painel. Enquanto a arrastas, um contorno mostra onde vai encaixar; ao largar, voa até lá e muda de forma pelo caminho. A posição fica guardada por ecrã. Aí a ilha abre ao passar o rato, como no notch.
+Podes arrastar a ilha para qualquer borda do ecrã: com a ilha aberta, pela pega de quatro setas no cabeçalho; fechada, com **⌘** carregado (sem ⌘ ela abre ao passar o rato). em cima ou em baixo fica uma barrinha preta e discreta, só com a borda do Claude e os avisos, e abre numa faixa com os cards lado a lado; numa lateral fica uma coluna fina que abre num painel. Enquanto a arrastas, um contorno mostra onde vai encaixar; ao largar, voa até lá e muda de forma pelo caminho. A posição fica guardada por ecrã. Aí a ilha abre ao passar o rato, como no notch.
 
 ![Barrinha no canto superior direito](docs/images/bar-top.png)
 
@@ -179,6 +183,8 @@ No rodapé, à esquerda, ficam os **atalhos de apps** (Definições → Apps no 
 ### Avisos
 
 Quando algo muda (review pedido, CI, aprovação, comentário, conflito, novidade no Jira…), a ilha avisa pelos canais que escolheres em **Definições → Avisos**: pulso na borda, ponto azul, linha destacada, mini ilha, confetti, notificação do macOS e som. Na mesma página, em **O que avisar**, escolhes que acontecimentos contam.
+
+![A mini ilha a avisar que o CI falhou, que há um novo review e que um PR foi aprovado](docs/images/demo-alerts.gif)
 
 **Onde aparecem**
 
@@ -209,11 +215,15 @@ Quando algo muda (review pedido, CI, aprovação, comentário, conflito, novidad
 
 Com o Jira ligado, passa para a segunda página da ilha (deslizar com dois dedos ou o ícone de gráfico no canto) para ver a **Gestão** da sprint de cada quadro: percentagem concluída, dias úteis que faltam, ritmo face ao ideal, tasks bloqueadas, burndown com previsão, fluxo por estado, bugs das últimas 8 semanas e velocity das últimas sprints. Muda entre **Pontos** e **Tasks** no canto superior direito.
 
+![Da página principal para a página Gestão, com burndown, fluxo, bugs e velocity](docs/images/demo-management.gif)
+
 ### Aparência e movimento
 
 Em **Definições → Aparência** escolhes o estilo (**Camadas**, os teus blocos em colunas, ou **Bento**, com números grandes em cima (o do Claude mostra a sessão e a semana), as listas por baixo e a música no rodapé), o tema (Clássico, o padrão, com as cores de sempre, ou Neutro, em cinzento com um só acento), o Liquid Glass (macOS 26+) e o tamanho: **Normal** ou **Compacto**, com cards mais pequenos e linhas de uma só linha. O tamanho também pode ter um atalho de teclado próprio, em **Definições → Geral**. Também escolhes o efeito de abrir e fechar (Mola, Génio, Gota, Dissolver, Dobradiça, Fenda), com pré-visualização; a velocidade e a elasticidade estão em **Avançado**.
 
 Imagens dos estilos, dos temas e dos tamanhos em [Layout e aparência](docs/features/layout-and-appearance.md).
+
+![Estilo Bento: números grandes em cima e listas por baixo](docs/images/island-bento.png)
 
 Com **Reduzir movimento** ligado no macOS (Definições do Sistema → Acessibilidade → Ecrã), a ilha usa um fade curto em vez dos efeitos, e o cometa, os brilhos, as faíscas, o confetti, o crescimento dos ícones e o texto a deslizar ficam desligados. **Aumentar contraste** e **Reduzir transparência** também são respeitados.
 
@@ -246,7 +256,7 @@ scripts/test.sh --filter SprintTests
 - Para depurar: `DR_ISLAND_SNAPSHOT=<png>` grava um render da ilha, `DR_ISLAND_FAKE=0..1` força a % do Claude sem rede e `DR_ISLAND_COLLAPSED` mantém-na fechada; `DR_ISLAND_THEME`, `DR_ISLAND_DENSITY`, `DR_ISLAND_STYLE`, `DR_ISLAND_COLUMNS` e `DR_ISLAND_SNAPSHOT_DELAY` forçam o tema, o tamanho, o estilo, as colunas e o atraso do render; `DR_ISLAND_NO_SPLASH=1` salta o splash do arranque (o `dev.sh` e o `screenshots.sh` já o usam).
 - `DR_ISLAND_DEMO=1` preenche todos os cards com dados fictícios (sem rede, sem tocar nas tuas definições guardadas).
 - **Iterar na interface:** `scripts/dev.sh` corre uma cópia de desenvolvimento (`.build/BIP-dev.app`, dados demo) e reconstrói-a e relança-a a cada alteração em `Sources/` ou `Packaging/`; aceita variáveis da app (`scripts/dev.sh DR_ISLAND_PAGE=management DR_ISLAND_FAKE_MANAGEMENT=1`) e `--real` para dados reais. Em alternativa, abre o `Package.swift` no Xcode: `Sources/DrIsland/Island/IslandPreviews.swift` tem previews da ilha aberta e fechada com dados demo.
-- **Imagens da documentação:** `scripts/screenshots.sh` faz a build, abre a app em modo demo em cada configuração (estilos, temas, cada tipo de aviso, Gestão), corta e guarda os PNG em `docs/images/`. Corre-o depois de mudar a interface.
+- **Imagens da documentação:** `scripts/screenshots.sh` faz a build, abre a app em modo demo em cada configuração (estilos, temas, cada tipo de aviso, Gestão), corta e guarda os PNG e os GIFs em `docs/images/`. Corre-o depois de mudar a interface.
 - A organização das pastas e as convenções (um tipo por ficheiro, pastas por domínio e por funcionalidade) estão no [CLAUDE.md](CLAUDE.md). Ao mudar comportamento, atualiza a página respetiva em [docs/features/](docs/features.md).
 
 ## Licença
