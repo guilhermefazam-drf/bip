@@ -13,6 +13,12 @@ final class ManagementSideData {
 
     private(set) var bugs: BugResult?
     private(set) var bugsPhase: Phase = .idle
+    /// Open bugs created more than 14 and 30 days ago; nil until read.
+    struct BugAging: Equatable {
+        let over14: Int
+        let over30: Int
+    }
+    private(set) var bugAging: BugAging?
     private(set) var velocitySnapshots: [SprintSnapshot] = []
     private(set) var velocityPhase: Phase = .idle
 
@@ -47,6 +53,7 @@ final class ManagementSideData {
     func loadDemo() {
         bugs = ManagementDemo.bugs()
         bugsPhase = .ok
+        bugAging = BugAging(over14: 9, over30: 4)
         velocitySnapshots = ManagementDemo.closedSnapshots()
         velocityPhase = .ok
         sprintBugs = ManagementDemo.sprintBugs()
@@ -100,6 +107,7 @@ final class ManagementSideData {
     /// Another board was chosen: nothing of the previous one may stay on screen.
     func clear() {
         bugs = nil
+        bugAging = nil
         bugsBoard = nil
         velocitySnapshots = []
         sprintBugs = nil
@@ -109,7 +117,7 @@ final class ManagementSideData {
     func loadBugs(config: JiraConfig, boardID: Int?) {
         guard let boardID else { bugs = nil; bugsPhase = .idle; bugsBoard = nil; return }
         if boardID == bugsBoard, bugsPhase == .ok, let readAt = bugsReadAt, Date().timeIntervalSince(readAt) < Self.bugsFreshFor { return }
-        if boardID != bugsBoard { bugs = nil }  // another stream's bugs must not stay under this one's name
+        if boardID != bugsBoard { bugs = nil; bugAging = nil }  // another stream's bugs must not stay under this one's name
         bugsBoard = boardID
         bugsGeneration += 1
         let mine = bugsGeneration
@@ -123,6 +131,15 @@ final class ManagementSideData {
                 bugs = BugFlow.compute(read.recent, openNow: read.openCount, now: Date(), calendar: .current)
                 bugsPhase = .ok
                 bugsReadAt = Date()
+                // Its own failure must not take the chart down with it.
+                do {
+                    async let older14 = client.fetchOpenBugCount(config, boardID: boardID, olderThanDays: 14)
+                    async let older30 = client.fetchOpenBugCount(config, boardID: boardID, olderThanDays: 30)
+                    let aging = try await BugAging(over14: older14, over30: older30)
+                    if mine == bugsGeneration { bugAging = aging }
+                } catch {
+                    if mine == bugsGeneration { ErrorLog.record("Jira", "Gestão (bugs antigos): \(error)") }
+                }
             } catch {
                 guard mine == bugsGeneration else { return }
                 ErrorLog.record("Jira", "Gestão (bugs): \(error)")

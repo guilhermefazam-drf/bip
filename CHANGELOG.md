@@ -5,11 +5,12 @@ Todas as alterações relevantes. O formato segue o [Keep a Changelog](https://k
 ## [Por publicar]
 
 ### Adicionado
+- Sete cards de gestão: objetivo da sprint, âmbito que entrou, onde se espera, tempo de ciclo, repetentes, higiene e bugs antigos.
 - Na «Gestão», os botões «Copiar daily» e «Copiar fecho» (balanço para a retro).
 - Aviso «Sprint em risco», uma vez por dia útil: a previsão não fecha, entra âmbito ou há tasks bloqueadas ou paradas. Desliga-se em «Avisos».
 
 ### Alterado
-- Cada card da «Gestão» diz a sua conclusão em grande; os cards ficaram mais baixos e saíram o brilho e as legendas dos gráficos.
+- Cada card da «Gestão» diz a sua conclusão em grande e os gráficos passaram ao estilo «Brilho»: área no burndown, anel no fluxo, colunas coloridas nos bugs e na velocity.
 
 ## [1.9.0] — 2026-12-30
 

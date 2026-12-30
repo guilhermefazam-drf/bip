@@ -14,6 +14,9 @@ enum ManagementDemo {
                 id: 7648, name: "SPRINT #18_Clínica", boardID: 483, start: now - 8 * day, end: now + 5 * day, state: "active",
                 completedAt: nil),
             SprintRecord(
+                id: 7100, name: "SPRINT #16_Clínica", boardID: 483, start: now - 36 * day, end: now - 23 * day, state: "closed",
+                completedAt: now - 23 * day),
+            SprintRecord(
                 id: 7184, name: "SPRINT #17_Clínica", boardID: 483, start: now - 22 * day, end: now - 9 * day, state: "closed",
                 completedAt: now - 9 * day),
         ]
@@ -57,6 +60,14 @@ enum ManagementDemo {
             issues: zip(issues, titles).map { issue, title in
                 var named = issue
                 named.summary = title
+                if ["TEP-2", "TEP-5", "TEP-6", "TEP-7"].contains(issue.key) { named.labels = ["Sprint_Goal"] }
+                if issue.key == "TEP-10" { named.points = 8 }
+                if issue.key == "TEP-6" {
+                    named.events.append(SprintIssueEvent(date: start - day, kind: .sprint, from: "7100, 7184", to: "7100, 7184, 7648"))
+                }
+                if issue.key == "TEP-9" {
+                    named.events.append(SprintIssueEvent(date: start + 2 * day, kind: .sprint, from: "", to: "7648"))
+                }
                 return named
             }, statusCategories: ["1": "new", "2": "indeterminate", "3": "done"], fetchedAt: now,
             statusNames: ["1": "Por fazer", "2": "Em curso", "3": "Concluído"])
@@ -65,7 +76,7 @@ enum ManagementDemo {
     /// Five closed sprints with a different amount done each, for the velocity chart.
     static func closedSnapshots(now: Date = Date()) -> [SprintSnapshot] {
         let day = 86_400.0
-        return [(14, 9, 7), (15, 10, 9), (16, 8, 8), (17, 11, 8), (18, 9, 9)].enumerated().map { index, spec in
+        return [(13, 9, 7), (14, 10, 9), (15, 8, 8), (16, 11, 8), (17, 9, 9)].enumerated().map { index, spec in
             let start = now - Double(8 + (5 - index) * 14) * day
             let record = SprintRecord(
                 id: 7000 + index, name: "SPRINT #\(spec.0)_Clínica", boardID: 483, start: start, end: start + 13 * day, state: "closed",
@@ -76,9 +87,14 @@ enum ManagementDemo {
                     key: "V\(index)-\(n)", type: "Story", points: Double(2 + n % 3), status: finished ? "Concluído" : "Por fazer",
                     statusID: finished ? "3" : "1", isFlagged: false,
                     created: start - day, resolved: nil,
-                    events: finished ? [SprintIssueEvent(date: start + Double(3 + n) * day, kind: .status, from: "1", to: "3")] : [])
+                    events: finished
+                        ? [
+                            SprintIssueEvent(date: start + Double(1 + n % 3) * day, kind: .status, from: "1", to: "2"),
+                            SprintIssueEvent(date: start + Double(3 + n) * day, kind: .status, from: "2", to: "3"),
+                        ] : [])
             }
-            return SprintSnapshot(sprint: record, issues: issues, statusCategories: ["1": "new", "3": "done"], fetchedAt: now)
+            return SprintSnapshot(
+                sprint: record, issues: issues, statusCategories: ["1": "new", "2": "indeterminate", "3": "done"], fetchedAt: now)
         }
     }
 

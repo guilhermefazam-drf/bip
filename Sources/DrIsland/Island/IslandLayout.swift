@@ -26,18 +26,26 @@ enum IslandLayout {
     /// A «Gestão» card's conclusion: the big sentence and the detail line under it.
     static func managementHeadline(_ m: IslandMetrics) -> CGFloat { m.room(36) }
     /// The plot of a «Gestão» card.
-    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 40 : 32) }
+    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 124 : 100) }
     /// A report card's content (header and list, which scrolls inside), under the charts.
     /// The row of copy buttons under the charts.
     static func managementActions(_ m: IslandMetrics) -> CGFloat { m.room(24) }
     static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
         CGFloat(m.cardHeader) + 8 + managementHeadline(m) + 8 + managementChart(m)
     }
-    /// The cards of the «Gestão» page and the row of buttons under them. Three columns: the four charts in a row. Two: two
-    /// by two. Narrow: one under the other.
+    /// The list under an insight card's conclusion: three lines.
+    static func managementInsightList(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 62 : 52) }
+    static func managementInsightContent(_ m: IslandMetrics) -> CGFloat {
+        CGFloat(m.cardHeader) + 8 + managementHeadline(m) + 8 + managementInsightList(m)
+    }
+    /// The chart cards, the seven insight cards and the row of buttons. Three columns: charts 2×2, insights four to a row.
+    /// Two: charts 2×2, insights two to a row. Narrow: one under the other.
     static func managementGrid(columns: Int, metrics m: IslandMetrics) -> CGFloat {
-        let rows: CGFloat = columns >= 3 ? 1 : columns == 2 ? 2 : 4
-        return rows * CGFloat(m.card(Double(managementCardContent(m)))) + rows * CGFloat(m.cardGap) + managementActions(m)
+        let charts: CGFloat = columns >= 2 ? 2 : 4
+        let insights: CGFloat = columns >= 3 ? 2 : columns == 2 ? 4 : 7
+        return charts * CGFloat(m.card(Double(managementCardContent(m))))
+            + insights * CGFloat(m.card(Double(managementInsightContent(m)))) + (charts + insights) * CGFloat(m.cardGap)
+            + managementActions(m)
     }
 
     // Content heights of the blocks; a block drawn on a card adds the density's card padding on each side.

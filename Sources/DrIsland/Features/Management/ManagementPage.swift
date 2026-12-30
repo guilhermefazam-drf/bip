@@ -22,6 +22,7 @@ struct ManagementPage: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: CGFloat(metrics.cardGap)) {
                     ManagementCharts(store: store, columns: columns)
+                    ManagementInsights(store: store, columns: columns)
                     ManagementCopyButtons(store: store)
                 }
             }

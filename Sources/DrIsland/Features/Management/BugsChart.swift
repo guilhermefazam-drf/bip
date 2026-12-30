@@ -2,9 +2,8 @@ import Charts
 import DrIslandCore
 import SwiftUI
 
-/// Bugs created rising above the line and resolved hanging below it, week by week, on one scale and in grey: each week's
-/// balance reads as the difference in length. The latest week (or the hovered one) is brighter. Hovering a week shows its
-/// numbers.
+/// Bugs created rising above the line in red and resolved hanging below it in green, week by week, on one scale. The latest
+/// week (or the hovered one) is fully lit, glows and carries its counts. Hovering a week shows its numbers.
 struct BugsChart: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -21,18 +20,26 @@ struct BugsChart: View {
                 if week.created > 0 {
                     BarMark(
                         x: .value("Semana", week.start, unit: .weekOfYear), yStart: .value("Base", gap),
-                        yEnd: .value("Criados", Double(week.created) + gap), width: .fixed(10)
+                        yEnd: .value("Criados", Double(week.created) + gap), width: .fixed(18)
                     )
                     .foregroundStyle(Self.createdColor(palette, lit: lit))
-                    .cornerRadius(3)
+                    .cornerRadius(5)
+                    .glow(Color(palette.red), palette, radius: lit ? 5 : 0)
+                    .annotation(position: .top, spacing: 3) {
+                        if lit { Text("\(week.created)").font(.system(size: metrics.type(10), weight: .semibold)) }
+                    }
                 }
                 if week.resolved > 0 {
                     BarMark(
                         x: .value("Semana", week.start, unit: .weekOfYear), yStart: .value("Base", -gap),
-                        yEnd: .value("Resolvidos", -Double(week.resolved) - gap), width: .fixed(10)
+                        yEnd: .value("Resolvidos", -Double(week.resolved) - gap), width: .fixed(18)
                     )
                     .foregroundStyle(Self.resolvedColor(palette, lit: lit))
-                    .cornerRadius(3)
+                    .cornerRadius(5)
+                    .glow(Color(palette.green), palette, radius: lit ? 5 : 0)
+                    .annotation(position: .bottom, spacing: 3) {
+                        if lit { Text("\(week.resolved)").font(.system(size: metrics.type(10), weight: .semibold)) }
+                    }
                 }
             }
             RuleMark(y: .value("Base", 0)).foregroundStyle(Color(palette.text).opacity(0.14)).lineStyle(StrokeStyle(lineWidth: 1))
@@ -55,9 +62,14 @@ struct BugsChart: View {
                     }
             }
         }
-        .chartYScale(domain: -(top + gap)...(top + gap))
+        .chartYScale(domain: -(top * 1.2)...(top * 1.2))
         .chartLegend(.hidden)
-        .chartXAxis(.hidden)
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .weekOfYear, count: 2)) {
+                AxisValueLabel(format: .dateTime.day().month(.twoDigits)).font(.system(size: metrics.type(9))).foregroundStyle(
+                    Color(palette.textTertiary))
+            }
+        }
         .chartYAxis(.hidden)
         .chartHover($hovered)
         .accessibilityElement()
@@ -65,10 +77,10 @@ struct BugsChart: View {
     }
 
     private static func createdColor(_ palette: IslandPalette, lit: Bool) -> Color {
-        Color(lit ? palette.text : palette.textSecondary)
+        Color(palette.red).opacity(lit ? 1 : 0.65)
     }
     private static func resolvedColor(_ palette: IslandPalette, lit: Bool) -> Color {
-        lit ? Color(palette.textSecondary) : Color(palette.textTertiary).opacity(0.5)
+        Color(palette.green).opacity(lit ? 1 : ChartGlow.dimmed)
     }
 
     private var midWeek: Date {

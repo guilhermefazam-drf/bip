@@ -49,6 +49,6 @@ import Testing
         cache.save(snapshot(id: 9, state: "closed"))
         try FileManager.default.moveItem(at: cache.url(for: 9), to: cache.directory.appendingPathComponent("v1-9.json"))
         #expect(cache.load(sprintID: 9) == nil)
-        #expect(SprintSnapshotFileCache.version == 2)
+        #expect(SprintSnapshotFileCache.version == 3)
     }
 }

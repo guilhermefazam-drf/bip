@@ -23,9 +23,9 @@ struct FlowGroup: Identifiable {
 
     func color(_ palette: IslandPalette) -> Color {
         switch id {
-        case "done": Color(palette.textTertiary)
+        case "done": Color(palette.green)
         case "indeterminate": Color(palette.accent)
-        default: Color(palette.surfaceRaised)
+        default: Color(palette.text).opacity(0.18)
         }
     }
 }

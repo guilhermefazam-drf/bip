@@ -2,9 +2,9 @@ import Charts
 import DrIslandCore
 import SwiftUI
 
-/// A small chart without axes: remaining work as a line over a dotted ideal, the days still to come shaded, «hoje» marked
-/// in the accent and a dashed forecast to the sprint's last day, amber when work would be left over and green otherwise. The scope is drawn
-/// only when it changed during the sprint. Hovering a day shows its numbers.
+/// Remaining work as a glowing line over a soft area (`ChartGlow`), the ideal dotted, the days still to come shaded and a
+/// dashed forecast to the sprint's last day, amber when work would be left over and green otherwise. The current value and
+/// the forecast are written on the chart. Hovering a day shows its numbers.
 struct BurndownChart: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -36,6 +36,9 @@ struct BurndownChart: View {
                 .foregroundStyle(Color(palette.text).opacity(0.035))
             }
             ForEach(points, id: \.date) { point in
+                AreaMark(x: .value("Dia", point.date), y: .value("Área", point.remaining))
+                    .foregroundStyle(
+                        LinearGradient(colors: [accent.opacity(0.4), accent.opacity(0)], startPoint: .top, endPoint: .bottom))
                 if scopeChanged {
                     LineMark(x: .value("Dia", point.date), y: .value("Âmbito", point.scope), series: .value("Série", "Âmbito"))
                         .foregroundStyle(Color(palette.textTertiary).opacity(0.8))
@@ -43,8 +46,9 @@ struct BurndownChart: View {
                         .interpolationMethod(.stepEnd)
                 }
                 LineMark(x: .value("Dia", point.date), y: .value("Por fazer", point.remaining), series: .value("Série", "Por fazer"))
-                    .foregroundStyle(ink)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(accent)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .glow(accent, palette)
             }
             // The ideal carries on to the last day, where it reaches 0.
             ForEach(idealLine(to: lastDay), id: \.date) { point in
@@ -67,7 +71,11 @@ struct BurndownChart: View {
                     }
                     PointMark(x: .value("Dia", lastDay), y: .value("Previsão", forecast))
                         .symbol {
-                            Circle().strokeBorder(tone, lineWidth: 1.5).background(Circle().fill(plot)).frame(width: 7, height: 7)
+                            Circle().strokeBorder(tone, lineWidth: 1.5).background(Circle().fill(plot)).frame(width: 8, height: 8)
+                        }
+                        .annotation(position: .top, spacing: 3) {
+                            Text("~" + Self.format(forecast.rounded()))
+                                .font(.system(size: metrics.type(10), weight: .semibold)).foregroundStyle(tone)
                         }
                 }
             }
@@ -78,7 +86,11 @@ struct BurndownChart: View {
             }
             if let last, selected == nil {
                 PointMark(x: .value("Dia", last.date), y: .value("Por fazer", last.remaining))
-                    .symbol { dot(accent, ring: plot) }
+                    .symbol { dot(ink, ring: plot).glow(accent, palette, radius: 6) }
+                    .annotation(position: .top, spacing: 3) {
+                        Text("\(Self.format(last.remaining)) hoje")
+                            .font(.system(size: metrics.type(10.5), weight: .semibold)).foregroundStyle(ink)
+                    }
             }
             if let point = selected {
                 RuleMark(x: .value("Dia", point.date))
@@ -101,9 +113,14 @@ struct BurndownChart: View {
             }
         }
         // A little air so the dots at either end are not cut.
-        .chartXScale(domain: first...lastDay, range: .plotDimension(startPadding: 4, endPadding: 4))
-        .chartYScale(domain: 0...scale.top, range: .plotDimension(startPadding: 4, endPadding: 4))
-        .chartXAxis(.hidden)
+        .chartXScale(domain: first...lastDay, range: .plotDimension(startPadding: 6, endPadding: 10))
+        .chartYScale(domain: 0...scale.top, range: .plotDimension(startPadding: 2, endPadding: metrics.type(12)))
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 4)) {
+                AxisValueLabel(format: .dateTime.day().month(.twoDigits)).font(.system(size: metrics.type(9))).foregroundStyle(
+                    Color(palette.textTertiary))
+            }
+        }
         .chartYAxis(.hidden)
         .chartHover($hovered)
         .accessibilityElement()

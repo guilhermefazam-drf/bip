@@ -31,7 +31,8 @@ public enum ChangelogParser {
                     created: created,
                     resolved: (fields["resolutiondate"] as? String).flatMap(SprintParser.parseDate),
                     events: events(fromHistories: histories, sprintField: sprintField, pointsField: pointsField),
-                    summary: fields["summary"] as? String))
+                    summary: fields["summary"] as? String,
+                    labels: fields["labels"] as? [String]))
         }
         return (issues, truncated, root["nextPageToken"] as? String)
     }

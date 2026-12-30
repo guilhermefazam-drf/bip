@@ -7,21 +7,27 @@ struct ManagementCardFrame<Accessory: View, Content: View>: View {
     let title: String
     let icon: String
     let headline: SprintHeadline?
+    /// The content's height; nil = a chart card's.
+    var height: CGFloat?
     @ViewBuilder var accessory: Accessory
     @ViewBuilder var content: Content
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
 
     init(
-        title: String, icon: String, headline: SprintHeadline?, @ViewBuilder accessory: () -> Accessory = { EmptyView() },
+        title: String, icon: String, headline: SprintHeadline?, height: CGFloat? = nil,
+        @ViewBuilder accessory: () -> Accessory = { EmptyView() },
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.icon = icon
         self.headline = headline
+        self.height = height
         self.accessory = accessory()
         self.content = content()
     }
+
+    private var inner: CGFloat { height ?? IslandLayout.managementCardContent(metrics) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -29,10 +35,7 @@ struct ManagementCardFrame<Accessory: View, Content: View>: View {
             conclusion
             content
         }
-        .frame(
-            maxWidth: .infinity, minHeight: IslandLayout.managementCardContent(metrics),
-            maxHeight: IslandLayout.managementCardContent(metrics), alignment: .topLeading
-        )
+        .frame(maxWidth: .infinity, minHeight: inner, maxHeight: inner, alignment: .topLeading)
         .blockCard()
     }
 
