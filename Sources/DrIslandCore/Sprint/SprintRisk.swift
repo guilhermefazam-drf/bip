@@ -49,7 +49,8 @@ public enum SprintRisk {
             $0 == 1 ? "1 task bloqueada" : "\($0) tasks bloqueadas"
         }
         let stuck = open.filter {
-            !$0.isFlagged && snapshot.statusCategories[SprintIssueState.statusID(of: $0, at: now)] != "new" && now.timeIntervalSince(FlowMetrics.enteredCurrentStatus($0, now: now)) >= FlowMetrics.stuckDays * 86_400
+            !$0.isFlagged && snapshot.statusCategories[SprintIssueState.statusID(of: $0, at: now)] != "new"
+                && now.timeIntervalSince(FlowMetrics.enteredCurrentStatus($0, now: now)) >= FlowMetrics.stuckDays * 86_400
         }
         // The mark carries the status: stuck again further on is news.
         tasks("stuck", stuck.map { ($0.key, "\($0.key):\(SprintIssueState.statusID(of: $0, at: now))") }) {
