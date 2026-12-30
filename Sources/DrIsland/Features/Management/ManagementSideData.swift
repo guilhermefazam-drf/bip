@@ -16,6 +16,15 @@ final class ManagementSideData {
     private(set) var velocitySnapshots: [SprintSnapshot] = []
     private(set) var velocityPhase: Phase = .idle
 
+    /// The bugs around one sprint, for its closing report; `records` is nil when they could not be read.
+    struct SprintBugs: Equatable {
+        let sprintID: Int
+        let records: [BugRecord]?
+        let readAt: Date
+    }
+    private(set) var sprintBugs: SprintBugs?
+    @ObservationIgnored private var sprintBugsTask: Task<Void, Never>?
+
     @ObservationIgnored private let client = JiraClient()
     @ObservationIgnored private let cache: SprintMetricsCache
     /// Closed sprints read at the same time (each also reads a few changelogs at once inside).
@@ -40,11 +49,41 @@ final class ManagementSideData {
         bugsPhase = .ok
         velocitySnapshots = ManagementDemo.closedSnapshots()
         velocityPhase = .ok
+        sprintBugs = ManagementDemo.sprintBugs()
     }
 
     /// Planned against finished for the closed sprints read so far.
     func velocity(unit: MetricUnit) -> VelocityResult {
         VelocityMetrics.compute(velocitySnapshots, unit: unit, now: Date(), calendar: .current)
+    }
+
+    /// Every bug opened or resolved since the sprint started. Kept a few minutes; an older sprint than a year, or more
+    /// bugs than one read brings, cannot be counted and comes back as unread.
+    func loadSprintBugs(config: JiraConfig, boardID: Int, sprint: SprintRecord) {
+        if let kept = sprintBugs, kept.sprintID == sprint.id, kept.records != nil,
+            Date().timeIntervalSince(kept.readAt) < Self.bugsFreshFor
+        {
+            return
+        }
+        sprintBugsTask?.cancel()
+        let weeks = sprint.start.map { Int(Date().timeIntervalSince($0) / (7 * 86_400)) + 1 }
+        guard let weeks, weeks <= 52 else {
+            sprintBugs = SprintBugs(sprintID: sprint.id, records: nil, readAt: Date())
+            return
+        }
+        sprintBugsTask = Task { [weak self] in
+            guard let self else { return }
+            var records: [BugRecord]?
+            do {
+                let read = try await client.fetchBugs(config, boardID: boardID, weeks: max(weeks, 1))
+                records = read.recent.count < 500 ? read.recent : nil
+            } catch {
+                if Task.isCancelled { return }
+                ErrorLog.record("Jira", "Gestão (bugs da sprint): \(error)")
+            }
+            guard !Task.isCancelled else { return }
+            sprintBugs = SprintBugs(sprintID: sprint.id, records: records, readAt: Date())
+        }
     }
 
     /// Stops the reads in flight (another board was chosen): their results would be dropped anyway.
@@ -53,6 +92,7 @@ final class ManagementSideData {
         velocityGeneration += 1
         bugsTask?.cancel()
         velocityTask?.cancel()
+        sprintBugsTask?.cancel()
         if bugsPhase == .loading { bugsPhase = .idle }
         if velocityPhase == .loading { velocityPhase = .idle }
     }

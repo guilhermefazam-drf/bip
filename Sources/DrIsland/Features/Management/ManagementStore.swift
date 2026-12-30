@@ -125,6 +125,12 @@ final class ManagementStore {
         }
     }
 
+    /// The bugs of the selected sprint's weeks, for the «Fecho» tab.
+    func loadClosingBugs() {
+        guard let config, let sprint = snapshot?.sprint, let board = selectedBoard, sprint.boardID == board else { return }
+        side.loadSprintBugs(config: config, boardID: board, sprint: sprint)
+    }
+
     func select(board: Int) {
         guard let config else { return }
         generation += 1

@@ -28,6 +28,54 @@ public enum SprintDigest {
         }
     }
 
+    public struct Closing: Equatable, Sendable {
+        public var planned: Double
+        public var completed: Double
+        /// Weight of the tasks that were not in the sprint when it started.
+        public var added: Double
+        /// In the sprint and not done when it closed (or now).
+        public var carried: [Item]
+        /// Nil when the bugs could not be read.
+        public var bugsCreated: Int?
+        public var bugsResolved: Int?
+        /// The sprint is still open.
+        public var isProvisional: Bool
+
+        public init(
+            planned: Double, completed: Double, added: Double, carried: [Item], bugsCreated: Int?, bugsResolved: Int?,
+            isProvisional: Bool
+        ) {
+            self.planned = planned; self.completed = completed; self.added = added; self.carried = carried
+            self.bugsCreated = bugsCreated; self.bugsResolved = bugsResolved; self.isProvisional = isProvisional
+        }
+    }
+
+    /// The sprint's balance: a closed one as it was when closed, an open one as it is now.
+    public static func closing(
+        _ snapshot: SprintSnapshot, unit: MetricUnit, bugs: [BugRecord]?, now: Date, calendar: Calendar
+    ) -> Closing {
+        let sprint = snapshot.sprint
+        let isClosed = sprint.state == "closed"
+        let instant = isClosed ? (sprint.completedAt ?? sprint.end ?? now) : now
+        let start = sprint.start ?? instant
+        var completed = 0.0, added = 0.0
+        var carried: [Item] = []
+        for issue in members(snapshot, at: instant) {
+            let weight = unit == .tasks ? 1 : (SprintIssueState.points(of: issue, at: instant) ?? 0)
+            if !SprintIssueState.isMember(issue, sprintID: sprint.id, at: start) { added += weight }
+            if snapshot.statusCategories[SprintIssueState.statusID(of: issue, at: instant)] == "done" {
+                completed += weight
+            } else {
+                carried.append(item(issue, snapshot: snapshot, at: instant))
+            }
+        }
+        func inside(_ date: Date) -> Bool { date >= start && date <= instant }
+        return Closing(
+            planned: Burndown.compute(snapshot, unit: unit, now: now, calendar: calendar).plannedScope, completed: completed,
+            added: added, carried: carried, bugsCreated: bugs.map { $0.filter { inside($0.created) }.count },
+            bugsResolved: bugs.map { $0.filter { $0.resolved.map(inside) ?? false }.count }, isProvisional: !isClosed)
+    }
+
     /// Done since the previous working day began; every open task appears once: blocked (flagged), else stuck (same
     /// status for `FlowMetrics.stuckDays` or more), else in progress when its status is. Holidays are not known.
     public static func daily(_ snapshot: SprintSnapshot, now: Date, calendar: Calendar) -> Daily {

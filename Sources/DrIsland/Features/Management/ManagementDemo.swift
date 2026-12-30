@@ -82,6 +82,15 @@ enum ManagementDemo {
         }
     }
 
+    /// A few bugs inside the demo sprint, for the «Fecho» tab.
+    static func sprintBugs(now: Date = Date()) -> ManagementSideData.SprintBugs {
+        let day = 86_400.0
+        let records = [(6, 4), (5, nil), (3, 1), (20, 2)].enumerated().map { index, spec in
+            BugRecord(key: "BUG-\(index)", created: now - Double(spec.0) * day, resolved: spec.1.map { now - Double($0) * day })
+        }
+        return ManagementSideData.SprintBugs(sprintID: 7648, records: records, readAt: now)
+    }
+
     /// Eight weeks of bugs for the bugs chart.
     static func bugs(now: Date = Date()) -> BugResult {
         let week = 7 * 86_400.0

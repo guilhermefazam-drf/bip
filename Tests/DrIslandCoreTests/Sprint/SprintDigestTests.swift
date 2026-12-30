@@ -61,4 +61,46 @@ import Testing
         #expect(result.done.isEmpty)
         #expect(Int(result.stuck[0].days ?? 0) == 6)
     }
+
+    private func closing(state: String, bugs: [BugRecord]?) -> SprintDigest.Closing {
+        let sprint = SprintRecord(
+            id: 1, name: "S", boardID: 1, start: date("2026-10-12T09:00:00.000Z"), end: date("2026-10-23T09:00:00.000Z"),
+            state: state, completedAt: state == "closed" ? date("2026-10-23T17:00:00.000Z") : nil)
+        let done = issue("A-1", status: "3", moves: [("2026-10-14T08:00:00.000Z", "2", "3")])
+        let open = issue("A-2", status: "2")
+        // Joined two days after the start.
+        var added = issue("A-3", status: "1")
+        added.events = [SprintIssueEvent(date: date("2026-10-14T09:00:00.000Z"), kind: .sprint, from: "", to: "1")]
+        // Finished after the sprint was closed: still carried over.
+        let late = issue("A-4", status: "3", moves: [("2026-10-26T08:00:00.000Z", "2", "3")])
+        let snapshot = SprintSnapshot(
+            sprint: sprint, issues: [done, open, added, late], statusCategories: categories, fetchedAt: monday,
+            statusNames: ["1": "Por fazer", "2": "Em curso", "3": "Concluído"])
+        return SprintDigest.closing(
+            snapshot, unit: .points, bugs: bugs,
+            now: date(state == "closed" ? "2026-10-30T12:00:00.000Z" : "2026-10-20T12:00:00.000Z"), calendar: calendar)
+    }
+
+    @Test func aClosedSprintIsTakenAsItWasClosed() {
+        let result = closing(state: "closed", bugs: nil)
+        #expect(!result.isProvisional)
+        #expect(result.planned == 6)
+        #expect(result.completed == 2)
+        #expect(result.added == 2)
+        #expect(result.carried.map(\.key) == ["A-2", "A-3", "A-4"])
+        #expect(result.bugsCreated == nil && result.bugsResolved == nil)
+    }
+
+    @Test func anOpenSprintIsProvisionalAndCountsBugsInsideIt() {
+        let bugs = [
+            BugRecord(key: "B-1", created: date("2026-10-13T00:00:00.000Z"), resolved: date("2026-10-15T00:00:00.000Z")),
+            BugRecord(key: "B-2", created: date("2026-10-01T00:00:00.000Z"), resolved: date("2026-10-16T00:00:00.000Z")),
+            BugRecord(key: "B-3", created: date("2026-10-19T00:00:00.000Z"), resolved: nil),
+            BugRecord(key: "B-4", created: date("2026-10-01T00:00:00.000Z"), resolved: date("2026-10-02T00:00:00.000Z")),
+        ]
+        let result = closing(state: "active", bugs: bugs)
+        #expect(result.isProvisional)
+        #expect(result.bugsCreated == 2)
+        #expect(result.bugsResolved == 2)
+    }
 }
