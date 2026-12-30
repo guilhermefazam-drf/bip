@@ -12,8 +12,8 @@ enum BugsRequests {
             "issuetype in (\(typeIDs.joined(separator: ","))) AND (created >= \(since) OR resolved >= \(since) OR (statusCategory = Done AND statusCategoryChangedDate >= \(since)))"
     }
 
-    static func openJQL(typeIDs: [String]) -> String {
-        "issuetype in (\(typeIDs.joined(separator: ","))) AND statusCategory != Done"
+    static func openJQL(typeIDs: [String], olderThanDays days: Int? = nil) -> String {
+        "issuetype in (\(typeIDs.joined(separator: ","))) AND statusCategory != Done" + (days.map { " AND created <= -\($0)d" } ?? "")
     }
 
     /// `GET /rest/agile/1.0/board/{id}/issue`: the board's issues that also match `jql`, with the exact `total`.
@@ -104,5 +104,21 @@ extension JiraClient {
             let open = BugsParser.total(try await get(url, authorization: header))
         else { throw JiraError.invalidResponse }
         return (recent, open)
+    }
+
+    /// How many of the board's open bugs were created more than `days` ago (only the count comes back).
+    public func fetchOpenBugCount(_ config: JiraConfig, boardID: Int, olderThanDays days: Int) async throws -> Int {
+        let (site, header) = try prepare(config)
+        guard let typeIDs = BugsParser.bugTypeIDs(try await get(BugsRequests.issueTypesURL(site: site), authorization: header)) else {
+            throw JiraError.invalidResponse
+        }
+        guard !typeIDs.isEmpty else { return 0 }
+        guard
+            let url = BugsRequests.boardIssuesURL(
+                site: site, boardID: boardID, jql: BugsRequests.openJQL(typeIDs: typeIDs, olderThanDays: days), startAt: 0,
+                maxResults: 0),
+            let count = BugsParser.total(try await get(url, authorization: header))
+        else { throw JiraError.invalidResponse }
+        return count
     }
 }

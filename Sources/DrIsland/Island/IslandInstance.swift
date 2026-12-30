@@ -344,6 +344,14 @@ final class IslandInstance {
         if state.shownAssistant != nil { minimizeAssistant() }
     }
 
+    /// An alert about the sprint was clicked: opens on «Gestão» and stays until dismissed.
+    func openManagement() {
+        guard !previewing, state.shownAssistant == nil, !setupPending else { return }
+        pinned = true
+        setExpanded(true, reason: "aviso")
+        state.go(to: .management)
+    }
+
     func toggleFromHotKey() {
         guard !previewing else { return }
         if state.shownAssistant != nil {

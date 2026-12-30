@@ -25,16 +25,7 @@ struct FlowGroup: Identifiable {
         switch id {
         case "done": Color(palette.green)
         case "indeterminate": Color(palette.accent)
-        default: Color(palette.surfaceRaised)
+        default: Color(palette.text).opacity(0.18)
         }
-    }
-
-    /// The swatch in the key: the to-do group's fill is too faint to read as a colour on its own.
-    func keyColor(_ palette: IslandPalette) -> Color { id == "new" ? Color(palette.textTertiary) : color(palette) }
-
-    /// Text set inside the group's block: dark on the bright fills of the dark themes, white on the light theme's.
-    func ink(_ palette: IslandPalette) -> Color {
-        if id == "new" { return Color(palette.text) }
-        return palette.isLight ? .white : Color(red: 0.04, green: 0.05, blue: 0.06)
     }
 }

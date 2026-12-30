@@ -2,7 +2,7 @@ import Foundation
 
 /// Where the sprint's work is, how long it stays in each status and what is stuck. Pure, built from the snapshot.
 public enum FlowMetrics {
-    /// A task in the same status for this many days (or more) is listed as stuck.
+    /// A task in progress in the same status for this many days (or more) is listed as stuck; one not started is not.
     public static let stuckDays = 3.0
     /// At most this many stuck tasks are listed.
     public static let stuckLimit = 3
@@ -42,16 +42,18 @@ public enum FlowMetrics {
         var flaggedOpen = 0
         for issue in members {
             let id = SprintIssueState.statusID(of: issue, at: now)
-            guard snapshot.statusCategories[id] != "done" else { continue }
+            let category = snapshot.statusCategories[id]
+            guard category != "done" else { continue }
             if issue.isFlagged { flaggedOpen += 1 }
             let days = max(0, now.timeIntervalSince(enteredCurrentStatus(issue, now: now))) / 86_400
-            if issue.isFlagged || days >= stuckDays {
+            if issue.isFlagged || (category != "new" && days >= stuckDays) {
                 candidates.append(
                     FlowStuckTask(key: issue.key, statusName: name(id, fallback: issue.status), days: days, isFlagged: issue.isFlagged))
             }
         }
         let stuck = candidates.sorted { $0.isFlagged != $1.isFlagged ? $0.isFlagged : $0.days > $1.days }.prefix(stuckLimit)
-        return FlowResult(rows: rows, stuck: Array(stuck), flaggedOpen: flaggedOpen)
+        return FlowResult(
+            rows: rows, stuck: Array(stuck), flaggedOpen: flaggedOpen, stuckUnflagged: candidates.filter { !$0.isFlagged }.count)
     }
 
     /// When the issue entered the status it is in now.

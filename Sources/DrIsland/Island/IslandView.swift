@@ -311,6 +311,7 @@ struct IslandView: View {
         .onChange(of: showManagement) { _, shown in if !shown { state.go(to: .overview) } }
         .onChange(of: prStore.alertTick) { _, _ in playAlertPulse() }
         .onChange(of: alertsOpen) { _, open in if !open { markAlertsRead() } }
+        .onReceive(NotificationCenter.default.publisher(for: .openManagement)) { _ in alertsOpen = false }
         .onChange(of: BellRing.seen(unread: unreadCount, open: showContent)) { previous, seen in
             if BellRing.rings(from: previous, to: seen, reduceMotion: reduceMotion) { bellRings += 1 }
         }
@@ -1341,12 +1342,16 @@ struct IslandView: View {
     }
 
     /// Cards side by side from two columns on; capped like the overview's columns, and they scroll beyond it.
-    private var managementColumns: Int { layout.columnCount >= 2 ? 2 : 1 }
+    private var managementColumns: Int { min(max(layout.columnCount, 1), 3) }
     private var managementGridHeight: CGFloat {
-        min(IslandLayout.managementGrid(columns: managementColumns, metrics: islandMetrics), maxColumnHeight)
+        min(
+            IslandLayout.managementGrid(columns: managementColumns, metrics: islandMetrics),
+            // «Gestão» is opened to be read: it may take more of the screen than the overview before it scrolls.
+            max(maxColumnHeight, screenHeight * 0.9 - metrics.height - 16)
+                - ManagementPage.chromeHeight(columns: managementColumns, metrics: islandMetrics))
     }
     private var managementHeight: CGFloat {
-        metrics.height + 6 + ManagementPage.topHeight(columns: managementColumns, metrics: islandMetrics) + managementGridHeight + 10
+        metrics.height + 6 + ManagementPage.chromeHeight(columns: managementColumns, metrics: islandMetrics) + managementGridHeight + 10
     }
 
     private var contentHeight: CGFloat {

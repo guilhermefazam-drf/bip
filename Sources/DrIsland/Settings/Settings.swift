@@ -88,6 +88,7 @@ enum Settings {
             SettingsKey.alertPeekFullscreen: false,
             SettingsKey.alertPeekAllScreens: false,
             SettingsKey.alertJira: true,
+            SettingsKey.alertSprintRisk: true,
             SettingsKey.sessionAlerts: true,
             SettingsKey.updateCheckEnabled: true,
             SettingsKey.updateHighlight: true,
@@ -398,6 +399,7 @@ extension Notification.Name {
     static let showSettingsPage = Notification.Name("showSettingsPage")
     /// Asks the app delegate to open (or bring forward) the settings window.
     static let openSettingsWindow = Notification.Name("openSettingsWindow")
+    static let openManagement = Notification.Name("openManagement")
     /// Posted after the Jira API token is saved or removed so the store re-reads the Keychain.
     static let jiraTokenChanged = Notification.Name("jiraTokenChanged")
     /// Asks the app delegate to open the setup assistant again.

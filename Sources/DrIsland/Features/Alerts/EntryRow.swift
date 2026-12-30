@@ -41,10 +41,8 @@ struct EntryRow: View {
         }
         .frame(height: Self.height(metrics))
         .modifier(RowHighlight())
-        if let url = entry.destination {
-            Button {
-                NSWorkspace.shared.open(url)
-            } label: {
+        if let open = entry.open {
+            Button(action: open) {
                 content
             }.buttonStyle(.islandPress).pointingHandCursor().islandTip("Abrir", reads: .hint)
         } else {

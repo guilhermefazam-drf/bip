@@ -21,19 +21,31 @@ enum IslandLayout {
     static let expandedRowLimit = 8
     static let prHeaderHeight: CGFloat = 26
 
-    // The «Gestão» page: header strip, the burndown card (title, chart, legend, summary) and the gaps between.
+    // The «Gestão» page: header strip, the cards (title, conclusion, chart) and the gaps between.
     static func managementHeader(_ m: IslandMetrics) -> CGFloat { m.room(24) }
-    static func managementSummary(_ m: IslandMetrics) -> CGFloat { m.room(18) }
-    /// The plot of a «Gestão» card (its legend lives in the card header).
-    static func managementChart(_ m: IslandMetrics) -> CGFloat { m.room(m.rowHasMeta ? 136 : 88) }
-    /// A «Gestão» card's content: the header, the chart and the summary pills, 8 pt apart.
-    static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
-        CGFloat(m.cardHeader) + 8 + managementChart(m) + 8 + managementSummary(m)
+    /// A «Gestão» card's conclusion: the big sentence and the detail line under it.
+    static func managementHeadline(_ m: IslandMetrics) -> CGFloat { m.room(36) }
+    /// A report card's content (header and list, which scrolls inside), under the charts.
+    /// The row of copy buttons under the cards.
+    static func managementActions(_ m: IslandMetrics) -> CGFloat { m.room(24) }
+    static func managementInsightContent(_ m: IslandMetrics) -> CGFloat {
+        CGFloat(m.cardHeader) + 8 + managementHeadline(m)
     }
-    /// The cards of the «Gestão» page: four in a column, or two rows of two when the island is wide.
+    /// A chart card is exactly as tall as two insight cards and the gap between them, so they line up side by side.
+    static func managementCardContent(_ m: IslandMetrics) -> CGFloat {
+        2 * managementInsightContent(m) + CGFloat(m.card(0)) + CGFloat(m.cardGap)
+    }
+    /// The plot of a chart card: what its header and conclusion leave.
+    static func managementChart(_ m: IslandMetrics) -> CGFloat {
+        managementCardContent(m) - CGFloat(m.cardHeader) - 8 - managementHeadline(m) - 8
+    }
+    /// The cards of the page as `ManagementCards` lays them out. Three columns: two rows of charts' height and one of
+    /// insights. Two: two rows of charts, four of insights. Narrow: one under the other.
     static func managementGrid(columns: Int, metrics m: IslandMetrics) -> CGFloat {
-        let rows: CGFloat = columns >= 2 ? 2 : 4
-        return rows * CGFloat(m.card(Double(managementCardContent(m)))) + (rows - 1) * CGFloat(m.cardGap)
+        let charts: CGFloat = columns >= 2 ? 2 : 4
+        let insights: CGFloat = columns >= 3 ? 1 : columns == 2 ? 4 : 7
+        return charts * CGFloat(m.card(Double(managementCardContent(m))))
+            + insights * CGFloat(m.card(Double(managementInsightContent(m)))) + (charts + insights - 1) * CGFloat(m.cardGap)
     }
 
     // Content heights of the blocks; a block drawn on a card adds the density's card padding on each side.

@@ -99,6 +99,16 @@
 
 **Splash no arranque**: ~1s depois de abrir, a mini ilha mostra «BIP by Doutor Finanças» (o logo `Packaging/Resources/DoutorFinancasLogo.svg`, copiado pelo `bundle.sh`; fora do `.app` não aparece), mesmo com o banner de avisos desligado, com a animação descrita em [Layout e aparência](./layout-and-appearance.md). A borda do notch e os pontos de atenção/novidades/sincronização só aparecem depois do splash terminar (`IslandState.splashPending`; se o splash não chegar a tocar, são libertados ao fim de 8s). Nos primeiros 15s após o arranque, as mudanças de rede não abrem a mini ilha ("Offline"/"Online"), mas a borda vermelha e o refresh ao voltar a rede mantêm-se.
 
+## Sprint em risco
+
+`SprintRiskMonitor` olha para as sprints ativas **uma vez por dia útil, a partir das 09:00** (ao arrancar, ao acordar o Mac ou na verificação de 30 em 30 minutos, que também é a nova tentativa depois de uma falha). São os quadros escolhidos nas definições do Jira ou, sem escolha, os das sprints onde a pessoa tem tasks. Só lê do Jira. Um quadro ou sprint que falhe fica no registo de erros e não impede os avisos dos outros. `SprintRisk` avisa quando:
+
+- a previsão deixa de fechar (só depois de dois dias úteis completos, e contada até ao fim de ontem, para não dar atraso logo de manhã);
+- entra uma task depois do início;
+- há tasks abertas bloqueadas, ou já começadas e paradas há 3 dias ou mais no mesmo estado (as que estão por fazer não contam).
+
+No máximo um aviso de cada tipo por sprint e por verificação, com o número e até três chaves. O que já foi dito não se repete, mesmo depois de reiniciar (chaves guardadas em `UserDefaults` e esquecidas quando a sprint deixa de estar ativa). Passa pelos mesmos canais dos outros avisos, respeita as horas de silêncio e o perfil, e desliga-se em «Avisos» (`alertSprintRisk`, ligado por omissão); sem nenhum perfil a querê-lo, não há leituras. Clicar na entrada do histórico abre a «Gestão».
+
 ## Resumo rápido
 
 Ver [Avisos e alertas](./alerts.md) para canais e regras, e a tabela de tons em [Pull Requests](./github-pull-requests.md).

@@ -2,10 +2,9 @@ import Charts
 import DrIslandCore
 import SwiftUI
 
-/// In the «Brilho» style (`ChartGlow`): remaining work as a glowing line with a wash under it, its latest value a
-/// breathing dot, the ideal as a thin dashed guide, the scope as a quiet step line,
-/// the days still to come shaded, «hoje» as a pill and a dashed forecast to the sprint's last day. Hovering a day shows
-/// its numbers.
+/// Remaining work as a glowing line over a soft area (`ChartGlow`), the ideal dotted, the days still to come shaded and a
+/// dashed forecast to the sprint's last day, amber when work would be left over and green otherwise. The current value and
+/// the forecast are written on the chart. Hovering a day shows its numbers.
 struct BurndownChart: View {
     @Environment(\.islandPalette) private var palette
     @Environment(\.islandMetrics) private var metrics
@@ -23,7 +22,8 @@ struct BurndownChart: View {
         let lastDay = max(end.map { calendar.startOfDay(for: $0) } ?? first, last?.date ?? first)
         let today = calendar.startOfDay(for: Date())
         let scale = ChartScale.nice(maxValue: points.map { max($0.scope, $0.remaining, $0.ideal) }.max() ?? 0)
-        let accent = Color(palette.accent)
+        let accent = Color(palette.accent), ink = Color(palette.text)
+        let scopeChanged = points.contains { $0.scope != result.plannedScope }
         let plot = Color(palette.base.first ?? palette.collar)
         let selected = hovered.flatMap(nearest)
         let future = last.map { $0.date < lastDay } ?? false
@@ -36,61 +36,60 @@ struct BurndownChart: View {
                 .foregroundStyle(Color(palette.text).opacity(0.035))
             }
             ForEach(points, id: \.date) { point in
-                AreaMark(x: .value("Dia", point.date), y: .value("Por fazer", point.remaining))
+                AreaMark(x: .value("Dia", point.date), y: .value("Área", point.remaining))
                     .foregroundStyle(
-                        LinearGradient(colors: [accent.opacity(0.32), accent.opacity(0)], startPoint: .top, endPoint: .bottom))
-                LineMark(x: .value("Dia", point.date), y: .value("Âmbito", point.scope), series: .value("Série", "Âmbito"))
-                    .foregroundStyle(Color(palette.textTertiary).opacity(0.8))
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-                    .interpolationMethod(.stepEnd)
+                        LinearGradient(colors: [accent.opacity(0.4), accent.opacity(0)], startPoint: .top, endPoint: .bottom))
+                if scopeChanged {
+                    LineMark(x: .value("Dia", point.date), y: .value("Âmbito", point.scope), series: .value("Série", "Âmbito"))
+                        .foregroundStyle(Color(palette.textTertiary).opacity(0.8))
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                        .interpolationMethod(.stepEnd)
+                }
                 LineMark(x: .value("Dia", point.date), y: .value("Por fazer", point.remaining), series: .value("Série", "Por fazer"))
                     .foregroundStyle(accent)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                    .glow(accent, palette, radius: 5)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .glow(accent, palette)
             }
-            // The ideal and the scope carry on to the last day; the ideal reaches 0 there.
+            // The ideal carries on to the last day, where it reaches 0.
             ForEach(idealLine(to: lastDay), id: \.date) { point in
                 LineMark(x: .value("Dia", point.date), y: .value("Ideal", point.value), series: .value("Série", "Ideal"))
                     .foregroundStyle(Color(palette.textTertiary))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .lineStyle(StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 3]))
             }
             if future, let last {
-                LineMark(x: .value("Dia", last.date), y: .value("Âmbito", last.scope), series: .value("Série", "Âmbito futuro"))
-                    .foregroundStyle(Color(palette.textTertiary).opacity(0.8)).lineStyle(StrokeStyle(lineWidth: 1))
-                LineMark(x: .value("Dia", lastDay), y: .value("Âmbito", last.scope), series: .value("Série", "Âmbito futuro"))
-                    .foregroundStyle(Color(palette.textTertiary).opacity(0.8)).lineStyle(StrokeStyle(lineWidth: 1))
+                if scopeChanged {
+                    ForEach([last.date, lastDay], id: \.self) { day in
+                        LineMark(x: .value("Dia", day), y: .value("Âmbito", last.scope), series: .value("Série", "Âmbito futuro"))
+                            .foregroundStyle(Color(palette.textTertiary).opacity(0.8)).lineStyle(StrokeStyle(lineWidth: 1))
+                    }
+                }
                 if let forecast {
-                    LineMark(x: .value("Dia", last.date), y: .value("Previsão", last.remaining), series: .value("Série", "Previsão"))
-                        .foregroundStyle(accent.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round, dash: [4, 3]))
-                    LineMark(x: .value("Dia", lastDay), y: .value("Previsão", forecast), series: .value("Série", "Previsão"))
-                        .foregroundStyle(accent.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round, dash: [4, 3]))
+                    let tone = Color(forecast >= 0.5 ? palette.amber : palette.green)
+                    ForEach([(last.date, last.remaining), (lastDay, forecast)], id: \.0) { day, value in
+                        LineMark(x: .value("Dia", day), y: .value("Previsão", value), series: .value("Série", "Previsão"))
+                            .foregroundStyle(tone).lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round, dash: [4, 3]))
+                    }
                     PointMark(x: .value("Dia", lastDay), y: .value("Previsão", forecast))
                         .symbol {
-                            Circle().strokeBorder(accent.opacity(0.8), lineWidth: 1.5).background(Circle().fill(plot)).frame(
-                                width: 7, height: 7)
+                            Circle().strokeBorder(tone, lineWidth: 1.5).background(Circle().fill(plot)).frame(width: 8, height: 8)
                         }
-                        .annotation(position: .trailing, spacing: 3) {
-                            Text("~" + Self.format(forecast.rounded())).font(.system(size: metrics.type(9))).foregroundStyle(
-                                Color(palette.textTertiary))
+                        .annotation(position: .top, spacing: 3) {
+                            Text("~" + Self.format(forecast.rounded()))
+                                .font(.system(size: metrics.type(10), weight: .semibold)).foregroundStyle(tone)
                         }
                 }
             }
             if today >= first, today <= lastDay {
                 RuleMark(x: .value("Hoje", today))
-                    .foregroundStyle(Color(palette.amber).opacity(0.6))
+                    .foregroundStyle(accent.opacity(0.5))
                     .lineStyle(StrokeStyle(lineWidth: 1))
-                    .annotation(position: .top, alignment: .center, spacing: 1) {
-                        Text("hoje").font(.system(size: metrics.type(9), weight: .semibold)).foregroundStyle(Color(palette.amber))
-                            .padding(.horizontal, 6).padding(.vertical, 1)
-                            .background(Capsule().fill(Color(palette.amber).opacity(0.18)).background(Capsule().fill(plot)))
-                    }
             }
             if let last, selected == nil {
                 PointMark(x: .value("Dia", last.date), y: .value("Por fazer", last.remaining))
-                    .symbol { PulseDot(color: accent, ring: plot) }
-                    .annotation(position: .topTrailing, spacing: 2) {
-                        Text("\(Self.format(last.remaining))").font(.system(size: metrics.type(10.5), weight: .semibold)).foregroundStyle(
-                            Color(palette.text))
+                    .symbol { dot(ink, ring: plot).glow(accent, palette, radius: 6) }
+                    .annotation(position: .top, spacing: 3) {
+                        Text("\(Self.format(last.remaining)) hoje")
+                            .font(.system(size: metrics.type(10.5), weight: .semibold)).foregroundStyle(ink)
                     }
             }
             if let point = selected {
@@ -99,36 +98,30 @@ struct BurndownChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1))
                     .annotation(
                         position: point.date < midpoint(first, lastDay) ? .trailing : .leading, alignment: .center, spacing: 8,
-                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
                         ChartTooltip(
                             title: point.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)),
                             lines: [
-                                .init(label: "Por fazer", value: Self.format(point.remaining), color: accent),
+                                .init(label: "Por fazer", value: Self.format(point.remaining), color: ink),
                                 .init(label: "Ideal", value: Self.format(point.ideal), color: Color(palette.textTertiary)),
                                 .init(label: "Âmbito", value: Self.format(point.scope), color: Color(palette.textTertiary)),
                             ])
                     }
                 PointMark(x: .value("Dia", point.date), y: .value("Por fazer", point.remaining))
-                    .symbol { dot(accent, ring: plot) }
+                    .symbol { dot(ink, ring: plot) }
             }
         }
-        // Room for the «hoje» pill above and the forecast's label on the right. It is part of the scales: padding the plot
-        // itself moved the marks but not the axes, so every value was drawn below its label.
-        .chartXScale(domain: first...lastDay, range: .plotDimension(startPadding: 0, endPadding: metrics.type(22)))
-        .chartYScale(domain: 0...scale.top, range: .plotDimension(startPadding: 0, endPadding: metrics.type(10)))
+        // A little air so the dots at either end are not cut.
+        .chartXScale(domain: first...lastDay, range: .plotDimension(startPadding: 6, endPadding: 10))
+        .chartYScale(domain: 0...scale.top, range: .plotDimension(startPadding: 2, endPadding: metrics.type(12)))
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) {
                 AxisValueLabel(format: .dateTime.day().month(.twoDigits)).font(.system(size: metrics.type(9))).foregroundStyle(
                     Color(palette.textTertiary))
             }
         }
-        .chartYAxis {
-            AxisMarks(position: .leading, values: scale.ticks) {
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ChartGlow.grid(palette))
-                AxisValueLabel().font(.system(size: metrics.type(9))).foregroundStyle(Color(palette.textTertiary))
-            }
-        }
+        .chartYAxis(.hidden)
         .chartHover($hovered)
         .accessibilityElement()
         .accessibilityLabel("Burndown da sprint: \(BurndownSummary.doneText(result)), \(BurndownSummary.flaggedText(result))")

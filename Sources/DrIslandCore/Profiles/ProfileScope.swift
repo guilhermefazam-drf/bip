@@ -17,6 +17,7 @@ public enum ProfileScope {
     public static let alerts: Set<String> = [
         "alertPulse", "alertDot", "alertRow", "alertConfetti", "alertBanner", "alertNotification", "alertSound",
         "alertComments", "alertMerged", "alertCIStarted", "alertJira", "sessionAlerts", "alertOnClose",
+        "alertSprintRisk",
     ]
 
     public static let keys: Set<String> = layout.union(appearance).union(content).union(alerts)

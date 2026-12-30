@@ -81,7 +81,7 @@ O ícone na barra de menu dá acesso às Definições (⌘,), à atividade (o hi
 | [**Custos e tokens**](docs/features/cost-and-tokens.md) | Estimativa por família de modelo, com tarifas configuráveis e intervalos de hoje, 7 dias, 14 dias e total. |
 | [**Pull requests**](docs/features/github-pull-requests.md) | Os teus PRs e os que esperam o teu review (ficam na lista até aprovares), com estado do CI, aprovações, alterações pedidas, conflitos e comentários. Abrir, copiar o link ou silenciar um PR. |
 | [**Jira**](docs/features/jira.md) (só leitura) | As tuas tasks, as que esperam a tua aprovação, a sprint ativa de cada stream com o tempo que falta e o backlog das próximas sprints. A app nunca cria, edita nem comenta nada no Jira. |
-| [**Gestão da sprint**](docs/features/sprint-management.md) | Segunda página da ilha com % concluída, dias úteis, ritmo, bloqueadas, burndown com previsão, fluxo por estado, bugs das últimas 8 semanas e velocity. |
+| [**Gestão da sprint**](docs/features/sprint-management.md) | Segunda página da ilha: burndown com previsão, o que está bloqueado ou parado, bugs, quanto cabe numa sprint, resumo para a daily e fecho para a retro (um clique para copiar) e aviso de sprint em risco. |
 | [**Avisos**](docs/features/alerts.md) | Review pedido, CI passou/falhou, quem aprovou o teu PR, aprovado, alterações pedidas, conflitos, comentários, novidades no Jira e nova sessão do Claude, pela mini ilha, borda, animações, notificação do macOS e som. O aviso de CI a correr é opcional. Não incomodar, horário silencioso e histórico de 30 dias. |
 | [**Resumo do dia**](docs/features/daily-summary-and-timeline.md) | Novidades desde o resumo anterior, anunciadas no máximo uma vez por dia depois da primeira leitura das fontes; resumo manual e gráfico dos eventos de hoje. |
 | [**Música**](docs/features/music.md) | Spotify, Música e o que toca no browser, com capa, progresso e controlos. |
@@ -213,7 +213,9 @@ Quando algo muda (review pedido, CI, aprovação, comentário, conflito, novidad
 
 ### Gestão da sprint
 
-Com o Jira ligado, passa para a segunda página da ilha (deslizar com dois dedos ou o ícone de gráfico no canto) para ver a **Gestão** da sprint de cada quadro: percentagem concluída, dias úteis que faltam, ritmo face ao ideal, tasks bloqueadas, burndown com previsão, fluxo por estado, bugs das últimas 8 semanas e velocity das últimas sprints. Muda entre **Pontos** e **Tasks** no canto superior direito.
+Com o Jira ligado, passa para a segunda página da ilha (deslizar com dois dedos ou o ícone de gráfico no canto) para ver a **Gestão** da sprint de cada quadro. Cada card diz a sua conclusão («Sobram ~7 pts», «1 bloqueada · 2 paradas», «+6 em 8 semanas», «Cabem ~24 pts») por cima do gráfico: burndown com previsão, fluxo por estado, bugs das últimas 8 semanas e velocity das últimas sprints. Por baixo, sete cards respondem ao que um lead pergunta: objetivo da sprint, âmbito que entrou, onde o trabalho espera, tempo de ciclo, tasks repetentes, higiene e bugs antigos. Muda entre **Pontos** e **Tasks** no canto superior direito.
+
+Por baixo há dois botões, **«Copiar resumo para a daily»** e **«Copiar balanço da sprint (retro)»**, que levam o texto para o Slack. Uma vez por dia útil, a BIP avisa se uma sprint ativa estiver em risco.
 
 ![Da página principal para a página Gestão, com burndown, fluxo, bugs e velocity](docs/images/demo-management.gif)
 

@@ -43,13 +43,19 @@ public struct SprintIssue: Codable, Equatable, Sendable {
     public var resolved: Date?
     /// Chronological order.
     public var events: [SprintIssueEvent]
+    /// The task's title.
+    public var summary: String?
+    /// Its Jira labels (the sprint goal is marked with one).
+    public var labels: [String]?
 
     public init(
         key: String, type: String?, points: Double?, status: String, statusID: String? = nil, isFlagged: Bool,
-        created: Date, resolved: Date?, events: [SprintIssueEvent]
+        created: Date, resolved: Date?, events: [SprintIssueEvent], summary: String? = nil,
+        labels: [String]? = nil
     ) {
         self.key = key; self.type = type; self.points = points; self.status = status; self.statusID = statusID
-        self.isFlagged = isFlagged; self.created = created; self.resolved = resolved; self.events = events
+        self.isFlagged = isFlagged; self.created = created; self.resolved = resolved; self.events = events; self.summary = summary
+        self.labels = labels
     }
 }
 

@@ -12,6 +12,7 @@ public enum AlertPreferences {
         case .reviewRequested, .newCommits: isOn("githubIncludeReviewRequests")
         case .jiraNew, .jiraStatus, .jiraComment, .jiraApprovers: isOn("alertJira")
         case .sessionWaiting, .sessionDone, .sessionFailed: isOn("sessionAlerts") && isOn("showSessions")
+        case .sprintRisk: isOn("alertSprintRisk")
         default: true
         }
     }

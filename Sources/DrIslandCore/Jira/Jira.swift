@@ -38,6 +38,10 @@ public struct JiraTask: Equatable, Identifiable, Sendable {
     public let isBlocked: Bool
     /// The team marks sprint goals with the label `Sprint_Goal` (any case, `-`/`_`/space tolerated).
     public var isSprintGoal: Bool {
+        Self.marksSprintGoal(labels)
+    }
+
+    public static func marksSprintGoal(_ labels: [String]) -> Bool {
         labels.contains { $0.lowercased().filter { $0.isLetter } == "sprintgoal" }
     }
 

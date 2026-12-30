@@ -74,6 +74,8 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case prOpened
         /// Jira tasks, same channels (see `JiraDiff`).
         case jiraNew, jiraStatus, jiraComment, jiraApprovers
+        /// An active sprint is at risk (`SprintRisk`): `ref` is its name and `title` says why.
+        case sprintRisk
         /// A new Claude session started. Only ever shown in the mini island: never logged, never counted as unseen.
         case claudeSession
         /// A Claude Code session waits for the user, or ended after working for a while. `ref` is its project and `title`
@@ -96,6 +98,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
             case .offline, .online: return "REDE"
             case .briefing: return "RESUMO"
             case .splash, .appUpdate: return "BIP"
+            case .sprintRisk: return "SPRINT"
             default: return "GIT"
             }
         }
@@ -122,7 +125,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
     public var tone: Tone {
         switch kind {
         case .ciFailed, .offline, .codeRabbit, .sessionFailed: return .critical
-        case .changesRequested, .conflicts, .sessionWaiting: return .warning
+        case .changesRequested, .conflicts, .sessionWaiting, .sprintRisk: return .warning
         case .reviewRequested, .ciStarted, .prOpened, .codeRabbitReviewed, .codeRabbitStarted: return .info
         case .approved, .reviewApproved, .ciPassed: return .success
         case .left: return .neutral
@@ -164,6 +167,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .merged: return "merged"
         case .jiraNew: return "nova"
         case .jiraStatus: return title
+        case .sprintRisk: return "em risco"
         }
     }
 
@@ -192,6 +196,7 @@ public struct PRChange: Codable, Equatable, Identifiable, Sendable {
         case .merged: return title.isEmpty ? "PR merged: \(ref)" : "PR merged: \(ref) \(title)"
         case .jiraNew: return "Nova task: \(ref)"
         case .jiraStatus: return "\(ref) passou a «\(title)»"
+        case .sprintRisk: return "\(ref): \(title)"
         case .jiraComment: return "Novo comentário em \(ref)"
         case .claudeSession: return "Nova sessão do Claude iniciada"
         case .sessionWaiting: return "Sessão à tua espera: \(ref)"

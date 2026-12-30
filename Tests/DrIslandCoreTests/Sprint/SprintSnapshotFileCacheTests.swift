@@ -42,4 +42,13 @@ import Testing
     @Test func fileNameCarriesTheFormatVersion() {
         #expect(temporaryCache().url(for: 5).lastPathComponent == "v\(SprintSnapshotFileCache.version)-5.json")
     }
+
+    /// Version 1 files have no task titles, so they are read from Jira again.
+    @Test func filesOfAnEarlierFormatAreIgnored() throws {
+        let cache = temporaryCache()
+        cache.save(snapshot(id: 9, state: "closed"))
+        try FileManager.default.moveItem(at: cache.url(for: 9), to: cache.directory.appendingPathComponent("v1-9.json"))
+        #expect(cache.load(sprintID: 9) == nil)
+        #expect(SprintSnapshotFileCache.version == 3)
+    }
 }

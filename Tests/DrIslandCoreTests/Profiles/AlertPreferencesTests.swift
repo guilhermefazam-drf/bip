@@ -16,4 +16,9 @@ import Testing
     @Test func aKindWithoutASwitchAlwaysAlerts() {
         #expect(AlertPreferences.allows(.ciFailed) { _ in false })
     }
+
+    @Test func theSprintRiskAlertHasItsOwnSwitch() {
+        #expect(!AlertPreferences.allows(.sprintRisk) { $0 != "alertSprintRisk" })
+        #expect(AlertPreferences.allows(.sprintRisk) { $0 == "alertSprintRisk" })
+    }
 }

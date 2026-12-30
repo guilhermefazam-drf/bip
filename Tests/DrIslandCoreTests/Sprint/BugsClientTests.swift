@@ -176,3 +176,9 @@ final class BugsStubProtocol: URLProtocol, @unchecked Sendable {
         #expect(BugsParser.total(Data(#"{"issues":[]}"#.utf8)) == nil)
     }
 }
+
+@Suite struct BugAgingQueryTests {
+    @Test func olderThanBoundsTheCreationDate() {
+        #expect(BugsRequests.openJQL(typeIDs: ["1"], olderThanDays: 30).hasSuffix("AND created <= -30d"))
+    }
+}

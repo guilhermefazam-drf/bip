@@ -30,7 +30,9 @@ public enum ChangelogParser {
                     isFlagged: !((fields[JiraConfig.flaggedField] as? [Any]) ?? []).isEmpty,
                     created: created,
                     resolved: (fields["resolutiondate"] as? String).flatMap(SprintParser.parseDate),
-                    events: events(fromHistories: histories, sprintField: sprintField, pointsField: pointsField)))
+                    events: events(fromHistories: histories, sprintField: sprintField, pointsField: pointsField),
+                    summary: fields["summary"] as? String,
+                    labels: fields["labels"] as? [String]))
         }
         return (issues, truncated, root["nextPageToken"] as? String)
     }
