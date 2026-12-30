@@ -67,6 +67,15 @@ import Testing
         #expect(result.flaggedOpen == 1)
     }
 
+    @Test func countsEveryStuckTaskBeyondTheListedOnes() {
+        let issues = (1...5).map {
+            issue("A-\($0)", status: "2", events: [move("2026-10-14T12:00:00.000Z", from: "1", to: "2")])
+        }
+        let result = FlowMetrics.compute(snapshot(issues), unit: .tasks, now: now)
+        #expect(result.stuck.count == 3)
+        #expect(result.stuckUnflagged == 5)
+    }
+
     @Test func doneTasksAreNeverStuck() {
         let done = issue("A-1", status: "3", flagged: true, events: [move("2026-10-12T12:00:00.000Z", from: "2", to: "3")])
         let result = FlowMetrics.compute(snapshot([done]), unit: .tasks, now: now)

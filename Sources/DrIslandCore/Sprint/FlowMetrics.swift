@@ -51,7 +51,8 @@ public enum FlowMetrics {
             }
         }
         let stuck = candidates.sorted { $0.isFlagged != $1.isFlagged ? $0.isFlagged : $0.days > $1.days }.prefix(stuckLimit)
-        return FlowResult(rows: rows, stuck: Array(stuck), flaggedOpen: flaggedOpen)
+        return FlowResult(
+            rows: rows, stuck: Array(stuck), flaggedOpen: flaggedOpen, stuckUnflagged: candidates.filter { !$0.isFlagged }.count)
     }
 
     /// When the issue entered the status it is in now.
