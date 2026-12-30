@@ -45,6 +45,13 @@ public enum UsageHistory {
         }
     }
 
+    /// Runs of consecutive days with a reading, each day with its position in `days`; a day without one breaks the line.
+    public static func segments(_ days: [(date: Date, usage: DayUsage?)]) -> [[(index: Int, peak: Double)]] {
+        days.enumerated()
+            .split { $0.element.usage == nil }
+            .map { run in run.compactMap { day in day.element.usage.map { (index: day.offset, peak: $0.sessionPeak) } } }
+    }
+
     public static func decode(_ json: String) -> [DayUsage] {
         json.data(using: .utf8).flatMap { try? JSONDecoder().decode([DayUsage].self, from: $0) } ?? []
     }

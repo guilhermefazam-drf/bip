@@ -36,4 +36,33 @@ import Testing
         #expect(UsageHistory.decode(UsageHistory.encode(list)) == list)
         #expect(UsageHistory.decode("garbage").isEmpty)
     }
+
+    private func days(_ peaks: [Double?]) -> [(date: Date, usage: DayUsage?)] {
+        peaks.enumerated().map { index, peak in
+            (date(index + 1), peak.map { DayUsage(day: "day \(index)", sessionPeak: $0) })
+        }
+    }
+
+    private func indices(_ peaks: [Double?]) -> [[Int]] {
+        UsageHistory.segments(days(peaks)).map { $0.map(\.index) }
+    }
+
+    @Test func aDayWithoutReadingsBreaksTheLine() {
+        #expect(indices([0.1, 0.2, nil, 0.4, 0.5]) == [[0, 1], [3, 4]])
+    }
+
+    @Test func gapsAtTheEndsAndRepeatedGapsMakeNoEmptyRuns() {
+        #expect(indices([nil, 0.2, nil, nil, 0.5, nil]) == [[1], [4]])
+    }
+
+    @Test func aDayAtZeroBelongsToTheLine() {
+        let runs = UsageHistory.segments(days([0.3, 0, 0.6]))
+        #expect(runs.count == 1)
+        #expect(runs.first?.map(\.peak) == [0.3, 0, 0.6])
+    }
+
+    @Test func noReadingsMeanNoRuns() {
+        #expect(indices([]).isEmpty)
+        #expect(indices([nil, nil]).isEmpty)
+    }
 }
